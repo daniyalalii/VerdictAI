@@ -2,6 +2,8 @@
 
 An item closes after its code, test and grading evidence are verified. Local test results do not establish external delivery or human work.
 
+Use the [remaining completion to-do](implementation-plan.md#remaining-completion-to-do) for task order and acceptance checks.
+
 | ID | Required behavior or artifact | Evidence |
 | --- | --- | --- |
 | U1 | Account, sign-in and editable profile used by runs | Local HTTP/API flow and saved snapshots tested in tests/test_validation_flow.py. Browser evidence pending. |
@@ -26,7 +28,7 @@ An item closes after its code, test and grading evidence are verified. Local tes
 | M9 | Four parallel scorers covering six dimensions, features and abstentions | Four parallel groups and six rubrics, with computed features, validated citations and abstention. Recorded tests verify concurrency and scorer behavior. Live model evidence pending. |
 | M10 | Fine-tuned service, valid outputs, retry and hosted fallback | Scoring API validates JSON, prompt version and evidence IDs, retries once and can send approved fallback through M5. Optional offline GGUF import and runtime manifests are ready. Published weights and measured model evaluations pending. |
 | M10t | 300 training examples, 60 human-checked evaluation examples, training and comparison | Candidate generation, hosted drafts, split/minimum validation, LoRA training and merge, and model comparison commands. Real examples, human review, GPU training and results pending. |
-| M11 | Deterministic gates, weighted scores, thresholds, challenge, sensitivity and what-if | tests/test_verdict.py verifies calculation, boundaries, gate order, support checks, objections, sensitivity and proposal selection. Applying a change through a versioned run and human tuning pending. |
+| M11 | Deterministic gates, weighted scores, thresholds, challenge, sensitivity and what-if | tests/test_verdict.py verifies calculation, boundaries, gate order, support checks, objections, sensitivity and proposal selection. Recorded workflow tests cover applying a change through a versioned run. Human tuning and live evaluation are pending. |
 | M12 | Claim critic, injection defenses, input and approval checks | Extractive claim checks, instruction filtering and approval enforcement tested. The critic is conservative with paraphrases. |
 | M13 | Traces, replay, budgets, registries, evaluation, drift and dashboard | Structured traces to stdout, database and M13 volume, redacted M11 replay, account-scoped metrics dashboard, ingestion drift calculations and nightly synthetic evaluation. Live screenshots and measured model/corpus evaluations pending. |
 | M14 | GitHub protections/PRs, Actions/Jenkins, per-module images, Kubernetes | PR quality gate, catalog-driven images, Compose integration check, protected delivery and nightly release evaluation Job. Compose config and Kustomize render locally. Docker daemon, cluster, CI and protected remote verification pending. |
