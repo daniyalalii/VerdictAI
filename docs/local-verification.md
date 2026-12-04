@@ -32,3 +32,9 @@
 - Ruff, mypy, 55 Python tests and six Node UI tests passed. The refreshed previews on ports 8000 and 8001 both passed the authenticated HTTP smoke. The updated report renders to four pages.
 - The release rehearsal used the real deployment script with simulated `kubectl` responses. It verified promotion after smoke and evaluation, revision restoration on either failure, and scaling to zero on a failed initial release. Kustomize rendered 53 core resources, and the release script validated the separately managed CronJob against the simulated API.
 - Recorded Discover checks verified rejection with independent evidence, preserved both citations in the trace and confirmed that rejection starts no child validation run. The synthetic release evaluator passed all 11 checks, including scorer timeout and duplicate rejection. Its 21 retrieval queries retained Recall@3 and MRR@5 of 1.0.
+
+## Source collection and public retrieval checkpoint
+
+- All 58 Python tests and six UI component tests passed, along with Ruff, mypy, 11 synthetic release checks and the authenticated HTTP smoke on port 8000. Recorded collection tests verify partial success, total failure, rejection of a mismatched response and stable card IDs on repeat ingestion.
+- The public-corpus workflow step was run locally with a temporary synthetic set of 1,500 cards and 20 relevance queries. It passed against the measured baseline and rejected a stricter threshold. It also failed when the files were required but missing and allowed a checkout without files while the requirement was disabled.
+- GitHub and the three source API hosts are unreachable over HTTPS from this workspace. The Docker service is stopped, the Kubernetes configuration is unreadable, CUDA is unavailable and the in-app Browser found no session. The corpus, hosted pipeline runs and screenshots remain pending.

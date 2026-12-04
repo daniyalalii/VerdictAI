@@ -14,12 +14,12 @@ Record the actual commit SHA, PR, Jenkins build or Kubernetes Job with each capt
 | Cluster workloads | Pods, Jobs and services are shown under idea-validator. | Awaiting cluster |
 | Rollout and rollback | The candidate and restored deployment revisions are identified by SHA. | Awaiting cluster |
 | NetworkPolicy | The same public API target is reachable from M5 and blocked from the gateway. | Awaiting CNI verification |
-| Profile | Goal, available time, skills, interests and team size in one saved student profile. | Awaiting browser |
+| Profile | Goal, available time, skills, interests and team size in one saved student profile. | Local HTTP smoke passed. Screenshot awaits an available browser session. |
 | Discover | Ranked proposals show cited gaps and linked validation results. | Awaiting live corpus and browser |
 | Verdict card | Four hard gates and six dimensions show citations, confidence and stability. | Awaiting browser |
 | Challenge | The critic explains the supported quote or records the removed claim in a revision. | Awaiting browser |
 | What-if | A hypothetical change is applied, resulting in a newly scored version 2 beside version 1. | Awaiting scored browser run |
 | Thin evidence | The evidence gate explains what is missing and dimensions show abstentions. | Awaiting browser |
 | Trace, dashboard and drift | Run ID, cost, latency, cache state and ingestion distribution change are visible. | Awaiting deployed run |
-| Retrieval evaluation | The public-corpus relevance gate identifies the snapshot, labels and metric values. | Awaiting human relevance set |
+| Retrieval evaluation | The public-corpus relevance gate identifies the snapshot, labels and metric values. | PR workflow prepared. Awaiting approved cards, human-authored labels and baseline. |
 | Fine-tuning comparison | Base, LoRA and hosted runs use the same human-checked test ideas and show one failure case. | Awaiting annotations and GPU artifact |

@@ -59,4 +59,14 @@ python -m eval.retrieval.public public-labels.jsonl --require-course-coverage
 python -m eval.retrieval.public public-labels.jsonl --require-course-coverage --baseline public-baseline.json
 ```
 
-Save query_set_sha256, recall_at_3 and mrr_at_5 from the reviewed run in public-baseline.json. The report includes snapshot revision, coverage and per-query results. It counts duplicate source URLs for the same card once and rejects labels that are absent from the snapshot or baselines from a different query set. Keep the existing synthetic PR gate until the team can provide an approved snapshot and reviewed labels to CI.
+Save query_set_sha256, recall_at_3 and mrr_at_5 from the reviewed run in public-baseline.json. The report includes snapshot revision, coverage and per-query results. It counts duplicate source URLs for the same card once and rejects labels that are absent from the snapshot or baselines from a different query set.
+
+Once the corpus is approved for repository distribution, put the exported cards.jsonl, human-reviewed labels.jsonl and baseline.json in `eval/retrieval/approved/`. Generate the CI baseline from the freshly rebuilt index using the same commands as the PR gate.
+
+```sh
+python -m jobs.ingestion.main eval/retrieval/approved/cards.jsonl --index var/public-ci-baseline.sqlite3
+python -m eval.retrieval.public eval/retrieval/approved/labels.jsonl \
+  --index var/public-ci-baseline.sqlite3 --require-course-coverage
+```
+
+Use a new SQLite path for baseline generation. Review the per-query results before saving the three baseline fields. The PR job rebuilds an empty index, checks course coverage and fails if either metric falls below its baseline. After the approved files land, the repository owner can set the Actions variable `REQUIRE_PUBLIC_RETRIEVAL=1` to make missing files fail the gate. The synthetic regression runs independently on every PR.

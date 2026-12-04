@@ -62,7 +62,7 @@ The application stores structured events, latency, costs, cache hits, fallbacks,
 
 ## CI/CD
 
-GitHub Actions checks each PR with lint, type checks, unit tests, UI component tests, synthetic retrieval and verdict regressions, image builds and scans, manifest schemas and a Compose smoke test. The PR quality gate requires all checks to pass.
+The GitHub Actions PR gate requires lint, types, tests, synthetic regressions, image scans, schema checks and a Compose smoke test. The public retrieval gate rebuilds the index and checks the baseline when approved cards and labels are available.
 
 Jenkins builds and tags images by commit SHA, verifies the evaluation image, pushes to the registry, deploys the test release, then runs a gateway smoke test and an evaluation Job. The ingestion schedule updates after both checks pass. Local script tests verify rollback to preceding deployment revisions on failure and scaling to zero when there is no preceding release. The nightly job evaluates the deployed SHA and archives its JSON.
 

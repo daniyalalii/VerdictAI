@@ -32,6 +32,26 @@ jobs:
       - run: python -m pytest -q
       - run: node --test tests/ui/components.test.mjs
       - run: python -m eval.retrieval.run
+      - name: Approved public-corpus regression
+        env:
+          REQUIRE_PUBLIC_RETRIEVAL: ${{ vars.REQUIRE_PUBLIC_RETRIEVAL }}
+        run: |
+          dataset=eval/retrieval/approved
+          if [ ! -d "$dataset" ] && [ "$REQUIRE_PUBLIC_RETRIEVAL" != 1 ]; then
+            echo 'Awaiting approved corpus and human-authored relevance labels.'
+            exit 0
+          fi
+          for file in cards.jsonl labels.jsonl baseline.json; do
+            if [ ! -s "$dataset/$file" ]; then
+              echo "Missing approved evaluation file: $dataset/$file" >&2
+              exit 1
+            fi
+          done
+          index_dir=$(mktemp -d)
+          trap 'rm -rf "$index_dir"' EXIT
+          python -m jobs.ingestion.main "$dataset/cards.jsonl" --index "$index_dir/evidence.sqlite3"
+          python -m eval.retrieval.public "$dataset/labels.jsonl" --index "$index_dir/evidence.sqlite3" \
+            --require-course-coverage --baseline "$dataset/baseline.json"
       - run: python -m jobs.evaluation.main
   images:
     name: Build and scan (${{ matrix.module }})

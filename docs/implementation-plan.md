@@ -15,6 +15,7 @@ Project.pdf defines product behavior and grading. Project_Guide.pdf defines mini
 - Git initialized an empty workspace repository but could not create its index lock under the read-only .git path. Local commits use a separate Git directory at var/git-history with the same work tree. The original Git metadata is left intact. Create a portable bundle for transferring the local history.
 - Docker is installed but its Windows daemon pipe is unavailable. The Kubernetes config is inaccessible and Minikube could not inspect its Docker host. Cluster and pipeline evidence requires an accessible environment.
 - Two real students own peer approvals, labelling, contribution records and signatures. Hosted scoring credentials, GPU training, artifact publication and Jenkins/registry access require real infrastructure. Record results only after execution.
+- The repository owner can enable the approved retrieval check through `REQUIRE_PUBLIC_RETRIEVAL=1` after the approved corpus, labels and baseline land. The collection and retrieval inputs are documented in the [source notes](evidence-sources.md). The current environment could not reach the three API hosts to verify their robots responses.
 
 ## Decisions for the first slice
 
@@ -53,6 +54,7 @@ Start with one verified release and test environment. Product hardening and sour
 - [x] **Configure persistent production evidence storage (M6, M6i).** Compose and Kubernetes use PostgreSQL for cards, source metadata and sparse chunk vectors, with SQLite retained for local use. The legacy copy preserved citation IDs in a local test. A PostgreSQL ingestion and lookup check is wired into CI.
 - [x] **Verify Discover rejection with recorded evidence (U2, M8).** An independently sourced, affirmative description of the requested feature rejects the proposal before validation, and the trace records both citations. The nightly evaluator also covers scorer timeout and abstention.
 - [ ] **Measure retrieval on the approved corpus (M6, M6i).** Run the public evaluator against a stable approved snapshot with at least 20 human-authored queries. Review the labels, publish coverage and metrics, and use the stored baseline in a real CI regression run.
+- [x] **Wire the approved-corpus retrieval regression into PR CI (M6, M6i, M14).** The job rebuilds the index from the approved snapshot, checks human-authored labels and compares both retrieval metrics to the reviewed baseline. A repository variable can require the evaluation files after they land.
 - [ ] **Verify Discover and validation with live evidence (U2, U5–U10, M7–M12).** Capture real niche trends and gaps, ranked ideas, six grounded scores, evidence links, Challenge defense and removal, What-if version 2, version comparison and explicit thin-evidence abstention. Confirm Discovery's bounded debate drops a proposal when an evidence-backed objection defeats it.
 
 ### P2 · Train and evaluate with human-reviewed data
