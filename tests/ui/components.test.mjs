@@ -25,7 +25,7 @@ test("SSE event frames preserve agent, spend and completion", () => {
 });
 
 test("the UI accepts a matching gateway and reports a stale backend", () => {
-  const config = { api_revision: "verdictai-ui-v1", replay_enabled: true };
+  const config = { api_revision: "verdictai-ui-v2", replay_enabled: true };
   assert.equal(requireCompatibleApi(config), config);
   assert.throws(() => requireCompatibleApi({ replay_enabled: true }), /different versions/);
   assert.throws(() => requireCompatibleApi({ api_revision: "unexpected" }), /different versions/);

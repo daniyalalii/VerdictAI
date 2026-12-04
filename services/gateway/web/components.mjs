@@ -8,7 +8,7 @@ export const dimensions = {
 };
 
 export function requireCompatibleApi(config) {
-  if (config?.api_revision !== "verdictai-ui-v1") {
+  if (config?.api_revision !== "verdictai-ui-v2") {
     throw new Error("This page and its backend are running different versions. Open the current VerdictAI instance or restart the backend from the same checkout, then reload.");
   }
   return config;

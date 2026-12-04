@@ -282,16 +282,20 @@ function showInterruption(run) {
     region.append(form);
     return;
   }
+  const deep = run.approval_action === "deep_search";
   region.append(
-    node("h2", "Approve hosted fallback"),
-    node("p", "If local scoring fails, hosted scoring may cost up to $" + run.estimate_usd.toFixed(2) + "."),
+    node("h2", deep ? "Approve public deep search" : "Approve hosted fallback"),
+    node("p", deep
+      ? "Search approved public sources using up to " + run.estimate_requests + " requests. Estimated provider cost: $" + run.estimate_usd.toFixed(2) + "."
+      : "If local scoring fails, hosted scoring may cost up to $" + run.estimate_usd.toFixed(2) + "."),
   );
   const actions = node("div", "");
   actions.className = "actions";
   for (const decision of ["approve", "decline"]) {
     const button = node("button", decision === "approve" ? "Approve" : "Decline");
     button.addEventListener("click", () => withButton(button, async () => {
-      await trackRun(await api("/runs/" + run.run_id + "/approve", { method: "POST", body: { decision } }));
+      const action = run.approval_action;
+      await trackRun(await api("/runs/" + run.run_id + "/approve", { method: "POST", body: { action, decision } }));
     }));
     actions.append(button);
   }
@@ -301,6 +305,7 @@ function showInterruption(run) {
 formAction("idea-form", async (fields) => {
   fields.estimated_hours = fields.estimated_hours === "" ? null : Number(fields.estimated_hours);
   fields.request_hosted = fields.request_hosted === "on";
+  fields.request_deep_search = fields.request_deep_search === "on";
   await trackRun(await api("/validate", { method: "POST", body: fields }));
 });
 
@@ -376,9 +381,10 @@ byId("metrics-button").addEventListener("click", (event) => withButton(event.cur
 
 async function initialize() {
   const config = requireCompatibleApi(await api("/app-config"));
-  const { replay_enabled, hosted_enabled } = config;
+  const { replay_enabled, hosted_enabled, deep_search_enabled } = config;
   byId("replay-button").hidden = !replay_enabled;
   byId("hosted-choice").hidden = !hosted_enabled;
+  byId("deep-search-choice").hidden = !deep_search_enabled;
   const signedIn = Boolean(session.getItem("verdict-token"));
   switchAccount(signedIn);
   message("");

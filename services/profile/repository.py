@@ -109,7 +109,7 @@ class Database:
         self, run_id: str, idea_id: str, profile: Profile, title: str, description: str,
         estimated_hours: float | None = None, replay: bool = False, hosted: bool = False,
         source: str = "own", discovery: bool = False, niche: str | None = None,
-        discover_parent: str | None = None,
+        discover_parent: str | None = None, deep_search: bool = False,
     ) -> None:
         created = now().isoformat()
         with self.connection() as connection:
@@ -120,9 +120,10 @@ class Database:
             )
             self.execute(connection, "INSERT INTO runs VALUES (?, ?, 1, 'queued', ?)", (run_id, idea_id, created))
             self.execute(connection, """
-                INSERT INTO run_workflow(run_id, estimated_hours, replay, hosted_requested, discover_parent)
-                VALUES (?, ?, ?, ?, ?)
-                """, (run_id, estimated_hours, int(replay), int(hosted), discover_parent))
+                INSERT INTO run_workflow(
+                    run_id, estimated_hours, replay, hosted_requested, discover_parent, deep_search_requested
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                """, (run_id, estimated_hours, int(replay), int(hosted), discover_parent, int(deep_search)))
             if discovery:
                 self.execute(connection, "INSERT INTO discoveries(run_id, niche) VALUES (?, ?)", (run_id, niche))
 
@@ -167,8 +168,11 @@ class Database:
         with self.connection() as connection:
             row = self.execute(connection, """
                 SELECT w.estimated_hours, w.replay, w.hosted_requested, w.base_run_id,
-                       w.review, w.evidence_snapshot, w.question, w.estimate_usd, a.decision
-                FROM run_workflow w LEFT JOIN approvals a ON a.run_id = w.run_id AND a.action = 'hosted_score'
+                       w.review, w.evidence_snapshot, w.question, w.estimate_usd, hosted.decision,
+                       w.deep_search_requested, deep.decision
+                FROM run_workflow w
+                LEFT JOIN approvals hosted ON hosted.run_id = w.run_id AND hosted.action = 'hosted_score'
+                LEFT JOIN approvals deep ON deep.run_id = w.run_id AND deep.action = 'deep_search'
                 WHERE w.run_id = ?
                 """, (run_id,)).fetchone()
         if not row:
@@ -178,17 +182,19 @@ class Database:
             "review": json.loads(row[4]) if row[4] else None,
             "evidence": [Evidence.model_validate(item) for item in json.loads(row[5])] if row[5] is not None else None,
             "question": row[6], "estimate_usd": row[7], "approval": row[8],
+            "deep_search_requested": bool(row[9]), "deep_search_approval": row[10],
         }
 
     def pause(
         self, run_id: str, records: list[Evidence], *, question: str | None = None,
-        estimate: float | None = None,
+        estimate: float | None = None, action: str | None = None, estimate_requests: int | None = None,
     ) -> None:
         snapshot = json.dumps([item.model_dump(mode="json") for item in records])
         with self.connection() as connection:
             self.execute(connection, """
-                UPDATE run_workflow SET evidence_snapshot = ?, question = ?, estimate_usd = ? WHERE run_id = ?
-                """, (snapshot, question, estimate, run_id))
+                UPDATE run_workflow SET evidence_snapshot = ?, question = ?, estimate_usd = ?,
+                    pending_action = ?, estimate_requests = ? WHERE run_id = ?
+                """, (snapshot, question, estimate, action, estimate_requests, run_id))
             self.execute(connection, "UPDATE runs SET status = 'queued' WHERE id = ? AND status = 'running'", (run_id,))
 
     def answer(self, run_id: str, estimated_hours: float) -> bool:
@@ -198,15 +204,29 @@ class Database:
                 WHERE run_id = ? AND question IS NOT NULL
                 """, (estimated_hours, run_id)).rowcount == 1
 
-    def approve(self, run_id: str, decision: str) -> bool:
+    def approve(self, run_id: str, action: str, decision: str) -> bool:
         with self.connection() as connection:
-            row = self.execute(connection, "UPDATE run_workflow SET estimate_usd = NULL WHERE run_id = ? "
-                               "AND estimate_usd IS NOT NULL RETURNING run_id", (run_id,)).fetchone()
+            row = self.execute(connection, """
+                UPDATE run_workflow SET estimate_usd = NULL, pending_action = NULL, estimate_requests = NULL
+                WHERE run_id = ? AND estimate_usd IS NOT NULL
+                    AND COALESCE(pending_action, 'hosted_score') = ?
+                RETURNING run_id
+                """, (run_id, action)).fetchone()
             if row is None:
                 return False
-            self.execute(connection, "INSERT INTO approvals VALUES (?, 'hosted_score', ?, ?)",
-                         (run_id, decision, now().isoformat()))
+            self.execute(connection, "INSERT INTO approvals VALUES (?, ?, ?, ?)",
+                         (run_id, action, decision, now().isoformat()))
             return True
+
+    def claim_deep_search(self, run_id: str) -> bool:
+        with self.connection() as connection:
+            return self.execute(connection, """
+                UPDATE run_workflow SET deep_search_started = 1
+                WHERE run_id = ? AND deep_search_started = 0 AND EXISTS (
+                    SELECT 1 FROM approvals WHERE run_id = ?
+                        AND action = 'deep_search' AND decision = 'approve'
+                )
+                """, (run_id, run_id)).rowcount == 1
 
     def run_args(self, run_id: str) -> dict[str, Any]:
         with self.connection() as connection:
@@ -324,7 +344,7 @@ class Database:
         with self.connection() as connection:
             row = self.execute(connection, """
                 SELECT r.id, r.idea_id, r.version, r.status, v.data, w.question, w.estimate_usd,
-                       d.recommendations, d.note FROM runs r
+                       d.recommendations, d.note, w.pending_action, w.estimate_requests FROM runs r
                 JOIN ideas i ON r.idea_id = i.id LEFT JOIN verdicts v ON r.id = v.run_id
                 LEFT JOIN run_workflow w ON w.run_id = r.id
                 LEFT JOIN discoveries d ON d.run_id = r.id
@@ -335,6 +355,8 @@ class Database:
         status = "awaiting_answer" if row[5] else ("awaiting_approval" if row[6] is not None else row[3])
         return {"run_id": row[0], "idea_id": row[1], "version": row[2], "status": status,
                 "question": row[5], "estimate_usd": row[6],
+                "approval_action": (row[9] or "hosted_score") if row[6] is not None else None,
+                "estimate_requests": row[10],
                 "recommendations": json.loads(row[7]) if row[7] is not None else None, "note": row[8],
                 "result": VerdictResult.model_validate_json(row[4]) if row[4] else None}
 

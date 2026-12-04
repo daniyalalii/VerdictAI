@@ -24,7 +24,7 @@ def check(base: str) -> None:
     assert b"VerdictAI" in request("/")
     config = json.loads(request("/app-config"))
     api = json.loads(request("/openapi.json"))
-    assert config.get("api_revision") == "verdictai-ui-v1", "Preview is running a stale backend"
+    assert config.get("api_revision") == "verdictai-ui-v2", "Preview is running a stale backend"
     assert "post" in api["paths"].get("/discover", {}), "Discover must accept POST"
     assert "get" in api["paths"].get("/metrics", {}), "Metrics must accept GET"
     assert "request_hosted" in api["components"]["schemas"]["IdeaInput"]["properties"], (
@@ -50,6 +50,7 @@ def check(base: str) -> None:
         "description": "A throwaway validation case for smoke testing the deployment.",
         "estimated_hours": 10,
         "request_hosted": False,
+        "request_deep_search": False,
     }, "POST", token))
     run_path = f"/runs/{started['run_id']}"
     stream = request(run_path + "/events", token=token, timeout=115)

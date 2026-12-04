@@ -220,3 +220,63 @@ def test_standalone_worker_consumes_durable_gateway_queue(tmp_path):
             assert worker.get("/ready").status_code == 200
             assert "event: done" in app.get(run_path + "/events", headers=headers).text
         assert app.get(run_path, headers=headers).json()["result"]["verdict"] == "INSUFFICIENT_EVIDENCE"
+
+
+@pytest.mark.parametrize("decision", ["approve", "decline"])
+def test_deep_search_requires_its_own_approval(monkeypatch, tmp_path, decision):
+    scout_calls = []
+    search_calls = []
+    refreshed = [
+        Evidence.model_validate({
+            "evidence_id": f"deep-{index}", "card_id": f"deep-{index}",
+            "quote": "Students described recurring double bookings of laboratory equipment.",
+            "source": source, "url": f"https://example.test/deep/{index}",
+        })
+        for index, source in enumerate(("hackernews", "github", "hackernews"))
+    ]
+
+    def search(query):
+        search_calls.append(query)
+        return refreshed if scout_calls else []
+
+    def scout(topic):
+        scout_calls.append(topic)
+        return len(refreshed)
+
+    monkeypatch.setattr(gateway, "knowledge_client", lambda _: search)
+    monkeypatch.setattr(gateway, "scout_client", lambda _scout, _kb: scout)
+    with TestClient(create_app(
+        str(tmp_path / "deep.sqlite3"), hosted_enabled=True, deep_search_enabled=True,
+    )) as app:
+        headers = account(app, "deep-search@example.test")
+        app.put("/profile", json=PROFILE, headers=headers)
+        app.post("/validate", json=IDEA, headers=headers)
+        assert not scout_calls
+
+        started = app.post("/validate", json={
+            **IDEA, "request_deep_search": True, "request_hosted": True,
+        }, headers=headers).json()
+        path = "/runs/" + started["run_id"]
+        waiting = app.get(path, headers=headers).json()
+        assert waiting["status"] == "awaiting_approval"
+        assert waiting["approval_action"] == "deep_search"
+        assert waiting["estimate_requests"] == 11 and waiting["estimate_usd"] == 0
+        assert not scout_calls
+        assert app.post(path + "/approve", json={"decision": "approve"}, headers=headers).status_code == 409
+
+        approval = {"decision": decision, "action": "deep_search"}
+        assert app.post(path + "/approve", json=approval, headers=headers).status_code == 202
+        status = app.get(path, headers=headers).json()
+        if decision == "approve":
+            assert scout_calls == ["Education"]
+            assert len(search_calls) == 3
+            assert status["approval_action"] == "hosted_score"
+            assert app.post(path + "/approve", json=approval, headers=headers).status_code == 409
+            assert app.post(path + "/approve", json={
+                "action": "hosted_score", "decision": "decline",
+            }, headers=headers).status_code == 202
+            assert scout_calls == ["Education"] and len(search_calls) == 3
+        else:
+            assert not scout_calls and len(search_calls) == 2
+        assert app.get(path, headers=headers).json()["status"] == "completed"
+        assert app.post(path + "/approve", json=approval, headers=headers).status_code == 409

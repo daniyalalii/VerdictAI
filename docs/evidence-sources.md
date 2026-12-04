@@ -12,4 +12,6 @@ M5 has allow-listed official API adapters for these sources. It loads robots rul
 
 To enable a verified source on the cluster, add its name to VERDICT_SCOUT_SOURCES in verdict-tool-policy and configure any public API token through verdict-tool-credentials. Restart the tools Deployment after settings change. Unsuspend the public-corpus CronJob after verifying the policies and public-data authorization. It fetches through M4 and M5 and advances a persistent per-source cursor after ingestion.
 
+For optional on-demand deep search, set VERDICT_DEEP_SEARCH_ENABLED to 1 and VERDICT_SCOUT_URL to http://scouts:8000 in the verdict-gateway-options ConfigMap, then restart the gateway and orchestrator deployments. In Compose, set the same values in .env before starting the services. The Validate form offers a broader search when enabled. Thin evidence triggers a prompt with a zero provider-cost estimate and a ceiling of 11 external requests. Declining keeps the original evidence. Hosted scoring has a separate approval.
+
 GitHub public API access is subject to its Terms of Service and API Terms. Inspect licensing and retention permissions before redistributing a snapshot or using it for model training. [GitHub Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)

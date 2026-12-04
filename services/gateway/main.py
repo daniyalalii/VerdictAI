@@ -47,7 +47,7 @@ from services.profile.identity import Identity
 from services.profile.repository import Database
 
 WEB = Path(__file__).with_name("web")
-UI_API_REVISION = "verdictai-ui-v1"
+UI_API_REVISION = "verdictai-ui-v2"
 
 
 class Credentials(Contract):
@@ -68,6 +68,7 @@ class IdeaInput(Contract):
     description: str = Field(min_length=10, max_length=4000, pattern=r"\S")
     estimated_hours: Nonnegative | None = Field(default=None, le=100_000)
     request_hosted: bool = False
+    request_deep_search: bool = False
 
 
 class DiscoverInput(Contract):
@@ -81,6 +82,8 @@ class RunStatus(Contract):
     status: Literal["queued", "running", "completed", "failed", "awaiting_answer", "awaiting_approval"]
     question: str | None = None
     estimate_usd: Nonnegative | None = None
+    approval_action: Literal["hosted_score", "deep_search"] | None = None
+    estimate_requests: int | None = None
     recommendations: list[Recommendation] | None = None
     note: str | None = None
     result: VerdictResult | None = None
@@ -102,6 +105,7 @@ class EstimateAnswer(Contract):
 
 class Approval(Contract):
     decision: Literal["approve", "decline"]
+    action: Literal["hosted_score", "deep_search"] = "hosted_score"
 
 
 class ChallengeRequest(Contract):
@@ -149,12 +153,15 @@ def create_app(
     cache_url: str | None = None, agentops_url: str | None = None,
     external_worker: bool = False,
     profile_url: str | None = None,
+    deep_search_enabled: bool = False,
 ) -> FastAPI:
     database = Database(location)
+    scout = scout_client(scout_url, kb_url)
+    deep_available = deep_search_enabled and (external_worker or scout is not None)
     identity: IdentityAccess = IdentityClient(profile_url) if profile_url else Identity(database)
     validation = Validation(
         database, verdict_client(verdict_url), knowledge_client(kb_url), scoring_client(validators_url),
-        what_if_client(verdict_url), scout_client(scout_url, kb_url),
+        what_if_client(verdict_url), scout,
         cache=Cache(cache_url) if cache_url else None, kb_url=kb_url, verdict_url=verdict_url, agentops_url=agentops_url,
     )
     discovery = Discovery(database, validation, analyst_client(analyst_url), ideation_client(ideation_url))
@@ -258,9 +265,11 @@ def create_app(
         run_id, idea_id = uuid4().hex, uuid4().hex
         if idea.request_hosted and not hosted_enabled:
             raise HTTPException(409, "Hosted scoring is unavailable")
+        if idea.request_deep_search and not deep_available:
+            raise HTTPException(409, "Public deep search is unavailable")
         database.create_run(
             run_id, idea_id, saved, idea.title.strip(), idea.description.strip(),
-            idea.estimated_hours, replay=recorded, hosted=idea.request_hosted,
+            idea.estimated_hours, replay=recorded, hosted=idea.request_hosted, deep_search=idea.request_deep_search,
         )
         enqueue(tasks, run_id)
         return RunStatus(run_id=run_id, idea_id=idea_id, version=1, status="queued")
@@ -268,7 +277,8 @@ def create_app(
     @app.get("/app-config")
     def config() -> JSONResponse:
         return JSONResponse(
-            {"api_revision": UI_API_REVISION, "replay_enabled": replay_enabled, "hosted_enabled": hosted_enabled},
+            {"api_revision": UI_API_REVISION, "replay_enabled": replay_enabled, "hosted_enabled": hosted_enabled,
+             "deep_search_enabled": deep_available},
             headers={"Cache-Control": "no-store"},
         )
 
@@ -326,8 +336,8 @@ def create_app(
         run_id: str, approval: Approval, tasks: BackgroundTasks, user_id: Annotated[str, Depends(owner)],
     ) -> RunStatus:
         run = require_run(user_id, run_id)
-        if run.status != "awaiting_approval" or not database.approve(run_id, approval.decision):
-            raise HTTPException(409, "No hosted action is awaiting approval")
+        if run.status != "awaiting_approval" or not database.approve(run_id, approval.action, approval.decision):
+            raise HTTPException(409, "This action is no longer awaiting approval")
         enqueue(tasks, run_id)
         return require_run(user_id, run_id)
 
@@ -453,4 +463,5 @@ app = create_app(
     os.environ.get("VERDICT_AGENTOPS_URL"),
     os.environ.get("VERDICT_EXTERNAL_WORKER") == "1",
     os.environ.get("VERDICT_PROFILE_URL"),
+    os.environ.get("VERDICT_DEEP_SEARCH_ENABLED") == "1",
 )

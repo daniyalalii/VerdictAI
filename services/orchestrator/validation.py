@@ -50,7 +50,8 @@ def scout_client(scout_url: str | None, kb_url: str | None) -> Callable[[str], i
         allowed_topics = {"education", "accessibility", "health", "productivity", "energy", "devtools", "logistics"}
         topic = niche.casefold() if niche.casefold() in allowed_topics else "devtools"
         request = json.dumps({"requests": [
-            FetchRequest(source=source, niche=topic, limit=5).model_dump(mode="json") for source in sources
+            FetchRequest(source=source, niche=topic, limit=budget()["deep_search_cards_per_source"]).model_dump(mode="json")
+            for source in sources
         ]})
         response = json.loads(post_json(scout_url.rstrip("/") + "/scout", request, 24))
         cards = [card for raw in response for card in FetchResult.model_validate(raw).cards]
@@ -261,48 +262,70 @@ class Validation:
                 self.review(run_id, args, workflow, step_id)
                 return
             started_search = monotonic()
+            limits = budget()
             retrieval_error = None
             cache_hit = False
+            used_snapshot = workflow.get("evidence") is not None
             public_evidence: list[Evidence] = workflow.get("evidence") or []
             if not replay and workflow.get("evidence") is None:
                 try:
                     public_evidence, cache_hit = self.search_with_status(query)
-                    origins, platforms = independent_origins(public_evidence)
-                    if self.scout and (origins < 3 or platforms < 2) and budget()["max_searches"] >= 2:
-                        topic = profile.interests[0] if profile.interests else "devtools"
-                        received = self.scout(topic)
-                        step_id += 1
-                        self.trace(TraceRecord(
-                            run_id=run_id, step_id=step_id, parent_step=1, agent="scouts",
-                            kind="tool_call", tool="scout_public", output={"received": received},
-                        ))
-                        if received:
-                            public_evidence, cache_hit = self.search_with_status(query)
                 except (OSError, ValueError):
                     retrieval_error = "Evidence service unavailable."
             recorded = replay_case(run_id, idea_id, profile) if replay else None
             records, blocked = safe_evidence(public_evidence)
+            origins, platforms = independent_origins(records)
+            enough = origins >= 3 and platforms >= 2
+            deep = (
+                not replay and not enough and workflow.get("deep_search_requested") and limits["max_searches"] >= 2
+            )
+            deep_approval = workflow.get("deep_search_approval")
+            if deep and deep_approval == "approve" and self.scout and self.database.claim_deep_search(run_id):
+                started_deep = monotonic()
+                scout_error = None
+                received = 0
+                try:
+                    topic = profile.interests[0] if profile.interests else "devtools"
+                    received = self.scout(topic)
+                    if received:
+                        public_evidence, cache_hit = self.search_with_status(query)
+                        used_snapshot = False
+                        records, additional = safe_evidence(public_evidence)
+                        blocked += additional
+                except (OSError, ValueError):
+                    scout_error = "Approved public search could not complete."
+                step_id += 1
+                self.trace(TraceRecord(
+                    run_id=run_id, step_id=step_id, parent_step=1, agent="scouts",
+                    kind="tool_call", tool="scout_public", output={"received": received, "approved": True},
+                    latency_ms=(monotonic() - started_deep) * 1000, error=scout_error,
+                ))
+                origins, platforms = independent_origins(records)
+                enough = origins >= 3 and platforms >= 2
             step_id += 1
             self.trace(TraceRecord(
                 run_id=run_id, step_id=step_id, parent_step=1, agent="evidence", kind="tool_call",
                 tool="recorded_example" if replay else (
-                    "reuse_search" if workflow.get("evidence") is not None else "search_kb"
+                    "reuse_search" if used_snapshot else "search_kb"
                 ),
                 output={"retrieved": len(recorded.evidence if recorded else records), "synthetic": replay,
                         "blocked_injections": blocked},
                 latency_ms=(monotonic() - started_search) * 1000, error=retrieval_error,
-                cache_hit=cache_hit or workflow.get("evidence") is not None,
+                cache_hit=cache_hit or used_snapshot,
             ))
             if recorded is None:
-                origins, platforms = independent_origins(records)
-                enough = origins >= 3 and platforms >= 2
+                if deep and self.scout and deep_approval is None:
+                    self.pause(run_id, step_id + 1, records, estimate=limits["deep_search_estimate_usd"],
+                               action="deep_search", estimate_requests=limits["deep_search_max_requests"])
+                    return
                 costly = enough and workflow.get("hosted_requested") and not workflow.get("approval")
                 question = "How many total team person-hours would this idea take to build?"
                 if enough and estimated_hours is None:
                     self.pause(run_id, step_id + 1, records, question=question)
                     return
                 if costly and estimated_hours is not None and estimated_hours <= profile.available_hours:
-                    self.pause(run_id, step_id + 1, records, estimate=budget()["max_hosted_cost_usd"])
+                    self.pause(run_id, step_id + 1, records, estimate=limits["max_hosted_cost_usd"],
+                               action="hosted_score")
                     return
                 scored: dict[Dimension, DimensionScore] = {}
                 duplicate = None
@@ -385,13 +408,15 @@ class Validation:
 
     def pause(
         self, run_id: str, step_id: int, records: list[Evidence], question: str | None = None,
-        estimate: float | None = None,
+        estimate: float | None = None, action: str | None = None, estimate_requests: int | None = None,
     ) -> None:
         self.trace(TraceRecord(
             run_id=run_id, step_id=step_id, parent_step=2, agent="orchestrator", kind="decision",
-            output={"paused": True, "question": question, "estimate_usd": estimate},
+            output={"paused": True, "question": question, "estimate_usd": estimate,
+                    "approval_action": action, "estimate_requests": estimate_requests},
         ))
-        self.database.pause(run_id, records, question=question, estimate=estimate)
+        self.database.pause(run_id, records, question=question, estimate=estimate,
+                            action=action, estimate_requests=estimate_requests)
 
     def review(self, run_id: str, args: dict, workflow: dict, step_id: int) -> None:
         base_run = self.database.run(args["profile"].user_id, workflow["base_run_id"])
