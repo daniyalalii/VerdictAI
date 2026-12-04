@@ -11,7 +11,7 @@ metadata: {name: dns}
 spec:
   podSelector:
     matchExpressions:
-      - {key: app, operator: In, values: [gateway, profile, orchestrator, evaluation, validators, scorer, scouts, tools, ingestion]}
+      - {key: app, operator: In, values: [gateway, profile, orchestrator, evaluation, validators, scorer, scouts, tools, ingestion, kb]}
   policyTypes: [Egress]
   egress:
     - to:
@@ -99,13 +99,19 @@ metadata: {name: kb}
 spec:
   podSelector:
     matchLabels: {app: kb}
-  policyTypes: [Ingress]
+  policyTypes: [Ingress, Egress]
   ingress:
     - from:
         - podSelector:
             matchLabels: {app: orchestrator}
       ports:
         - {protocol: TCP, port: 8000}
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: {app: postgres}
+      ports:
+        - {protocol: TCP, port: 5432}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -118,7 +124,7 @@ spec:
     - from:
         - podSelector:
             matchExpressions:
-              - {key: app, operator: In, values: [gateway, profile, orchestrator]}
+              - {key: app, operator: In, values: [gateway, profile, orchestrator, kb, ingestion]}
       ports:
         - {protocol: TCP, port: 5432}
 ---
@@ -216,6 +222,11 @@ spec:
               - {key: app, operator: In, values: [scouts, agentops]}
       ports:
         - {protocol: TCP, port: 8000}
+    - to:
+        - podSelector:
+            matchLabels: {app: postgres}
+      ports:
+        - {protocol: TCP, port: 5432}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

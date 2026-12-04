@@ -15,3 +15,13 @@ To enable a verified source on the cluster, add its name to VERDICT_SCOUT_SOURCE
 For optional on-demand deep search, set VERDICT_DEEP_SEARCH_ENABLED to 1 and VERDICT_SCOUT_URL to http://scouts:8000 in the verdict-gateway-options ConfigMap, then restart the gateway and orchestrator deployments. In Compose, set the same values in .env before starting the services. The Validate form offers a broader search when enabled. Thin evidence triggers a prompt with a zero provider-cost estimate and a ceiling of 11 external requests. Declining keeps the original evidence. Hosted scoring has a separate approval.
 
 GitHub public API access is subject to its Terms of Service and API Terms. Inspect licensing and retention permissions before redistributing a snapshot or using it for model training. [GitHub Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)
+
+## Migrate an existing SQLite index
+
+Compose and Kubernetes use PostgreSQL for cards, source records and sparse vectors. The quick start still supports the local SQLite file. Before switching an existing deployment with real indexed data, mount its old index read-only and run the following command in an ingestion image with the new VERDICT_KB_DATABASE and database credentials in its environment.
+
+```sh
+python -m jobs.ingestion.migrate_legacy /legacy/kb.sqlite3
+```
+
+Use an empty target evidence store. The copy preserves card IDs, source links and vector chunk IDs, and refuses to overwrite a populated target. Verify coverage and sample citations before directing traffic to the new store. Keep the old database available until verification is complete.

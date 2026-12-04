@@ -13,7 +13,7 @@ from services.scout_contracts import FetchRequest, FetchResult, Source
 SOURCES: tuple[Source, ...] = ("hackernews", "github", "producthunt")
 
 
-def collect(scout_url: str, path: Path, cursor_file: Path, niche: str, ops: str | None = None) -> dict:
+def collect(scout_url: str, path: str | Path, cursor_file: Path, niche: str, ops: str | None = None) -> dict:
     cursors = json.loads(cursor_file.read_text(encoding="utf-8")) if cursor_file.exists() else {}
     requests = [FetchRequest(source=source, niche=niche, cursor=cursors.get(f"{source}:{niche}"))
                 for source in SOURCES]
@@ -45,7 +45,7 @@ def collect(scout_url: str, path: Path, cursor_file: Path, niche: str, ops: str 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scout", default="http://scouts:8000")
-    parser.add_argument("--index", type=Path, default=Path("var/kb.sqlite3"))
+    parser.add_argument("--index", default=os.environ.get("VERDICT_KB_DATABASE") or "var/kb.sqlite3")
     parser.add_argument("--cursors", type=Path, default=Path("var/scout-cursors.json"))
     parser.add_argument("--niche", default="devtools")
     parser.add_argument("--agentops")

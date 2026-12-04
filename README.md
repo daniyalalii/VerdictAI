@@ -26,7 +26,7 @@ python -m jobs.ingestion.main path/to/cards.jsonl
 python -m uvicorn services.kb.main:app --port 8001
 ```
 
-Set `VERDICT_KB_URL=http://127.0.0.1:8001` in the gateway environment before starting it to connect the local index. Search combines BM25 and deterministic hashed vectors, then reranks candidates and returns at most one citation per card. See [candidate APIs and activation prerequisites](docs/evidence-sources.md).
+Set `VERDICT_KB_URL=http://127.0.0.1:8001` in the gateway environment before starting it to connect the local index. Search combines BM25 and deterministic hashed vectors, then reranks candidates and returns at most one citation per card. The local quick start uses SQLite. Compose and Kubernetes store cards, sources and chunk vectors in PVC-backed PostgreSQL. See [candidate APIs, activation prerequisites and SQLite migration](docs/evidence-sources.md).
 
 ## Verification
 

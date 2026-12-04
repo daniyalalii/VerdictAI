@@ -28,6 +28,11 @@ spec:
               image: verdictai/ingestion:replace-with-sha
               command: ["python", "-m", "jobs.ingestion.scout"]
               args: ["--agentops", "http://agentops:8000"]
+              env:
+                - {name: VERDICT_KB_DATABASE, value: "postgresql://verdictai@postgres/verdictai"}
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef: {name: verdictai-postgres, key: password}
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities: {drop: ["ALL"]}

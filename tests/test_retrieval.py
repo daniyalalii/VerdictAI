@@ -1,7 +1,9 @@
 from datetime import date
 
+import pytest
 from fastapi.testclient import TestClient
 
+from jobs.ingestion.migrate_legacy import copy_snapshot
 from services.contracts import IdeaCard
 from services.kb.index import Index, SearchQuery
 from services.kb.main import create_app
@@ -54,3 +56,24 @@ def test_date_niche_and_query_filters(tmp_path):
     assert len(hits) == 1 and hits[0].evidence.source == "producthunt"
     assert index.search(SearchQuery(query="reminders", niches={"unmatched"})) == []
     assert index.search(SearchQuery(query="!!!")) == []
+
+
+def test_legacy_snapshot_copy_preserves_sources_vectors_and_citation_ids(tmp_path):
+    source = tmp_path / "legacy.sqlite3"
+    legacy = Index(source)
+    legacy.initialize()
+    text = "Offline deadline reminders"
+    legacy.ingest([
+        card("Quiet planner", text, "https://example.test/mirror", "github"),
+        card("Quiet planner", text, "https://example.test/item?id=11", "hackernews"),
+    ])
+    query = SearchQuery(query="Quiet planner", sources={"hackernews"})
+    before = legacy.search(query)[0].evidence
+    target = Index(tmp_path / "converted.sqlite3")
+    assert copy_snapshot(source, target) == {"cards": 1, "card_sources": 2, "chunks": 2}
+    after = target.search(query)[0].evidence
+    assert (before.card_id, before.evidence_id, before.url) == (after.card_id, after.evidence_id, after.url)
+    assert target.coverage() == legacy.coverage()
+    with pytest.raises(ValueError, match="already contains cards"):
+        copy_snapshot(source, target)
+    assert target.search(query)[0].evidence.evidence_id == before.evidence_id

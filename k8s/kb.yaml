@@ -34,8 +34,11 @@ spec:
             capabilities: {drop: ["ALL"]}
           ports:
             - {name: http, containerPort: 8000}
-          volumeMounts:
-            - {name: data, mountPath: /app/var}
+          env:
+            - {name: VERDICT_KB_DATABASE, value: "postgresql://verdictai@postgres/verdictai"}
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: {name: verdictai-postgres, key: password}
           livenessProbe:
             httpGet: {path: /health, port: http}
           readinessProbe:
@@ -43,9 +46,6 @@ spec:
           resources:
             requests: {cpu: 75m, memory: 128Mi}
             limits: {cpu: 500m, memory: 384Mi}
-      volumes:
-        - name: data
-          persistentVolumeClaim: {claimName: kb-index}
 ---
 apiVersion: v1
 kind: Service

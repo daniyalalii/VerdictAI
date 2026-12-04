@@ -14,8 +14,8 @@ class ScoutImport(Contract):
     cards: list[IdeaCard] = Field(max_length=36)
 
 
-def create_app(path: Path) -> FastAPI:
-    index = Index(path)
+def create_app(location: str | Path) -> FastAPI:
+    index = Index(location)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
@@ -53,4 +53,4 @@ def create_app(path: Path) -> FastAPI:
     return app
 
 
-app = create_app(Path(os.environ.get("VERDICT_KB_PATH", "var/kb.sqlite3")))
+app = create_app(os.environ.get("VERDICT_KB_DATABASE") or os.environ.get("VERDICT_KB_PATH", "var/kb.sqlite3"))

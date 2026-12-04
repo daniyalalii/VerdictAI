@@ -1,7 +1,7 @@
 FROM python:3.12.13-slim-bookworm AS build
 WORKDIR /build
 COPY requirements.txt .
-RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt 'psycopg[binary]==3.2.10'
 
 FROM python:3.12.13-slim-bookworm
 RUN useradd --uid 10001 --create-home app && install -d -o app -g app /app/var

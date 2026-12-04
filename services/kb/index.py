@@ -1,4 +1,4 @@
-"""Development snapshot store and deterministic hybrid retrieval."""
+"""Persistent evidence store and deterministic hybrid retrieval."""
 
 import json
 import re
@@ -8,7 +8,7 @@ from datetime import date
 from hashlib import blake2b, sha256
 from math import log, sqrt
 from pathlib import Path
-from typing import Self
+from typing import Any, Self
 
 from pydantic import Field, model_validator
 
@@ -19,6 +19,24 @@ from services.profile.repository import Database
 TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
 CHUNK_SIZE = 70
 INDEX_VERSION = "hashed-word-trigram@v1"
+INDEX_LOCK = 4032006
+SCHEMA = (
+    """CREATE TABLE IF NOT EXISTS cards (
+        id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL UNIQUE
+    )""",
+    """CREATE TABLE IF NOT EXISTS card_sources (
+        url_key TEXT PRIMARY KEY, card_id TEXT NOT NULL REFERENCES cards(id), data TEXT NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS chunks (
+        id TEXT PRIMARY KEY, url_key TEXT NOT NULL REFERENCES card_sources(url_key),
+        quote TEXT NOT NULL, tokens TEXT NOT NULL, vector TEXT NOT NULL
+    )""",
+    "CREATE INDEX IF NOT EXISTS chunks_by_source ON chunks(url_key)",
+    """CREATE TABLE IF NOT EXISTS index_metadata (
+        id INTEGER PRIMARY KEY, revision INTEGER NOT NULL
+    )""",
+    "INSERT INTO index_metadata VALUES (1, 0) ON CONFLICT(id) DO NOTHING",
+)
 
 
 def terms(text: str) -> list[str]:
@@ -78,39 +96,32 @@ class ImportResult(Contract):
 
 
 class Index:
-    def __init__(self, path: Path):
-        self.database = Database(str(path))
+    def __init__(self, location: str | Path):
+        self.database = Database(str(location))
+
+    def lock_writes(self, db: Any) -> None:
+        if self.database.postgres:
+            db.execute("SELECT pg_advisory_xact_lock(%s)", (INDEX_LOCK,))
+        else:
+            db.execute("BEGIN IMMEDIATE")
 
     def initialize(self) -> None:
         with self.database.connection() as db:
-            db.executescript("""
-                CREATE TABLE IF NOT EXISTS cards (
-                    id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL UNIQUE
-                );
-                CREATE TABLE IF NOT EXISTS card_sources (
-                    url_key TEXT PRIMARY KEY, card_id TEXT NOT NULL REFERENCES cards(id), data TEXT NOT NULL
-                );
-                CREATE TABLE IF NOT EXISTS chunks (
-                    id TEXT PRIMARY KEY, url_key TEXT NOT NULL REFERENCES card_sources(url_key),
-                    quote TEXT NOT NULL, tokens TEXT NOT NULL, vector TEXT NOT NULL
-                );
-                CREATE INDEX IF NOT EXISTS chunks_by_source ON chunks(url_key);
-                CREATE TABLE IF NOT EXISTS index_metadata (
-                    id INTEGER PRIMARY KEY, revision INTEGER NOT NULL
-                );
-                INSERT OR IGNORE INTO index_metadata VALUES (1, 0);
-            """)
+            self.lock_writes(db)
+            for statement in SCHEMA:
+                db.execute(statement)
 
     def ingest(self, cards: list[IdeaCard]) -> ImportResult:
         added = updated = deduplicated = 0
         with self.database.connection() as db:
-            db.execute("BEGIN IMMEDIATE")
+            self.lock_writes(db)
+            execute = self.database.execute
             for card in cards:
                 url_key = canonical_url(str(card.url))
                 origin = canonical_url(str(card.origin_url or card.url))
                 fingerprint = digest(" ".join(terms(f"{card.name} {card.summary} {card.text}")))
-                existing = db.execute("SELECT card_id FROM card_sources WHERE url_key = ?", (url_key,)).fetchone()
-                duplicate = db.execute("SELECT id FROM cards WHERE fingerprint = ?", (fingerprint,)).fetchone()
+                existing = execute(db, "SELECT card_id FROM card_sources WHERE url_key = ?", (url_key,)).fetchone()
+                duplicate = execute(db, "SELECT id FROM cards WHERE fingerprint = ?", (fingerprint,)).fetchone()
                 if existing:
                     card_id = existing[0]
                     updated += 1
@@ -119,23 +130,23 @@ class Index:
                     deduplicated += 1
                 else:
                     card_id = "card_" + digest(origin)
-                    created = db.execute(
+                    created = execute(db,
                         "INSERT INTO cards VALUES (?, ?) ON CONFLICT(id) DO NOTHING", (card_id, fingerprint),
                     ).rowcount
                     added += created
                     deduplicated += 1 - created
                 card = card.model_copy(update={"id": card_id})
-                db.execute("""
+                execute(db, """
                     INSERT INTO card_sources VALUES (?, ?, ?)
                     ON CONFLICT(url_key) DO UPDATE SET data = excluded.data
                 """, (url_key, card_id, card.model_dump_json()))
-                db.execute("DELETE FROM chunks WHERE url_key = ?", (url_key,))
+                execute(db, "DELETE FROM chunks WHERE url_key = ?", (url_key,))
                 words = f"{card.summary} {card.text}".split()
                 for offset in range(0, len(words), CHUNK_SIZE):
                     quote = " ".join(words[offset:offset + CHUNK_SIZE])[:4000]
                     tokens = terms(f"{card.name} {quote} {' '.join(card.niche_tags)}")
                     evidence_id = f"{card_id}#c{digest(f'{url_key} {quote}')}"
-                    db.execute("INSERT OR IGNORE INTO chunks VALUES (?, ?, ?, ?, ?)", (
+                    execute(db, "INSERT INTO chunks VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING", (
                         evidence_id, url_key, quote, json.dumps(tokens), json.dumps(vector(tokens)),
                     ))
             if cards:
@@ -145,7 +156,8 @@ class Index:
     def revision(self) -> str:
         with self.database.connection() as db:
             value = db.execute("SELECT revision FROM index_metadata WHERE id = 1").fetchone()[0]
-        return f"{INDEX_VERSION}:{value}"
+        backend = "postgres" if self.database.postgres else "sqlite"
+        return f"{INDEX_VERSION}:{backend}:{value}"
 
     def coverage(self) -> Coverage:
         with self.database.connection() as db:
