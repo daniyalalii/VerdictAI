@@ -25,3 +25,20 @@ python -m jobs.ingestion.migrate_legacy /legacy/kb.sqlite3
 ```
 
 Use an empty target evidence store. The copy preserves card IDs, source links and vector chunk IDs, and refuses to overwrite a populated target. Verify coverage and sample citations before directing traffic to the new store. Keep the old database available until verification is complete.
+
+## Evaluate the public snapshot
+
+Prepare at least 20 distinct human-authored relevance queries as JSONL. Each row names its actual author, includes a search request, and lists the indexed source URLs that answer the query. This single example shows the file format.
+
+```json
+{"author":"Reviewer name","query":{"query":"offline college attendance tools","niches":["education"]},"relevant_urls":["https://example.test/replace-with-an-indexed-source"]}
+```
+
+Evaluate against a stable snapshot. Set VERDICT_KB_DATABASE for PostgreSQL or pass --index for a local SQLite snapshot.
+
+```sh
+python -m eval.retrieval.public public-labels.jsonl --require-course-coverage
+python -m eval.retrieval.public public-labels.jsonl --require-course-coverage --baseline public-baseline.json
+```
+
+Save query_set_sha256, recall_at_3 and mrr_at_5 from the reviewed run in public-baseline.json. The report includes snapshot revision, coverage and per-query results. It counts duplicate source URLs for the same card once and rejects labels that are absent from the snapshot or baselines from a different query set. Keep the existing synthetic PR gate until the team can provide an approved snapshot and reviewed labels to CI.

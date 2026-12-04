@@ -14,3 +14,9 @@
 - Kustomize rendered 54 base resources with 14 Deployments. Compose parsed with 16 image definitions in the shared build and scan catalog. The delivery, evaluator and egress-probe shell scripts passed syntax checks.
 - The four-page report draft was rendered and its page count and extracted text were checked with PyPDF2.
 - GitHub HTTPS still failed to connect on port 443. Docker's daemon pipe was unavailable and the Kubernetes configuration remained unreadable. Jenkins delivery, registry publication, protected branch checks, network-policy measurements and screenshots remain unverified.
+
+## Browser contract, workflow and storage checkpoint
+
+- The revised release smoke rejected the stale port 8000 backend. Both previews were restarted with their existing databases. The smoke then passed on ports 8000 and 8001 for account, profile, metrics, Validate and Discover.
+- Ruff, mypy, 43 Python tests, four Node component tests and nine synthetic release checks passed. New checks cover action-specific search approval, incremental agent streaming, stable citation IDs after a legacy index copy, and the public evaluator's coverage and baseline rules.
+- Compose configuration and 54 Kubernetes resources rendered. The new PostgreSQL retrieval smoke is configured in Compose CI. Docker, GitHub and Kubernetes remained unavailable from this session, so the PostgreSQL runtime and live delivery gates remain open.

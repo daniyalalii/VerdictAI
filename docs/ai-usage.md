@@ -7,3 +7,4 @@
 | 2026-12-04 | Codex | Drafted the six scoring rubrics and synthetic worked examples for levels 0–5. | Pending student verification and calibration. |
 | 2026-12-04 | Codex | Added the PR quality gate, Jenkins delivery and deployed evaluation, M9 parallel scoring, M10 output checks and M12 extractive citation guardrails. | Pending student review and real model evaluation. |
 | 2026-12-04 | Codex | Implemented persistent clarification and approval, versioned Challenge and What-if, bounded scouts and Discover, trace replay, Redis caching, drift metrics and fine-tuning/evaluation tools. | Pending student review, authorized data collection and verified training. |
+| 2026-12-04 | Codex | Added browser/backend contract verification, action-specific deep-search approval, incremental scoring events, PostgreSQL evidence storage and a public-corpus retrieval evaluator. | Pending student review, live deployment and human relevance labels. |

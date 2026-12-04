@@ -171,6 +171,11 @@ class Index:
             last_fetched=max((card.fetched_at for card in cards), default=None),
         )
 
+    def source_card_ids(self) -> dict[str, str]:
+        with self.database.connection() as db:
+            rows = db.execute("SELECT url_key, card_id FROM card_sources").fetchall()
+        return dict(rows)
+
     def search(self, query: SearchQuery) -> list[SearchHit]:
         query_terms = terms(query.query)
         if not query_terms:

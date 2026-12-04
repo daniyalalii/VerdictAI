@@ -3,6 +3,7 @@ from datetime import date
 import pytest
 from fastapi.testclient import TestClient
 
+from eval.retrieval.public import Baseline, QueryLabel, check_baseline, evaluate
 from jobs.ingestion.migrate_legacy import copy_snapshot
 from services.contracts import IdeaCard
 from services.kb.index import Index, SearchQuery
@@ -77,3 +78,32 @@ def test_legacy_snapshot_copy_preserves_sources_vectors_and_citation_ids(tmp_pat
     with pytest.raises(ValueError, match="already contains cards"):
         copy_snapshot(source, target)
     assert target.search(query)[0].evidence.evidence_id == before.evidence_id
+
+
+def test_public_evaluator_requires_distinct_labels_and_checks_the_baseline(tmp_path):
+    index = Index(tmp_path / "labelled-index.sqlite3")
+    index.initialize()
+    planner = card("Attendance notebook", "Offline attendance tracking", "https://example.test/planner", "github")
+    mirror = card("Attendance notebook", planner.text, "https://example.test/mirror", "hackernews")
+    index.ingest([planner, mirror])
+    labels = [
+        QueryLabel.model_validate({
+            "author": "Recorded fixture", "query": {"query": f"attendance notebook query {number}"},
+            "relevant_urls": [str(planner.url), str(mirror.url)],
+        })
+        for number in range(20)
+    ]
+    report = evaluate(index, labels)
+    assert report["query_count"] == 20 and report["recall_at_3"] == 1.0 and report["mrr_at_5"] == 1.0
+    assert all(row["relevant_cards"] == 1 for row in report["queries"])
+    baseline = Baseline(query_set_sha256=report["query_set_sha256"], recall_at_3=1, mrr_at_5=1)
+    check_baseline(report, baseline)
+    assert evaluate(index, list(reversed(labels)))["query_set_sha256"] == baseline.query_set_sha256
+    with pytest.raises(ValueError, match="fell below"):
+        check_baseline({**report, "recall_at_3": 0.1}, baseline)
+    with pytest.raises(ValueError, match="different labelled query set"):
+        check_baseline({**report, "query_set_sha256": "0" * 64}, baseline)
+    with pytest.raises(ValueError, match="20 distinct"):
+        evaluate(index, labels[:-1] + [labels[0]])
+    with pytest.raises(ValueError, match="1,500"):
+        evaluate(index, labels, require_course_coverage=True)
