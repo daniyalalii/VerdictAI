@@ -3,7 +3,6 @@
 from math import fsum, isclose
 from pathlib import Path
 from typing import Literal, Self
-from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from pydantic import model_validator
 
@@ -24,6 +23,7 @@ from services.contracts import (
     VerdictResult,
     Versions,
 )
+from services.evidence_urls import canonical_url
 
 FLOORED = tuple(dimension for dimension in Dimension if dimension != Dimension.LEARNING)
 BASE_RULES = Path(__file__).resolve().parents[2] / "config" / "verdict-v1.json"
@@ -61,12 +61,7 @@ def scores_by_dimension(request: VerdictInput) -> dict[Dimension, DimensionScore
 def independent_origins(request: VerdictInput) -> tuple[int, int]:
     origins: dict[str, set[str]] = {}
     for evidence in request.evidence:
-        url = urlsplit(str(evidence.url))
-        identity_query = sorted(
-            (name, value) for name, value in parse_qsl(url.query)
-            if not name.casefold().startswith("utm_") and name.casefold() not in {"fbclid", "gclid"}
-        )
-        key = evidence.origin_id or f"{url.netloc.lower()}{url.path.rstrip('/')}?{urlencode(identity_query)}"
+        key = evidence.origin_id or canonical_url(str(evidence.url))
         origins.setdefault(key, set()).add(evidence.source.strip().casefold())
     platforms = set().union(*origins.values())
     # A cross-posted origin cannot be the sole representative of both platforms.

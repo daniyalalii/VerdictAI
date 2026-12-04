@@ -20,19 +20,24 @@ jobs:
           node-version: "22"
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m ruff check .
-      - run: python -m mypy services
+      - run: python -m mypy services jobs eval
       - run: python -m pytest -q
       - run: node --test tests/ui/components.test.mjs
+      - run: python -m eval.retrieval.run
   images:
     name: Build and scan (${{ matrix.module }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        module: [gateway, verdict]
+        include:
+          - {module: gateway, dockerfile: services/gateway/Dockerfile}
+          - {module: verdict, dockerfile: services/verdict/Dockerfile}
+          - {module: kb, dockerfile: services/kb/Dockerfile}
+          - {module: ingestion, dockerfile: jobs/ingestion/Dockerfile}
     steps:
       - uses: actions/checkout@v4
-      - run: docker build --file "services/${{ matrix.module }}/Dockerfile" --tag "verdictai/${{ matrix.module }}:${{ github.sha }}" .
+      - run: docker build --file "${{ matrix.dockerfile }}" --tag "verdictai/${{ matrix.module }}:${{ github.sha }}" .
       - uses: aquasecurity/trivy-action@0.33.1
         with:
           image-ref: "verdictai/${{ matrix.module }}:${{ github.sha }}"

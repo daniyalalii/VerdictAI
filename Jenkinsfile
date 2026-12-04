@@ -28,9 +28,10 @@ pipeline {
             steps {
                 sh '''
                   set -eu
-                  for module in gateway verdict; do
+                  for module in gateway verdict kb; do
                     docker build --file "services/$module/Dockerfile" --tag "$REGISTRY/$module:$IMAGE_SHA" .
                   done
+                  docker build --file jobs/ingestion/Dockerfile --tag "$REGISTRY/ingestion:$IMAGE_SHA" .
                 '''
             }
         }
@@ -44,7 +45,7 @@ pipeline {
                       export DOCKER_CONFIG=$(mktemp -d)
                       trap 'docker logout "${REGISTRY%%/*}" >/dev/null 2>&1 || true; rm -f "$DOCKER_CONFIG/config.json"; rmdir "$DOCKER_CONFIG" 2>/dev/null || true' EXIT
                       printf '%s' "$REGISTRY_TOKEN" | docker login "${REGISTRY%%/*}" --username "$REGISTRY_USER" --password-stdin
-                      for module in gateway verdict; do
+                      for module in gateway verdict kb ingestion; do
                         docker push "$REGISTRY/$module:$IMAGE_SHA"
                       done
                     '''

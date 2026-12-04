@@ -2,9 +2,8 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI
-from pydantic import Field
 
-from services.contracts import Change, Contract, Objection, VerdictInput, VerdictResult
+from services.contracts import VerdictRequest, VerdictResult, WhatIfRequest
 from services.verdict.engine import (
     BASE_RULES,
     apply_objections,
@@ -12,16 +11,6 @@ from services.verdict.engine import (
     load_rules,
     with_what_if,
 )
-
-
-class VerdictRequest(Contract):
-    case: VerdictInput
-    objections: list[Objection] = Field(default_factory=list, max_length=30)
-
-
-class WhatIfRequest(VerdictRequest):
-    changes: list[Change] = Field(max_length=30)
-
 
 rules = load_rules(Path(os.environ.get("VERDICT_RULES_PATH", str(BASE_RULES))))
 app = FastAPI(title="VerdictAI verdict engine")

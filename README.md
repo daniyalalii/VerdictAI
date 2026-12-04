@@ -1,6 +1,6 @@
 # VerdictAI
 
-VerdictAI helps students discover and validate project ideas for CS4032. The current development slice covers accounts, editable profiles, validation, run activity, saved verdicts and comparison. Ordinary validation uses an empty development corpus and explains the evidence shortfall. The optional synthetic replay demonstrates the scoring rules and profile-dependent outcomes.
+VerdictAI helps students discover and validate project ideas for CS4032. The current development slice covers accounts, editable profiles, validation, run activity, saved verdicts and comparison. Ordinary validation can retrieve an imported snapshot and reports missing evidence or scores. The optional synthetic replay demonstrates the scoring rules and profile-dependent outcomes.
 
 ## Run locally
 
@@ -15,16 +15,28 @@ Open `http://127.0.0.1:8000`. Register, save a profile and submit an idea. The l
 
 ## Compose
 
-Copy `.env.example` to `.env` and assign a local value to `POSTGRES_PASSWORD`. Run `docker compose up --build`, then open the same address. Compose uses Postgres and a separate M11 service. Postgres and M11 are reachable only on the Compose network.
+Copy `.env.example` to `.env` and assign a local value to `POSTGRES_PASSWORD`. Run `docker compose up --build`, then open the same address. Compose uses Postgres, the snapshot index and a separate M11 service. They are reachable only on the Compose network.
+
+## Import and search a snapshot
+
+Provide an approved, public IdeaCard JSONL snapshot in the format specified in Project_Guide.pdf §2.1. The importer validates records before writing and emits counts, coverage and freshness. It preserves stable citation identities across repeat imports.
+
+```sh
+python -m jobs.ingestion.main path/to/cards.jsonl
+python -m uvicorn services.kb.main:app --port 8001
+```
+
+Set `VERDICT_KB_URL=http://127.0.0.1:8001` in the gateway environment before starting it to connect the local index. Search combines BM25 and deterministic hashed vectors, then reranks candidates and returns at most one citation per card. See [candidate APIs and activation prerequisites](docs/evidence-sources.md).
 
 ## Verification
 
 ```sh
 python -m pip install -r requirements-dev.txt
 python -m ruff check .
-python -m mypy services
+python -m mypy services jobs eval
 python -m pytest -q
 node --test tests/ui/components.test.mjs
+python -m eval.retrieval.run
 kubectl kustomize k8s
 ```
 

@@ -9,11 +9,14 @@ services:
       VERDICT_DATABASE: "postgresql://verdictai@postgres/verdictai"
       PGPASSWORD: "${POSTGRES_PASSWORD:?Set a local Postgres password in .env}"
       VERDICT_SERVICE_URL: "http://verdict:8000"
+      VERDICT_KB_URL: "http://kb:8000"
       VERDICT_REPLAY_ENABLED: "${VERDICT_REPLAY_ENABLED:-0}"
     depends_on:
       postgres:
         condition: service_healthy
       verdict:
+        condition: service_healthy
+      kb:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=2)"]
@@ -24,6 +27,17 @@ services:
     build:
       context: .
       dockerfile: services/verdict/Dockerfile
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  kb:
+    build:
+      context: .
+      dockerfile: services/kb/Dockerfile
+    volumes:
+      - kb-data:/app/var
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=2)"]
       interval: 5s
@@ -44,3 +58,4 @@ services:
       retries: 12
 volumes:
   postgres-data:
+  kb-data:

@@ -1,0 +1,36 @@
+{
+  "description": "Synthetic development corpus and AI-authored relevance labels. This is a regression gate for the prototype, separate from the course evaluation on public evidence.",
+  "cards": [
+    {"name": "Deadline Notebook", "text": "An offline planner with local reminders for university coursework deadlines and assignments.", "niche": "education"},
+    {"name": "Allotment Diary", "text": "Gardeners schedule vegetable watering and record seedling growth in a shared garden journal.", "niche": "gardening"},
+    {"name": "Dependency Cartographer", "text": "Visualize package dependencies and identify outdated libraries in Python repositories.", "niche": "devtools"},
+    {"name": "Pantry Relay", "text": "Volunteer teams coordinate food donation pickup and handoff windows for local community fridges.", "niche": "logistics"},
+    {"name": "Accessible Transcript Studio", "text": "Create and edit timestamped lecture audio transcripts and captions for Deaf students.", "niche": "accessibility"},
+    {"name": "Clinic Waitlist Board", "text": "Clinic administrators fill cancelled appointments from a patient waitlist using scheduling rules.", "niche": "scheduling"},
+    {"name": "Energy Ledger", "text": "Compare household electricity consumption from smart meter readings and track monthly utility costs.", "niche": "energy"},
+    {"name": "Equipment Checkout", "text": "Book campus laboratory equipment and track returns to prevent double bookings among research groups.", "niche": "logistics"}
+  ],
+  "queries": [
+    {"query": "university coursework deadline reminders", "expected": "Deadline Notebook"},
+    {"query": "track assignments offline", "expected": "Deadline Notebook"},
+    {"query": "local student planner", "expected": "Deadline Notebook"},
+    {"query": "vegetable watering schedule", "expected": "Allotment Diary"},
+    {"query": "seedling diary", "expected": "Allotment Diary"},
+    {"query": "growth in a shared garden", "expected": "Allotment Diary"},
+    {"query": "Python packages outdated dependencies", "expected": "Dependency Cartographer"},
+    {"query": "repository library visualization", "expected": "Dependency Cartographer"},
+    {"query": "dependencies in Python repositories", "expected": "Dependency Cartographer"},
+    {"query": "food donation pickup window", "expected": "Pantry Relay"},
+    {"query": "hand off volunteer donations", "expected": "Pantry Relay"},
+    {"query": "local community fridge logistics", "expected": "Pantry Relay"},
+    {"query": "edit captions for deaf students", "expected": "Accessible Transcript Studio"},
+    {"query": "timestamped lecture audio", "expected": "Accessible Transcript Studio"},
+    {"query": "classroom transcription", "expected": "Accessible Transcript Studio"},
+    {"query": "patient appointment cancellations", "expected": "Clinic Waitlist Board"},
+    {"query": "fill clinic waitlist openings", "expected": "Clinic Waitlist Board"},
+    {"query": "smart meter electricity readings", "expected": "Energy Ledger"},
+    {"query": "monthly utility costs and consumption", "expected": "Energy Ledger"},
+    {"query": "prevent lab equipment double booking", "expected": "Equipment Checkout"},
+    {"query": "campus lab checkout and returns", "expected": "Equipment Checkout"}
+  ]
+}

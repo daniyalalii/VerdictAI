@@ -1,10 +1,10 @@
 # Test-cluster setup
 
-The initial manifests cover the gateway, M11 and PVC-backed Postgres. Install a NetworkPolicy-capable CNI, an ingress controller in the ingress-nginx namespace, a default StorageClass and Metrics Server. The resource limits are initial estimates pending measurement with kubectl top.
+The initial manifests cover the gateway, M11, PVC-backed Postgres and a PVC-backed snapshot index. Install a NetworkPolicy-capable CNI, an ingress controller in the ingress-nginx namespace, a default StorageClass and Metrics Server. Use a test cluster where both KB rollout pods can mount the ReadWriteOnce volume on the same node. The resource limits are initial estimates pending measurement with kubectl top.
 
-Before running delivery, apply k8s/namespace.yaml. Provision the verdictai-postgres Secret in the idea-validator namespace with a password key. Configure the cluster to pull the two release images from the test registry. Configure a containerized Jenkins agent with Docker and kubectl and register the verdictai-registry and verdictai-test-kubeconfig credentials. Use a multibranch pipeline that includes main and dev. The delivery stage renders commit-tagged images and a commit-specific rules ConfigMap, waits for both rolling updates and checks service readiness. It attempts to restore the preceding deployments if post-apply verification fails.
+Before running delivery, apply k8s/namespace.yaml. Provision the verdictai-postgres Secret in the idea-validator namespace with a password key. Configure the cluster to pull the release images from the test registry. Configure a containerized Jenkins agent with Docker and kubectl and register the verdictai-registry and verdictai-test-kubeconfig credentials. Use a multibranch pipeline that includes main and dev. The delivery stage renders commit-tagged images and a commit-specific rules ConfigMap, waits for rolling updates and checks service readiness. It attempts to restore the preceding deployments if post-apply verification fails.
 
-From another configured shell, the deployment script takes REGISTRY and IMAGE_SHA. Push both images for that full commit SHA before invoking it.
+From another configured shell, the deployment script takes REGISTRY and IMAGE_SHA. Push gateway, verdict and kb images for that full commit SHA before invoking it.
 
 ```sh
 sh scripts/deploy-test.sh

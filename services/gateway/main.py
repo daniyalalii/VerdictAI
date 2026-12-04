@@ -27,7 +27,11 @@ from services.contracts import (
     VerdictResult,
 )
 from services.orchestrator import replay
-from services.orchestrator.validation import Validation, verdict_client
+from services.orchestrator.validation import (
+    Validation,
+    knowledge_client,
+    verdict_client,
+)
 from services.profile.identity import Identity, token_digest
 from services.profile.repository import Database
 
@@ -90,10 +94,13 @@ class RateLimiter:
             window.append(timestamp)
 
 
-def create_app(location: str, verdict_url: str | None = None, replay_enabled: bool = False) -> FastAPI:
+def create_app(
+    location: str, verdict_url: str | None = None, replay_enabled: bool = False,
+    kb_url: str | None = None,
+) -> FastAPI:
     database = Database(location)
     identity = Identity(database)
-    validation = Validation(database, verdict_client(verdict_url))
+    validation = Validation(database, verdict_client(verdict_url), knowledge_client(kb_url))
     limiter = RateLimiter()
     bearer = HTTPBearer(auto_error=False)
 
@@ -175,7 +182,10 @@ def create_app(location: str, verdict_url: str | None = None, replay_enabled: bo
             raise HTTPException(409, "Save a profile before validating an idea")
         run_id, idea_id = uuid4().hex, uuid4().hex
         database.create_run(run_id, idea_id, saved, idea.title.strip(), idea.description.strip())
-        tasks.add_task(validation.run, run_id, idea_id, saved, idea.estimated_hours, recorded)
+        tasks.add_task(
+            validation.run, run_id, idea_id, saved, idea.estimated_hours,
+            f"{idea.title} {idea.description}", recorded,
+        )
         return RunStatus(run_id=run_id, idea_id=idea_id, version=1, status="queued")
 
     @app.get("/app-config")
@@ -245,4 +255,5 @@ app = create_app(
     os.environ.get("VERDICT_DATABASE", "var/verdictai.sqlite3"),
     os.environ.get("VERDICT_SERVICE_URL"),
     os.environ.get("VERDICT_REPLAY_ENABLED") == "1",
+    os.environ.get("VERDICT_KB_URL"),
 )

@@ -19,17 +19,17 @@ An item closes after its code, test and grading evidence are verified. Local tes
 | M3 | Bounded, resumable workflows with selective reruns and traces | First Validate path with persisted run status and trace. Approval, budgets and selective reruns pending. |
 | M4 | Three compliant scouts, scheduled and on demand | Pending |
 | M5 | Sole external egress, sanitization, terms/robots, cache and rate limits | Pending |
-| M6 | Hybrid search, filters, reranker, freshness and 20-query gate | Pending |
-| M6i | Idempotent deduplication, chunks and 1,500-card snapshot | Pending |
+| M6 | Hybrid search, filters, reranker, freshness and 20-query gate | Snapshot API, deterministic hybrid search and freshness checks implemented. The 21-query synthetic gate measured Recall@3 and MRR@5 of 1.0. Human-labelled public-corpus evaluation pending. |
+| M6i | Idempotent deduplication, chunks and 1,500-card snapshot | JSONL import, reruns and stable citation links tested. Scheduled collection and 1,500 real cards pending. |
 | M7 | Named niches, monthly trends and gaps | Pending |
 | M8 | Evidence-grounded, profile-fit ideas and three-round debate | Pending |
-| M9 | Four parallel scorers covering six dimensions, features and abstentions | Pending |
+| M9 | Four parallel scorers covering six dimensions, features and abstentions | Six versioned rubrics with anchors and worked examples for levels 0–5. Agent execution pending. |
 | M10 | Fine-tuned service, valid outputs, retry and hosted fallback | Pending |
 | M10t | 300 training examples, 60 human-checked evaluation examples, training and comparison | Pending |
 | M11 | Deterministic gates, weighted scores, thresholds, challenge, sensitivity and what-if | tests/test_verdict.py verifies calculation, boundaries, gate order, support checks, objections, sensitivity and proposal selection. Applying a change through a versioned run and human tuning pending. |
 | M12 | Claim critic, injection defenses, input and approval checks | Pending |
 | M13 | Traces, replay, budgets, registries, evaluation, drift and dashboard | Structured redacted trace records written to stdout and database. Full replay and evaluations pending. |
-| M14 | GitHub protections/PRs, Actions/Jenkins, per-module images, Kubernetes | Two module Dockerfiles, PR workflow, Jenkinsfile and thin-slice manifests. Compose config and Kustomize render locally. Docker daemon, cluster, CI and protected remote verification pending. |
+| M14 | GitHub protections/PRs, Actions/Jenkins, per-module images, Kubernetes | Four Dockerfiles, PR workflow, Jenkinsfile and thin-slice manifests. Compose config and Kustomize render locally. Docker daemon, cluster, CI and protected remote verification pending. |
 | Submission | Accessible repository, fresh setup, linked issues/PRs and intentional conflict | Pending |
 | Submission | Report PDF up to ten pages excluding screenshots | Pending |
 | Submission | Passing/failing CI and Jenkins, cluster, runtime and evaluation screenshots with captions | Pending |

@@ -11,7 +11,9 @@ COPY --from=build /install /usr/local
 COPY config/verdict-v1.json config/verdict-v1.json
 COPY services/__init__.py services/__init__.py
 COPY services/contracts.py services/contracts.py
+COPY services/evidence_urls.py services/evidence_urls.py
 COPY services/gateway services/gateway
+COPY services/kb/*.py services/kb/
 COPY services/profile services/profile
 COPY services/orchestrator services/orchestrator
 COPY services/verdict/*.py services/verdict/

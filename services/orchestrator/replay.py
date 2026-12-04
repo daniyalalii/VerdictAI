@@ -1,6 +1,12 @@
 """Explicit, synthetic scores for the written worked example."""
 
-from services.contracts import Dimension, DimensionScore, Evidence, Profile, VerdictInput
+from services.contracts import (
+    Dimension,
+    DimensionScore,
+    Evidence,
+    Profile,
+    VerdictInput,
+)
 
 TITLE = "Practice project feedback queue"
 DESCRIPTION = "A mock CS4032 idea that copies the workload assumptions of the portfolio example."

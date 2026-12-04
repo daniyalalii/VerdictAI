@@ -1,10 +1,17 @@
 """Shared JSON records for the browser and verdict service."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    model_validator,
+)
 
 
 class Contract(BaseModel):
@@ -44,6 +51,15 @@ def now() -> datetime:
     return datetime.now(UTC)
 
 
+def public_link(url: HttpUrl) -> HttpUrl:
+    if url.username is not None or url.password is not None:
+        raise ValueError("Source URLs must not contain credentials")
+    return url
+
+
+PublicURL = Annotated[HttpUrl, AfterValidator(public_link)]
+
+
 class ProfileFields(Contract):
     skills: list[str] = Field(max_length=30)
     hours_per_week: Nonnegative = Field(le=168)
@@ -68,10 +84,27 @@ class Evidence(Contract):
     card_id: Text
     quote: Text
     source: Text
-    url: HttpUrl
+    url: PublicURL
     retrieved_at: datetime = Field(default_factory=now)
     # A shared origin identifies syndicated or cross-posted copies.
     origin_id: Text | None = None
+
+
+class IdeaCard(Contract):
+    id: str | None = None
+    name: Text
+    summary: Text
+    problem: str = Field(max_length=4000)
+    customer: str = Field(max_length=4000)
+    niche_tags: list[str] = Field(max_length=30)
+    stage: str = "unknown"
+    funding_usd: Nonnegative | None = None
+    source: Literal["hackernews", "github", "producthunt"]
+    url: PublicURL
+    origin_url: PublicURL | None = None
+    published_at: date | None
+    fetched_at: date
+    text: str = Field(max_length=40_000)
 
 
 class DimensionScore(Contract):
@@ -155,6 +188,15 @@ class Change(Contract):
     proposed_score: Score
     estimated_change_hours: Nonnegative
     revised_build_hours: Nonnegative | None = None
+
+
+class VerdictRequest(Contract):
+    case: VerdictInput
+    objections: list[Objection] = Field(default_factory=list, max_length=30)
+
+
+class WhatIfRequest(VerdictRequest):
+    changes: list[Change] = Field(max_length=30)
 
 
 class Proposal(Change):
