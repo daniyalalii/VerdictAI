@@ -28,3 +28,10 @@ Project.pdf defines product behavior and grading. Project_Guide.pdf defines mini
 The portable VerdictAI-dev.bundle contains the bootstrap main, local dev and the task branches. It can be opened with `git clone --branch dev VerdictAI-dev.bundle <new-directory>`. The course PDFs and supplied Codex guide remain in the source workspace. The bundle contains implementation files and the authored project documentation.
 
 The local task branches were integrated into dev without remote PRs. Once GitHub is reachable, verify remote refs and access first. For an empty remote, publish the bootstrap main, protect it, then establish remote dev. Recreate reviewable task PRs from the saved task branches and record the actual teammate reviews. Preserve remote history if refs already exist.
+
+## Completion checkpoints
+
+1. Make the PR gate exercise the PostgreSQL-backed Compose path, validate all Kubernetes objects, and build and scan every catalogued image. Have Jenkins verify the image set, deploy the candidate, smoke it and roll back on failure. Run the deployed evaluation Job nightly.
+2. Connect the scoring contracts to M9 and M10, pin rubrics and prompts, and enforce evidence, timeout and budget rules. Add explicit replay checks for malformed or unsupported model output.
+3. Complete the measured workflows, public-evidence connectors and approved data ingestion. Verify Discover, validation, clarification, approval, challenge and saved revisions through their public routes.
+4. Run the required remote and human verification from the course checklist. Attach actual run IDs, PRs, metrics and screenshots to evidence.

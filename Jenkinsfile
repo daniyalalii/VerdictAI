@@ -23,20 +23,29 @@ pipeline {
                 }
             }
         }
-        stage('Build') {
-            when { expression { env.BRANCH_NAME == 'main' || (env.BRANCH_NAME == 'dev' && params.REHEARSE) } }
+        stage('Build and verify') {
+            when {
+                allOf {
+                    not { triggeredBy 'TimerTrigger' }
+                    expression { env.BRANCH_NAME == 'main' || (env.BRANCH_NAME == 'dev' && params.REHEARSE) }
+                }
+            }
             steps {
                 sh '''
                   set -eu
-                  for module in gateway verdict kb; do
-                    docker build --file "services/$module/Dockerfile" --tag "$REGISTRY/$module:$IMAGE_SHA" .
-                  done
-                  docker build --file jobs/ingestion/Dockerfile --tag "$REGISTRY/ingestion:$IMAGE_SHA" .
+                  python3 scripts/images.py build --registry "$REGISTRY" --sha "$IMAGE_SHA"
+                  docker run --rm "$REGISTRY/evaluation:$IMAGE_SHA" > delivery-evaluation.json
                 '''
+                archiveArtifacts artifacts: 'delivery-evaluation.json', fingerprint: true
             }
         }
         stage('Push') {
-            when { expression { env.BRANCH_NAME == 'main' || (env.BRANCH_NAME == 'dev' && params.REHEARSE) } }
+            when {
+                allOf {
+                    not { triggeredBy 'TimerTrigger' }
+                    expression { env.BRANCH_NAME == 'main' || (env.BRANCH_NAME == 'dev' && params.REHEARSE) }
+                }
+            }
             steps {
                 withCredentials([usernamePassword(credentialsId: 'verdictai-registry', usernameVariable: 'REGISTRY_USER', passwordVariable: 'REGISTRY_TOKEN')]) {
                     sh '''
@@ -45,28 +54,37 @@ pipeline {
                       export DOCKER_CONFIG=$(mktemp -d)
                       trap 'docker logout "${REGISTRY%%/*}" >/dev/null 2>&1 || true; rm -f "$DOCKER_CONFIG/config.json"; rmdir "$DOCKER_CONFIG" 2>/dev/null || true' EXIT
                       printf '%s' "$REGISTRY_TOKEN" | docker login "${REGISTRY%%/*}" --username "$REGISTRY_USER" --password-stdin
-                      for module in gateway verdict kb ingestion; do
-                        docker push "$REGISTRY/$module:$IMAGE_SHA"
-                      done
+                      python3 scripts/images.py push --registry "$REGISTRY" --sha "$IMAGE_SHA"
                     '''
                 }
             }
         }
         stage('Deploy and smoke test') {
-            when { expression { env.BRANCH_NAME == 'main' || (env.BRANCH_NAME == 'dev' && params.REHEARSE) } }
+            when {
+                allOf {
+                    not { triggeredBy 'TimerTrigger' }
+                    expression { env.BRANCH_NAME == 'main' || (env.BRANCH_NAME == 'dev' && params.REHEARSE) }
+                }
+            }
             steps {
-                withCredentials([file(credentialsId: 'verdictai-test-kubeconfig', variable: 'KUBECONFIG')]) {
-                    sh 'sh scripts/deploy-test.sh'
+                lock(resource: 'verdictai-test-cluster') {
+                    withCredentials([file(credentialsId: 'verdictai-test-kubeconfig', variable: 'KUBECONFIG')]) {
+                        sh 'sh scripts/deploy-test.sh'
+                    }
                 }
             }
         }
-        stage('Nightly validation tests') {
+        stage('Nightly deployed evaluation') {
             when { allOf { branch 'main'; triggeredBy 'TimerTrigger' } }
             steps {
-                sh '''
-                  docker run --rm -v "$WORKSPACE:/project:ro" -w /project python:3.12.13-slim-bookworm \
-                    sh -c "pip install --no-cache-dir -r requirements-dev.txt && python -m pytest -p no:cacheprovider -q"
-                '''
+                lock(resource: 'verdictai-test-cluster') {
+                    withCredentials([file(credentialsId: 'verdictai-test-kubeconfig', variable: 'KUBECONFIG')]) {
+                        sh 'sh scripts/evaluate-release.sh > nightly-evaluation.json'
+                    }
+                }
+            }
+            post {
+                always { archiveArtifacts artifacts: 'nightly-evaluation.json', allowEmptyArchive: true, fingerprint: true }
             }
         }
     }

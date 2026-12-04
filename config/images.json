@@ -1,0 +1,7 @@
+[
+  {"module": "gateway", "dockerfile": "services/gateway/Dockerfile", "deployment": true},
+  {"module": "verdict", "dockerfile": "services/verdict/Dockerfile", "deployment": true},
+  {"module": "kb", "dockerfile": "services/kb/Dockerfile", "deployment": true},
+  {"module": "ingestion", "dockerfile": "jobs/ingestion/Dockerfile", "deployment": false},
+  {"module": "evaluation", "dockerfile": "jobs/evaluation/Dockerfile", "deployment": false}
+]

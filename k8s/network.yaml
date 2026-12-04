@@ -10,7 +10,8 @@ kind: NetworkPolicy
 metadata: {name: dns}
 spec:
   podSelector:
-    matchLabels: {app: gateway}
+    matchExpressions:
+      - {key: app, operator: In, values: [gateway, evaluation]}
   policyTypes: [Egress]
   egress:
     - to:
@@ -62,7 +63,22 @@ spec:
   ingress:
     - from:
         - podSelector:
-            matchLabels: {app: gateway}
+            matchExpressions:
+              - {key: app, operator: In, values: [gateway, evaluation]}
+      ports:
+        - {protocol: TCP, port: 8000}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: evaluation}
+spec:
+  podSelector:
+    matchLabels: {app: evaluation}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: {app: verdict}
       ports:
         - {protocol: TCP, port: 8000}
 ---
