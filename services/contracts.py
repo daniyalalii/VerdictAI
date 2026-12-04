@@ -44,9 +44,7 @@ def now() -> datetime:
     return datetime.now(UTC)
 
 
-class Profile(Contract):
-    user_id: str
-    version: int = Field(default=1, ge=1)
+class ProfileFields(Contract):
     skills: list[str] = Field(max_length=30)
     hours_per_week: Nonnegative = Field(le=168)
     weeks_available: int = Field(ge=1, le=104)
@@ -58,6 +56,11 @@ class Profile(Contract):
     @property
     def available_hours(self) -> float:
         return self.hours_per_week * self.weeks_available * self.team_size
+
+
+class Profile(ProfileFields):
+    user_id: str
+    version: int = Field(default=1, ge=1)
 
 
 class Evidence(Contract):
@@ -187,8 +190,29 @@ class VerdictResult(Contract):
     weights: dict[Dimension, Percent]
     thresholds: Thresholds
     scores: list[DimensionScore]
+    evidence: list[Evidence] = Field(default_factory=list)
     weakest_dimension: Dimension | None
     what_would_make_go: list[Proposal]
     what_if_reason: str | None
     sensitivity: Sensitivity
     versions: Versions
+
+
+class TraceRecord(Contract):
+    run_id: str
+    step_id: int
+    parent_step: int | None = None
+    agent: str
+    kind: Literal["tool_call", "llm_call", "decision"]
+    tool: str | None = None
+    input: dict[str, str | int | float | bool | None] = Field(default_factory=dict)
+    output: dict[str, str | int | float | bool | None] = Field(default_factory=dict)
+    tokens_in: int = 0
+    tokens_out: int = 0
+    cost_usd: Nonnegative = 0
+    latency_ms: Nonnegative = 0
+    retries: int = 0
+    model: str | None = None
+    cache_hit: bool = False
+    error: str | None = None
+    ts: datetime = Field(default_factory=now)

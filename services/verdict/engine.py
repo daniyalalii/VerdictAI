@@ -142,7 +142,8 @@ def decide(request: VerdictInput, rules: Rules) -> VerdictResult:
             idea_id=request.idea_id, version=request.version, run_id=request.run_id,
             verdict=verdict, reason=reason, stability=stability, score=score, confidence=confidence,
             gates=gates, weights=weights, thresholds=rules.thresholds,
-            scores=[entries[name] for name in Dimension], weakest_dimension=weakest,
+            scores=[entries[name] for name in Dimension], evidence=request.evidence,
+            weakest_dimension=weakest,
             what_would_make_go=[], what_if_reason=None,
             sensitivity=sensitivity or Sensitivity(), versions=rules.versions,
         )
