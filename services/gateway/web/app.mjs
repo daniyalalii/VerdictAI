@@ -385,6 +385,9 @@ async function trackRun(run) {
   byId("trace").replaceChildren();
   byId("spend").textContent = "Spend $0.0000";
   byId("progress").hidden = false;
+  if (window.matchMedia("(max-width: 660px)").matches) {
+    byId("progress").scrollIntoView({ block: "nearest" });
+  }
   const progress = { cursor: 0, spend: 0 };
   while (!await watchRun(run.run_id, signal, progress)) {
     if (signal.aborted) return;
@@ -424,6 +427,7 @@ function showInterruption(run) {
   const region = byId("run-interaction");
   region.hidden = false;
   region.replaceChildren();
+  if (!byId("view-evaluate").hidden) region.scrollIntoView({ block: "nearest" });
   if (run.question) {
     region.append(node("h2", "Build estimate"));
     const form = node("form", "");
