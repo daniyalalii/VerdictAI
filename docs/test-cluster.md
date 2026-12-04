@@ -22,4 +22,6 @@ Use the GitHub Actions **PR quality gate** as the required check for main after 
 
 The Compose job also tests retrieval and verdict caching through real Redis. It checks that new imports invalidate cached searches, that profile changes invalidate verdicts, and that a reused verdict still carries the current run and idea IDs. The test uses disposable CI records.
 
+The delivery script applies the scheduled ingestion manifest only after the serving release, smoke test and evaluation pass. It preserves the operator's existing suspension setting. If verification fails, the script restores each preceding Deployment template or scales a newly introduced Deployment to zero. Local release tests cover a successful promotion, a failed smoke, a failed evaluation and a failed first release using a simulated Kubernetes client.
+
 Record actual successful and failed Actions and Jenkins runs, along with cluster rollout, rollback and policy results. Jenkins supports a manual dev rehearsal through the REHEARSE parameter. A rehearsal uses the isolated test namespace and the same deployment lock as main.

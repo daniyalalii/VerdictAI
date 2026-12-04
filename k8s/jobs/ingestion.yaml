@@ -2,6 +2,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: public-corpus
+  namespace: idea-validator
 spec:
   schedule: "17 * * * *"
   suspend: true

@@ -17,6 +17,5 @@ resources:
   - ideation.yaml
   - agentops.yaml
   - redis.yaml
-  - jobs/ingestion.yaml
   - postgres.yaml
   - network.yaml
