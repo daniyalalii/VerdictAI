@@ -4,13 +4,21 @@ Use official APIs for public project metadata and keep only the text and identif
 
 | Candidate | Reviewed | Activation still needed |
 | --- | --- | --- |
-| Hacker News | The official Firebase API provides public items and currently documents no provider rate limit. The collector still needs a conservative cap. [Official API](https://github.com/HackerNews/API) | Confirm the deployed collector can retrieve and interpret the API host's robots response. Use HN discussion links as source attribution. |
-| GitHub | GitHub documents primary and secondary quotas, backoff, authenticated quota and public unauthenticated access. [API rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) | Verify applicable terms and API-host robots response. Restrict queries to public repositories or public project reports and inspect selected fields. |
-| Product Hunt | Public read-only API access uses a token. The API is limited to non-commercial use unless approved by Product Hunt. [API documentation](https://api.producthunt.com/v2/docs) | Confirm the student project's access, service terms for snapshot retention, API-host robots response and public-only authorization. |
+| Hacker News | The official Firebase API documents no provider rate limit. The adapter sets a minimum 750 ms interval and collects Show HN titles, text, timestamps and attribution URLs. [Official API](https://github.com/HackerNews/API) | Verify the API-host robots response and permission to retain and distribute selected text. |
+| GitHub | The repository search API documents up to 10 searches per minute without authentication and 30 per minute with authentication, subject to other limits. The adapter filters for public repositories and retains project names, descriptions, topics, dates and attribution URLs. [Search limits](https://docs.github.com/en/rest/search/search#rate-limit) [API terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#h-api-terms) [Acceptable Use Policies](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies) | Verify the API-host robots response and retention, redistribution and training rights for the selected records. |
+| Product Hunt | The API requires a token, offers public read access, reserves fair-use rate limits and restricts commercial use without approval. The adapter queries public post names, taglines, descriptions, dates and URLs. [API documentation](https://api.producthunt.com/v2/docs) | Verify the API-host robots response, public token scope and retention rights for this course use. |
 
-M5 has allow-listed official API adapters for these sources. It loads robots rules, applies a per-source interval and backoff, refuses redirects, strips HTML instructions and retains the public citation URL. The adapters are disabled by default. API-host robots requests were inaccessible from this session, so the tests exercise recorded API responses and robots rules.
+M5 has allow-listed official API adapters for these sources. It loads robots rules, applies a per-source interval and backoff, refuses redirects, strips HTML instructions and retains the public citation URL. The adapters are disabled by default. The workspace could not connect to any of the three API hosts on HTTPS. The team can complete source approval by recording the observed robots decisions, public scope and permissions from the collection environment.
 
 To enable a verified source on the cluster, add its name to VERDICT_SCOUT_SOURCES in verdict-tool-policy and configure any public API token through verdict-tool-credentials. Restart the tools Deployment after settings change. Unsuspend the public-corpus CronJob after verifying the policies and public-data authorization. It fetches through M4 and M5 and advances a persistent per-source cursor after ingestion.
+
+For a one-page rehearsal, run the following in the ingestion environment against an enabled source. Use a dedicated cursor file for the rehearsal and the approved evidence store for the index.
+
+```sh
+python -m jobs.ingestion.scout --source hackernews --niche devtools --cursors var/rehearsal-cursors.json
+```
+
+The report identifies complete, partial and failed collections. A total source failure makes the Job fail and leaves the index and cursors untouched. A partial collection saves successful pages and keeps failed sources at their previous cursors for the next run. Capture the coverage report and repeat the page with a separate fresh cursor file to check that it adds zero duplicate cards.
 
 For optional on-demand deep search, set VERDICT_DEEP_SEARCH_ENABLED to 1 and VERDICT_SCOUT_URL to http://scouts:8000 in the verdict-gateway-options ConfigMap, then restart the gateway and orchestrator deployments. In Compose, set the same values in .env before starting the services. The Validate form offers a broader search when enabled. Thin evidence triggers a prompt with a zero provider-cost estimate and a ceiling of 11 external requests. Declining keeps the original evidence. Hosted scoring has a separate approval.
 

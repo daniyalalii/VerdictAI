@@ -1,4 +1,10 @@
-from services.scout_contracts import FetchRequest
+import json
+
+import pytest
+
+from jobs.ingestion import scout
+from services.kb.index import Index
+from services.scout_contracts import FetchRequest, FetchResult
 from services.tools.egress import Egress
 from services.tools.sources import get_source
 
@@ -64,3 +70,50 @@ def test_robots_checked_before_source_fetch_and_failures_are_contained(monkeypat
     assert not calls
     assert layer.fetch(FetchRequest(source="github")).error
     assert calls == ["/robots.txt"]
+
+
+def test_scheduled_collection_preserves_failed_cursor_and_deduplicates_retry(tmp_path, monkeypatch):
+    database = tmp_path / "index.sqlite3"
+    cursors = tmp_path / "cursors.json"
+    cursors.write_text('{"hackernews:education":"10","github:education":"3"}', encoding="utf-8")
+    records = {
+        "/v0/showstories.json": [4],
+        "/v0/item/4.json": {"time": 1_761_000_000, "title": "Show HN: Classroom scheduler"},
+    }
+    available = get_source(FetchRequest(source="hackernews", niche="education"), lambda path, body: records[path])
+    unavailable = FetchResult(source="github", cards=[], error="Source unavailable")
+    requested = []
+
+    def post(url, body, timeout):
+        assert url == "http://scouts:8000/scout"
+        requested.append({row["source"]: row["cursor"] for row in json.loads(body)["requests"]})
+        return json.dumps([row.model_dump(mode="json") for row in (available, unavailable)])
+
+    monkeypatch.setattr(scout, "post_json", post)
+    options = {"sources": ("hackernews", "github")}
+    first = scout.collect("http://scouts:8000", database, cursors, "education", **options)
+    card_ids = Index(database).source_card_ids()
+    replay = scout.collect("http://scouts:8000", database, cursors, "education", **options)
+    assert first["status"] == replay["status"] == "partial"
+    assert first["import"]["added"] == 1
+    assert replay["import"]["added"] == 0
+    assert Index(database).source_card_ids() == card_ids
+    assert requested == [{"hackernews": "10", "github": "3"}, {"hackernews": None, "github": "3"}]
+
+
+@pytest.mark.parametrize("return_expected_source", [True, False])
+def test_scheduled_collection_leaves_state_intact_after_total_failure(tmp_path, monkeypatch, return_expected_source):
+    database = tmp_path / "index.sqlite3"
+    cursors = tmp_path / "cursors.json"
+    original = '{"github:education":"3"}'
+    cursors.write_text(original, encoding="utf-8")
+    result = FetchResult(source="github" if return_expected_source else "hackernews", cards=[], error="Disabled")
+    monkeypatch.setattr(scout, "post_json", lambda *_: "[" + result.model_dump_json() + "]")
+    if return_expected_source:
+        report = scout.collect("http://scouts:8000", database, cursors, "education", sources=("github",))
+        assert report["status"] == "failed" and "import" not in report
+    else:
+        with pytest.raises(ValueError, match="one result per requested source"):
+            scout.collect("http://scouts:8000", database, cursors, "education", sources=("github",))
+    assert not database.exists()
+    assert cursors.read_text(encoding="utf-8") == original
