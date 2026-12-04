@@ -6,3 +6,11 @@
 - The synthetic 21-query regression suite measured Recall@3 and MRR@5 of 1.0. The approved public corpus and human relevance assessment are pending.
 - Compose configuration parsed and Kustomize rendered 18 Kubernetes objects. The deployment shell script passed syntax checking.
 - The Docker daemon, Kubernetes credentials, GitHub HTTPS and browser automation were unavailable in this session. Container builds, PostgreSQL runtime, live rollout, browser screenshots and remote CI remain unverified.
+
+## Completion checkpoint
+
+- Ruff, mypy, 37 Python tests, and three Node component tests passed. Coverage includes the durable worker, Scout API replay, live-loopback gateway smoke, evidence-bounded Discover, clarification and approval, Challenge, What-if and trace replay.
+- The nine synthetic release-evaluation checks passed, including malformed scorer JSON, poisoned content and an empty source. The 21-query retrieval regression retained Recall@3 and MRR@5 of 1.0.
+- Kustomize rendered 54 base resources with 14 Deployments. Compose parsed with 16 image definitions in the shared build and scan catalog. The delivery, evaluator and egress-probe shell scripts passed syntax checks.
+- The four-page report draft was rendered and its page count and extracted text were checked with PyPDF2.
+- GitHub HTTPS still failed to connect on port 443. Docker's daemon pipe was unavailable and the Kubernetes configuration remained unreadable. Jenkins delivery, registry publication, protected branch checks, network-policy measurements and screenshots remain unverified.

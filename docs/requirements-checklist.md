@@ -31,7 +31,7 @@ An item closes after its code, test and grading evidence are verified. Local tes
 | M13 | Traces, replay, budgets, registries, evaluation, drift and dashboard | Structured traces to stdout, database and M13 volume, redacted M11 replay, account-scoped metrics dashboard, ingestion drift calculations and nightly synthetic evaluation. Live screenshots and measured model/corpus evaluations pending. |
 | M14 | GitHub protections/PRs, Actions/Jenkins, per-module images, Kubernetes | PR quality gate, catalog-driven images, Compose integration check, protected delivery and nightly release evaluation Job. Compose config and Kustomize render locally. Docker daemon, cluster, CI and protected remote verification pending. |
 | Submission | Accessible repository, fresh setup, linked issues/PRs and intentional conflict | Pending |
-| Submission | Report PDF up to ten pages excluding screenshots | Pending |
-| Submission | Passing/failing CI and Jenkins, cluster, runtime and evaluation screenshots with captions | Pending |
+| Submission | Report PDF up to ten pages excluding screenshots | Four-page report draft in docs/VerdictAI_Report.pdf. Real measured results and evidence still to attach. |
+| Submission | Passing/failing CI and Jenkins, cluster, runtime and evaluation screenshots with captions | Evidence register lists capture points and the expected provenance. Live screenshots pending. |
 | Submission | At least three design records and AI-usage log | Three draft records in docs/decisions and usage log in docs/ai-usage.md. Student review pending. |
 | Submission | Signed contribution table matching history | Pending |
