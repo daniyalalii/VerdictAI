@@ -17,6 +17,7 @@ services:
       VERDICT_SERVICE_URL: "http://verdict:8000"
       VERDICT_KB_URL: "http://kb:8000"
       VERDICT_VALIDATORS_URL: "http://validators:8000"
+      VERDICT_CRITIC_URL: "http://critic:8000"
       VERDICT_REPLAY_ENABLED: "${VERDICT_REPLAY_ENABLED:-0}"
     depends_on:
       postgres:
@@ -26,6 +27,8 @@ services:
       kb:
         condition: service_healthy
       validators:
+        condition: service_healthy
+      critic:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=2)"]

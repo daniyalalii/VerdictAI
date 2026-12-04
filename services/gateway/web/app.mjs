@@ -1,4 +1,4 @@
-import { dimensionRows, eventFromFrame } from "./components.mjs";
+import { dimensionRows, dimensions, eventFromFrame } from "./components.mjs";
 
 const byId = (id) => document.getElementById(id);
 const session = window.sessionStorage;
@@ -60,6 +60,7 @@ function switchAccount(signedIn) {
     byId("history").replaceChildren();
     byId("result").hidden = true;
     byId("progress").hidden = true;
+    byId("run-interaction").hidden = true;
   }
 }
 
@@ -102,6 +103,17 @@ function makeTable(headers, matrix) {
   return table;
 }
 
+async function withButton(button, action) {
+  button.disabled = true;
+  try {
+    await action();
+  } catch (error) {
+    if (error.name !== "AbortError") message(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 function showResult(result, second) {
   const region = byId("result");
   region.replaceChildren(node("h2", second ? "Compare verdicts" : "Verdict card"));
@@ -121,6 +133,24 @@ function showResult(result, second) {
     makeTable(["Gate", "Status"], Object.entries(result.gates).map(([gate, status]) => [gate, status.replaceAll("_", " ")])),
     makeTable(["Dimension", "Score", "Weight", "Reason"], dimensionRows(result)),
   );
+  const revision = node("p", "Idea version " + result.version);
+  region.append(revision);
+  if (result.scores.some((entry) => entry.score !== null)) {
+    const actions = node("div", "");
+    actions.className = "verdict-actions";
+    for (const entry of result.scores.filter((score) => score.score !== null)) {
+      const button = node("button", "Challenge " + dimensions[entry.dimension]);
+      button.addEventListener("click", () => withButton(button, async () => {
+        const review = await api("/ideas/" + result.idea_id + "/challenge", {
+          method: "POST", body: { version: result.version, dimension: entry.dimension },
+        });
+        message(review.reason);
+        if (review.revision) await trackRun(review.revision);
+      }));
+      actions.append(button);
+    }
+    region.append(actions);
+  }
   if (result.evidence?.length) {
     const list = node("ul", "");
     for (const evidence of result.evidence) {
@@ -133,6 +163,21 @@ function showResult(result, second) {
       list.append(item);
     }
     region.append(node("h3", "Evidence"), list);
+  }
+  if (result.what_would_make_go?.length || result.what_if_reason) {
+    region.append(node("h3", "What would make this GO?"));
+    if (result.what_if_reason) region.append(node("p", result.what_if_reason));
+    for (const [index, proposal] of result.what_would_make_go.entries()) {
+      region.append(node("p", proposal.change + " Hypothetical score: " + proposal.new_score.toFixed(1) + "."));
+      const button = node("button", "Apply change and validate");
+      button.addEventListener("click", () => withButton(button, async () => {
+        const revised = await api("/ideas/" + result.idea_id + "/whatif", {
+          method: "POST", body: { version: result.version, proposal: index },
+        });
+        await trackRun(revised);
+      }));
+      region.append(button);
+    }
   }
 }
 
@@ -166,6 +211,7 @@ async function trackRun(run) {
   watchController?.abort();
   watchController = new AbortController();
   const { signal } = watchController;
+  byId("run-interaction").hidden = true;
   byId("result").hidden = true;
   byId("trace").replaceChildren();
   byId("spend").textContent = "Spend $0.0000";
@@ -173,12 +219,58 @@ async function trackRun(run) {
   await watchRun(run.run_id, signal);
   const status = await api("/runs/" + run.run_id, { signal });
   if (status.result) showResult(status.result);
+  else if (status.question || status.estimate_usd !== null) showInterruption(status);
   else message("Run " + status.status + ".", status.status === "failed");
   await loadHistory();
 }
 
+function showInterruption(run) {
+  const region = byId("run-interaction");
+  region.hidden = false;
+  region.replaceChildren();
+  if (run.question) {
+    region.append(node("h2", "Build estimate"));
+    const form = node("form", "");
+    const label = node("label", run.question);
+    const estimate = node("input", "");
+    estimate.type = "number";
+    estimate.min = "0";
+    estimate.max = "100000";
+    estimate.step = "0.5";
+    estimate.required = true;
+    label.append(estimate);
+    const submit = node("button", "Continue validation");
+    form.append(label, submit);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      withButton(submit, async () => {
+        await trackRun(await api("/runs/" + run.run_id + "/answer", {
+          method: "POST", body: { estimated_hours: Number(estimate.value) },
+        }));
+      });
+    });
+    region.append(form);
+    return;
+  }
+  region.append(
+    node("h2", "Approve hosted fallback"),
+    node("p", "If local scoring fails, hosted scoring may cost up to $" + run.estimate_usd.toFixed(2) + "."),
+  );
+  const actions = node("div", "");
+  actions.className = "actions";
+  for (const decision of ["approve", "decline"]) {
+    const button = node("button", decision === "approve" ? "Approve" : "Decline");
+    button.addEventListener("click", () => withButton(button, async () => {
+      await trackRun(await api("/runs/" + run.run_id + "/approve", { method: "POST", body: { decision } }));
+    }));
+    actions.append(button);
+  }
+  region.append(actions);
+}
+
 formAction("idea-form", async (fields) => {
   fields.estimated_hours = fields.estimated_hours === "" ? null : Number(fields.estimated_hours);
+  fields.request_hosted = fields.request_hosted === "on";
   await trackRun(await api("/validate", { method: "POST", body: fields }));
 });
 
@@ -239,5 +331,8 @@ if (session.getItem("verdict-token")) {
   switchAccount(true);
   Promise.all([loadProfile(), loadHistory()]).catch((error) => message(error.message, true));
 }
-api("/app-config").then(({ replay_enabled }) => { byId("replay-button").hidden = !replay_enabled; })
+api("/app-config").then(({ replay_enabled, hosted_enabled }) => {
+  byId("replay-button").hidden = !replay_enabled;
+  byId("hosted-choice").hidden = !hosted_enabled;
+})
   .catch((error) => message(error.message, true));

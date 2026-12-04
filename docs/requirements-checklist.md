@@ -7,12 +7,12 @@ An item closes after its code, test and grading evidence are verified. Local tes
 | U1 | Account, sign-in and editable profile used by runs | Local HTTP/API flow and saved snapshots tested in tests/test_validation_flow.py. Browser evidence pending. |
 | U2 | Ranked Discover ideas with verdicts and reasons | Pending |
 | U3 | Live agent, tool and spend events | SSE trace and completion events verified in API tests. Browser and live agents pending. |
-| U4 | Estimated deep search and persisted approve/decline | Pending |
-| U5 | Validate and clarify only outcome-changing inputs | Thin validation implemented. Clarification pending. |
+| U4 | Estimated deep search and persisted approve/decline | Hosted fallback opt-in pauses and persists approve/decline. Recorded workflow tests verify that no hosted call is permitted before approval. External fallback verification pending. |
+| U5 | Validate and clarify only outcome-changing inputs | Effort clarification is conditional on evidence adequacy. Tests verify stored answers and reuse of the evidence snapshot. |
 | U6 | Verdict card, six scores, gates, weights, confidence and stability | Worked-example engine and browser rendering helpers tested. Live source citations and browser evidence pending. |
-| U7 | Smallest feasible what-if and actual new version | Pending |
-| U8 | Critic defends or removes challenged claim | Pending |
-| U9 | History, versions and six-dimension comparison | History and comparison endpoints tested. Actual version 2 reruns pending. |
+| U7 | Smallest feasible what-if and actual new version | Gateway proposes a labelled change and reruns the revised text as a new idea version. Verified with recorded scoring. |
+| U8 | Critic defends or removes challenged claim | Extractive claim checking can defend a quote or abstain on the dimension in a new version. Verified with recorded scoring. |
+| U9 | History, versions and six-dimension comparison | History and comparisons tested, including an immutable version 1 and recomputed version 2. |
 | U10 | Explicit thin-evidence result with missing support | Local Validate returns the reason and six abstentions. Browser evidence pending. |
 | M1 | Sole gateway, runtime routing, auth, limits and UI tests | Bootstrap HTTP smoke, local API tests and Node component tests passed. |
 | M2 | Postgres migrations and layered state, versioned Redis TTL caching | Shared migration and repository verified with SQLite. PostgreSQL runtime and Redis pending. |

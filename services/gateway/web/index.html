@@ -56,6 +56,7 @@
             <label>Title <input name="title" minlength="3" maxlength="120" required></label>
             <label>Who it helps and how <textarea name="description" rows="4" minlength="10" maxlength="4000" required></textarea></label>
             <label>Estimated team person-hours (optional) <input name="estimated_hours" type="number" min="0" max="100000" step="0.5"></label>
+            <label id="hosted-choice" class="inline-choice" hidden><input name="request_hosted" type="checkbox"> Offer hosted fallback if local scoring fails</label>
             <button class="primary">Run validation</button>
           </form>
           <button type="button" id="replay-button" hidden>Run synthetic worked example</button>
@@ -65,6 +66,7 @@
           <p id="spend"></p>
           <ol id="trace" aria-live="polite"></ol>
         </section>
+        <section class="panel" id="run-interaction" aria-live="polite" hidden></section>
         <section class="panel" id="result" aria-live="polite" hidden></section>
       </div>
     </div>

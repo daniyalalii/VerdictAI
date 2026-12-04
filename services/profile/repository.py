@@ -9,7 +9,14 @@ from importlib import import_module
 from pathlib import Path
 from typing import Any
 
-from services.contracts import Profile, ProfileFields, TraceRecord, VerdictResult, now
+from services.contracts import (
+    Evidence,
+    Profile,
+    ProfileFields,
+    TraceRecord,
+    VerdictResult,
+    now,
+)
 
 MIGRATIONS = Path(__file__).with_name("migrations")
 
@@ -97,21 +104,116 @@ class Database:
                 """, (user_id, fields.model_dump_json())).fetchone()
             return Profile(user_id=user_id, version=row[0], **fields.model_dump())
 
-    def create_run(self, run_id: str, idea_id: str, profile: Profile, title: str, description: str) -> None:
+    def create_run(
+        self, run_id: str, idea_id: str, profile: Profile, title: str, description: str,
+        estimated_hours: float | None = None, replay: bool = False, hosted: bool = False,
+        source: str = "own",
+    ) -> None:
         created = now().isoformat()
         with self.connection() as connection:
-            self.execute(connection, "INSERT INTO ideas VALUES (?, ?, ?, 'own')", (idea_id, profile.user_id, title))
+            self.execute(connection, "INSERT INTO ideas VALUES (?, ?, ?, ?)", (idea_id, profile.user_id, title, source))
             self.execute(
                 connection, "INSERT INTO idea_versions VALUES (?, 1, ?, ?, ?)",
                 (idea_id, description, profile.model_dump_json(), created),
             )
             self.execute(connection, "INSERT INTO runs VALUES (?, ?, 1, 'queued', ?)", (run_id, idea_id, created))
+            self.execute(connection, """
+                INSERT INTO run_workflow(run_id, estimated_hours, replay, hosted_requested) VALUES (?, ?, ?, ?)
+                """, (run_id, estimated_hours, int(replay), int(hosted)))
+
+    def revision(
+        self, user_id: str, idea_id: str, base_version: int, run_id: str, description: str,
+        estimated_hours: float | None, review: dict | None = None,
+    ) -> dict[str, Any] | None:
+        with self.connection() as connection:
+            owner = self.execute(connection, "UPDATE ideas SET title = title WHERE id = ? AND user_id = ? RETURNING title",
+                                 (idea_id, user_id)).fetchone()
+            if not owner:
+                return None
+            base = self.execute(connection, """
+                SELECT v.version, v.profile_snapshot, r.id, r.status, d.data
+                FROM idea_versions v
+                JOIN runs r ON r.idea_id = v.idea_id AND r.version = v.version
+                LEFT JOIN verdicts d ON d.run_id = r.id
+                WHERE v.idea_id = ? ORDER BY v.version DESC LIMIT 1
+                """, (idea_id,)).fetchone()
+            if not base or base[0] != base_version or base[3] != "completed":
+                return None
+            version = base_version + 1
+            created = now().isoformat()
+            self.execute(connection, "INSERT INTO idea_versions VALUES (?, ?, ?, ?, ?)",
+                         (idea_id, version, description, base[1], created))
+            self.execute(connection, "INSERT INTO runs VALUES (?, ?, ?, 'queued', ?)",
+                         (run_id, idea_id, version, created))
+            self.execute(connection, """
+                INSERT INTO run_workflow(run_id, estimated_hours, base_run_id, review) VALUES (?, ?, ?, ?)
+                """, (run_id, estimated_hours, base[2], json.dumps(review) if review is not None else None))
+            return {"version": version, "profile": Profile.model_validate_json(base[1]), "title": owner[0],
+                    "base": VerdictResult.model_validate_json(base[4])}
+
+    def workflow(self, run_id: str) -> dict[str, Any]:
+        with self.connection() as connection:
+            row = self.execute(connection, """
+                SELECT w.estimated_hours, w.replay, w.hosted_requested, w.base_run_id,
+                       w.review, w.evidence_snapshot, w.question, w.estimate_usd, a.decision
+                FROM run_workflow w LEFT JOIN approvals a ON a.run_id = w.run_id AND a.action = 'hosted_score'
+                WHERE w.run_id = ?
+                """, (run_id,)).fetchone()
+        if not row:
+            return {}
+        return {
+            "estimated_hours": row[0], "replay": bool(row[1]), "hosted_requested": bool(row[2]), "base_run_id": row[3],
+            "review": json.loads(row[4]) if row[4] else None,
+            "evidence": [Evidence.model_validate(item) for item in json.loads(row[5])] if row[5] is not None else None,
+            "question": row[6], "estimate_usd": row[7], "approval": row[8],
+        }
+
+    def pause(
+        self, run_id: str, records: list[Evidence], *, question: str | None = None,
+        estimate: float | None = None,
+    ) -> None:
+        snapshot = json.dumps([item.model_dump(mode="json") for item in records])
+        with self.connection() as connection:
+            self.execute(connection, """
+                UPDATE run_workflow SET evidence_snapshot = ?, question = ?, estimate_usd = ? WHERE run_id = ?
+                """, (snapshot, question, estimate, run_id))
+            self.execute(connection, "UPDATE runs SET status = 'queued' WHERE id = ? AND status = 'running'", (run_id,))
+
+    def answer(self, run_id: str, estimated_hours: float) -> bool:
+        with self.connection() as connection:
+            return self.execute(connection, """
+                UPDATE run_workflow SET estimated_hours = ?, question = NULL
+                WHERE run_id = ? AND question IS NOT NULL
+                """, (estimated_hours, run_id)).rowcount == 1
+
+    def approve(self, run_id: str, decision: str) -> bool:
+        with self.connection() as connection:
+            row = self.execute(connection, "UPDATE run_workflow SET estimate_usd = NULL WHERE run_id = ? "
+                               "AND estimate_usd IS NOT NULL RETURNING run_id", (run_id,)).fetchone()
+            if row is None:
+                return False
+            self.execute(connection, "INSERT INTO approvals VALUES (?, 'hosted_score', ?, ?)",
+                         (run_id, decision, now().isoformat()))
+            return True
+
+    def run_args(self, run_id: str) -> dict[str, Any]:
+        with self.connection() as connection:
+            row = self.execute(connection, """
+                SELECT i.title, v.text, v.profile_snapshot, r.idea_id, r.version
+                FROM runs r JOIN ideas i ON i.id = r.idea_id
+                JOIN idea_versions v ON v.idea_id = r.idea_id AND v.version = r.version
+                WHERE r.id = ?
+                """, (run_id,)).fetchone()
+        return {"title": row[0], "text": row[1], "profile": Profile.model_validate_json(row[2]),
+                "idea_id": row[3], "version": row[4]}
 
     def claim_run(self, run_id: str) -> bool:
         with self.connection() as connection:
             return self.execute(connection, """
                 UPDATE runs SET status = 'running' WHERE id = ? AND status = 'queued'
-                """, (run_id,)).rowcount == 1
+                AND NOT EXISTS (SELECT 1 FROM run_workflow WHERE run_id = ? AND
+                    (question IS NOT NULL OR estimate_usd IS NOT NULL))
+                """, (run_id, run_id)).rowcount == 1
 
     def store_verdict(self, verdict: VerdictResult) -> None:
         with self.connection() as connection:
@@ -146,13 +248,16 @@ class Database:
     def run(self, user_id: str, run_id: str) -> dict[str, Any] | None:
         with self.connection() as connection:
             row = self.execute(connection, """
-                SELECT r.id, r.idea_id, r.version, r.status, v.data FROM runs r
+                SELECT r.id, r.idea_id, r.version, r.status, v.data, w.question, w.estimate_usd FROM runs r
                 JOIN ideas i ON r.idea_id = i.id LEFT JOIN verdicts v ON r.id = v.run_id
+                LEFT JOIN run_workflow w ON w.run_id = r.id
                 WHERE i.user_id = ? AND r.id = ?
                 """, (user_id, run_id)).fetchone()
         if not row:
             return None
-        return {"run_id": row[0], "idea_id": row[1], "version": row[2], "status": row[3],
+        status = "awaiting_answer" if row[5] else ("awaiting_approval" if row[6] is not None else row[3])
+        return {"run_id": row[0], "idea_id": row[1], "version": row[2], "status": status,
+                "question": row[5], "estimate_usd": row[6],
                 "result": VerdictResult.model_validate_json(row[4]) if row[4] else None}
 
     def ideas(self, user_id: str) -> list[dict[str, str]]:

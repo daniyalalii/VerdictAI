@@ -7,22 +7,28 @@ from time import monotonic
 from urllib.request import Request, urlopen
 
 from services.contracts import (
+    Change,
     Dimension,
     DimensionScore,
     Evidence,
-    Profile,
     TraceRecord,
     VerdictInput,
     VerdictRequest,
     VerdictResult,
+    WhatIfRequest,
 )
 from services.critic.rules import safe_evidence
 from services.http_client import post_json
 from services.kb.index import SearchHit, SearchQuery
 from services.orchestrator.replay import replay_case
 from services.profile.repository import Database
-from services.validators.agents import AgentRun, ScoreBatch, run_agents
-from services.verdict.engine import decide, load_rules
+from services.validators.agents import AgentRun, ScoreBatch, budget, run_agents
+from services.verdict.engine import (
+    decide,
+    independent_origins,
+    load_rules,
+    with_what_if,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -71,36 +77,85 @@ def verdict_client(service_url: str | None) -> Callable[[VerdictInput], VerdictR
     return call
 
 
+def what_if_client(service_url: str | None) -> Callable[[VerdictInput, list[Change]], VerdictResult]:
+    if not service_url:
+        rules = load_rules()
+        return lambda case, changes: with_what_if(case, rules, changes)
+
+    def calculate(case: VerdictInput, changes: list[Change]) -> VerdictResult:
+        result = post_json(service_url.rstrip("/") + "/whatif",
+                           WhatIfRequest(case=case, changes=changes).model_dump_json(), 5)
+        return VerdictResult.model_validate_json(result)
+
+    return calculate
+
+
+def change_candidates(case: VerdictInput) -> list[Change]:
+    titles = {
+        Dimension.DEMAND: "Target the user group with the strongest recurring problem.",
+        Dimension.COMPETITION: "Narrow the scope to an underserved user segment.",
+        Dimension.DIFFERENTIATION: "Focus the first version on an unmet workflow existing products lack.",
+        Dimension.FEASIBILITY: "Limit the first release to one core workflow and cut optional integrations.",
+        Dimension.RISK: "Use locally stored, non-sensitive inputs and remove external dependencies.",
+        Dimension.LEARNING: "Include one demonstrable feature that practices a target skill.",
+    }
+    return [
+        Change(
+            change=titles[entry.dimension], dimension=entry.dimension, proposed_score=min(5, entry.score + 1),
+            estimated_change_hours=2,
+            revised_build_hours=(
+                min(case.estimated_hours, case.profile.available_hours * 0.8)
+                if case.estimated_hours is not None and entry.dimension == Dimension.FEASIBILITY else None
+            ),
+        )
+        for entry in case.scores if entry.score is not None and entry.score < 5
+    ]
+
+
 class Validation:
     def __init__(
         self, database: Database, verdict: Callable[[VerdictInput], VerdictResult],
         search: Callable[[str], list[Evidence]],
         score: Callable[[ScoreBatch], Iterable[AgentRun]],
+        what_if: Callable[[VerdictInput, list[Change]], VerdictResult],
     ):
         self.database = database
         self.verdict = verdict
         self.search = search
         self.score = score
+        self.what_if = what_if
 
     def trace(self, record: TraceRecord) -> None:
         self.database.add_trace(record)
         print(record.model_dump_json(), flush=True)
 
-    def run(
-        self, run_id: str, idea_id: str, profile: Profile, estimated_hours: float | None,
-        query: str, replay: bool = False,
-    ) -> None:
+    def run(self, run_id: str) -> None:
         if not self.database.claim_run(run_id):
             return
         start = monotonic()
-        step_id = 1
+        step_id = 0
         try:
-            self.trace(TraceRecord(run_id=run_id, step_id=1, agent="intake", kind="decision",
-                                   output={"profile_version": profile.version}))
+            args = self.database.run_args(run_id)
+            profile = args["profile"]
+            query = f"{args['title']} {args['text']}"
+            idea_id = args["idea_id"]
+            workflow = self.database.workflow(run_id)
+            replay = workflow.get("replay", False)
+            estimated_hours = workflow.get("estimated_hours")
+            prior_trace = self.database.trace(run_id, 0)
+            if prior_trace:
+                step_id = prior_trace[-1].step_id
+            else:
+                step_id = 1
+                self.trace(TraceRecord(run_id=run_id, step_id=step_id, agent="intake", kind="decision",
+                                       output={"profile_version": profile.version}))
+            if workflow.get("review") is not None:
+                self.review(run_id, args, workflow, step_id)
+                return
             started_search = monotonic()
             retrieval_error = None
-            public_evidence: list[Evidence] = []
-            if not replay:
+            public_evidence: list[Evidence] = workflow.get("evidence") or []
+            if not replay and workflow.get("evidence") is None:
                 try:
                     public_evidence = self.search(query)
                 except (OSError, ValueError):
@@ -110,17 +165,30 @@ class Validation:
             step_id += 1
             self.trace(TraceRecord(
                 run_id=run_id, step_id=step_id, parent_step=1, agent="evidence", kind="tool_call",
-                tool="recorded_example" if replay else "search_kb",
+                tool="recorded_example" if replay else (
+                    "reuse_search" if workflow.get("evidence") is not None else "search_kb"
+                ),
                 output={"retrieved": len(recorded.evidence if recorded else records), "synthetic": replay,
                         "blocked_injections": blocked},
                 latency_ms=(monotonic() - started_search) * 1000, error=retrieval_error,
             ))
             if recorded is None:
+                origins, platforms = independent_origins(records)
+                enough = origins >= 3 and platforms >= 2
+                costly = enough and workflow.get("hosted_requested") and not workflow.get("approval")
+                question = "How many total team person-hours would this idea take to build?"
+                if enough and estimated_hours is None:
+                    self.pause(run_id, step_id + 1, records, question=question)
+                    return
+                if costly and estimated_hours is not None and estimated_hours <= profile.available_hours:
+                    self.pause(run_id, step_id + 1, records, estimate=budget()["max_hosted_cost_usd"])
+                    return
                 scored: dict[Dimension, DimensionScore] = {}
-                if records:
+                if enough and estimated_hours is not None and estimated_hours <= profile.available_hours:
                     try:
                         for agent in self.score(ScoreBatch(
                             idea=query[:4000], profile=profile, evidence=records, estimated_hours=estimated_hours,
+                            allow_hosted=workflow.get("approval") == "approve",
                         )):
                             scored.update({score.dimension: score for score in agent.scores})
                             step_id += 1
@@ -139,7 +207,7 @@ class Validation:
                             kind="tool_call", tool="score_batch", error="Validation agents unavailable.",
                         ))
                 case = VerdictInput(
-                    run_id=run_id, idea_id=idea_id, version=1, profile=profile, evidence=records,
+                    run_id=run_id, idea_id=idea_id, version=args["version"], profile=profile, evidence=records,
                     estimated_hours=estimated_hours,
                     scores=[
                         scored.get(dimension) or DimensionScore(
@@ -154,7 +222,10 @@ class Validation:
                 )
             else:
                 case = recorded
-            verdict = self.verdict(case)
+            verdict = self.what_if(case, change_candidates(case)) if recorded is None else self.what_if(case, [
+                Change(change="Narrow the scope to an underserved user segment.", dimension=Dimension.COMPETITION,
+                       proposed_score=3, estimated_change_hours=4),
+            ])
             step_id += 1
             self.trace(TraceRecord(
                 run_id=run_id, step_id=step_id, parent_step=2, agent="verdict_engine", kind="decision",
@@ -171,3 +242,42 @@ class Validation:
                 ))
             finally:
                 self.database.fail_run(run_id)
+
+    def pause(
+        self, run_id: str, step_id: int, records: list[Evidence], question: str | None = None,
+        estimate: float | None = None,
+    ) -> None:
+        self.trace(TraceRecord(
+            run_id=run_id, step_id=step_id, parent_step=2, agent="orchestrator", kind="decision",
+            output={"paused": True, "question": question, "estimate_usd": estimate},
+        ))
+        self.database.pause(run_id, records, question=question, estimate=estimate)
+
+    def review(self, run_id: str, args: dict, workflow: dict, step_id: int) -> None:
+        base_run = self.database.run(args["profile"].user_id, workflow["base_run_id"])
+        if not base_run or base_run["result"] is None:
+            raise ValueError("Base verdict unavailable")
+        base: VerdictResult = base_run["result"]
+        dimension = Dimension(workflow["review"]["dimension"])
+        scores = [
+            entry if entry.dimension != dimension else entry.model_copy(update={
+                "score": None, "evidence_ids": [], "confidence": 0,
+                "reason": "Removed after the critic could not verify the challenged claim.",
+            })
+            for entry in base.scores
+        ]
+        case = VerdictInput(
+            profile=args["profile"], scores=scores, evidence=base.evidence,
+            estimated_hours=workflow.get("estimated_hours"), run_id=run_id,
+            idea_id=base.idea_id, version=args["version"],
+        )
+        self.trace(TraceRecord(
+            run_id=run_id, step_id=step_id + 1, parent_step=1, agent="critic", kind="decision",
+            output={"supported": False, "dimension": dimension.value},
+        ))
+        result = self.verdict(case)
+        self.trace(TraceRecord(
+            run_id=run_id, step_id=step_id + 2, parent_step=step_id + 1, agent="verdict_engine",
+            kind="decision", output={"verdict": result.verdict.value},
+        ))
+        self.database.store_verdict(result)

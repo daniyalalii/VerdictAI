@@ -1,7 +1,12 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from services.contracts import Evidence
+from services.gateway import main as gateway
 from services.gateway.main import create_app
+from services.scorer.service import ScoringService
+from services.scoring_contracts import Completion
+from services.validators.agents import run_agents
 
 PROFILE = {
     "skills": ["Python"], "hours_per_week": 5, "weeks_available": 8,
@@ -90,3 +95,84 @@ def test_same_recorded_idea_changes_with_saved_profile(client, tmp_path):
             assert result["scores"][0]["model"] == "fixture@v1"
     headers = account(client, "no-replay@example.com")
     assert client.post("/demo/replay", headers=headers).status_code == 404
+
+
+@pytest.fixture
+def configured_workflow(monkeypatch, tmp_path):
+    records = [
+        Evidence.model_validate({
+            "evidence_id": f"fixture-{index}", "card_id": f"fixture-{index}",
+            "quote": "Students have reported that lab reservations are lost when calendars fail.",
+            "source": source, "url": f"https://example.test/study/{index}",
+        })
+        for index, source in enumerate(("hackernews", "github", "hackernews"))
+    ]
+    searches = []
+    scored = []
+
+    def search(query):
+        searches.append(query)
+        return records
+
+    def score(batch):
+        scored.append(batch)
+        service = ScoringService(lambda messages: Completion(
+            model="fixture-scorer", tokens_in=10, tokens_out=5, text=(
+                '{"score":4.0,"confidence":0.8,"evidence_ids":["fixture-0"],'
+                '"reason":"Students have reported that lab reservations are lost"}'
+            ),
+        ), None)
+        return run_agents(batch, service.score)
+
+    monkeypatch.setattr(gateway, "knowledge_client", lambda _: search)
+    monkeypatch.setattr(gateway, "scoring_client", lambda _: score)
+    with TestClient(create_app(str(tmp_path / "workflow.sqlite3"), replay_enabled=True, hosted_enabled=True)) as app:
+        headers = account(app, "workflow@example.test")
+        app.put("/profile", json={**PROFILE, "goal": "portfolio", "hours_per_week": 10,
+                                  "weeks_available": 10, "team_size": 2}, headers=headers)
+        yield app, headers, searches, scored
+
+
+@pytest.mark.parametrize("decision", ["approve", "decline"])
+def test_clarification_and_approval_resume_once(configured_workflow, decision):
+    app, headers, searches, scored = configured_workflow
+    run = app.post("/validate", headers=headers, json={
+        **IDEA, "estimated_hours": None, "request_hosted": True,
+    }).json()
+    path = "/runs/" + run["run_id"]
+    assert app.get(path, headers=headers).json()["status"] == "awaiting_answer"
+    assert not scored
+    assert app.post(path + "/answer", headers=headers, json={"estimated_hours": 60}).status_code == 202
+    waiting = app.get(path, headers=headers).json()
+    assert waiting["status"] == "awaiting_approval" and waiting["estimate_usd"] == 0.50
+    assert not scored
+    assert app.post(path + "/approve", headers=headers, json={"decision": decision}).status_code == 202
+    assert app.post(path + "/approve", headers=headers, json={"decision": decision}).status_code == 409
+    final = app.get(path, headers=headers).json()
+    assert final["status"] == "completed" and final["result"]["verdict"] == "GO"
+    assert len(scored) == len(searches) == 1
+    assert scored[0].allow_hosted is (decision == "approve")
+    assert app.get(path + "/events", headers=headers).text.count("event: trace") >= 9
+
+
+def test_challenge_removal_and_what_if_save_new_verdicts(configured_workflow):
+    app, headers, _, scored = configured_workflow
+    first = app.post("/demo/replay", headers=headers).json()
+    claim = app.post(f"/ideas/{first['idea_id']}/challenge", headers=headers,
+                     json={"version": 1, "dimension": "competition"}).json()
+    assert claim["supported"] is False
+    revised = app.get("/runs/" + claim["revision"]["run_id"], headers=headers).json()
+    assert revised["result"]["verdict"] == "INSUFFICIENT_EVIDENCE"
+    assert revised["result"]["version"] == 2
+    assert app.get("/runs/" + first["run_id"], headers=headers).json()["result"]["verdict"] == "GO"
+
+    second = app.post("/demo/replay", headers=headers).json()
+    proposal = app.post(f"/ideas/{second['idea_id']}/whatif", headers=headers, json={"version": 1})
+    assert proposal.status_code == 202
+    revised = app.get("/runs/" + proposal.json()["run_id"], headers=headers).json()
+    assert revised["result"]["version"] == 2
+    assert revised["result"]["score"] == 80
+    assert "Scope change" in scored[0].idea
+    check = app.post(f"/ideas/{second['idea_id']}/challenge", headers=headers,
+                     json={"version": 2, "dimension": "demand_pain"}).json()
+    assert check["supported"] is True

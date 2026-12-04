@@ -44,6 +44,9 @@ table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 td, th { text-align: left; padding: .5rem .35rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .history-row { display: flex; align-items: center; gap: .5rem; padding-bottom: .5rem; }
 .history-row input { width: 1rem; }
+.inline-choice { display: flex; align-items: center; }
+.inline-choice input { width: 1rem; }
+.verdict-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: 1rem; }
 #trace { padding-left: 1.5rem; }
 @media (max-width: 760px) {
   .workspace { grid-template-columns: 1fr; }

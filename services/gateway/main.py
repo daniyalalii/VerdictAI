@@ -21,17 +21,22 @@ from pydantic import Field, SecretStr, field_validator
 
 from services.contracts import (
     Contract,
+    Dimension,
     Nonnegative,
     Profile,
     ProfileFields,
     VerdictResult,
 )
+from services.critic.main import CheckRequest, CheckResult, Claim
+from services.critic.main import check as check_claims
+from services.http_client import post_json
 from services.orchestrator import replay
 from services.orchestrator.validation import (
     Validation,
     knowledge_client,
     scoring_client,
     verdict_client,
+    what_if_client,
 )
 from services.profile.identity import Identity, token_digest
 from services.profile.repository import Database
@@ -56,13 +61,16 @@ class IdeaInput(Contract):
     title: str = Field(min_length=3, max_length=120, pattern=r"\S")
     description: str = Field(min_length=10, max_length=4000, pattern=r"\S")
     estimated_hours: Nonnegative | None = Field(default=None, le=100_000)
+    request_hosted: bool = False
 
 
 class RunStatus(Contract):
     run_id: str
     idea_id: str
     version: int
-    status: Literal["queued", "running", "completed", "failed"]
+    status: Literal["queued", "running", "completed", "failed", "awaiting_answer", "awaiting_approval"]
+    question: str | None = None
+    estimate_usd: Nonnegative | None = None
     result: VerdictResult | None = None
 
 
@@ -74,6 +82,31 @@ class SavedVersion(Contract):
     run_id: str
     status: str
     result: VerdictResult | None
+
+
+class EstimateAnswer(Contract):
+    estimated_hours: Nonnegative = Field(le=100_000)
+
+
+class Approval(Contract):
+    decision: Literal["approve", "decline"]
+
+
+class ChallengeRequest(Contract):
+    version: int = Field(ge=1)
+    dimension: Dimension
+
+
+class ChallengeResult(Contract):
+    supported: bool
+    reason: str
+    evidence_ids: list[str]
+    revision: RunStatus | None = None
+
+
+class ApplyProposal(Contract):
+    version: int = Field(ge=1)
+    proposal: int = Field(default=0, ge=0)
 
 
 class RateLimiter:
@@ -98,11 +131,13 @@ class RateLimiter:
 def create_app(
     location: str, verdict_url: str | None = None, replay_enabled: bool = False,
     kb_url: str | None = None, validators_url: str | None = None,
+    hosted_enabled: bool = False, critic_url: str | None = None,
 ) -> FastAPI:
     database = Database(location)
     identity = Identity(database)
     validation = Validation(
         database, verdict_client(verdict_url), knowledge_client(kb_url), scoring_client(validators_url),
+        what_if_client(verdict_url),
     )
     limiter = RateLimiter()
     bearer = HTTPBearer(auto_error=False)
@@ -127,7 +162,7 @@ def create_app(
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
         )
-        if request.url.path.startswith(("/auth", "/profile", "/validate", "/runs", "/ideas", "/compare")):
+        if request.url.path.startswith(("/auth", "/profile", "/validate", "/runs", "/ideas", "/compare", "/demo")):
             response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -144,6 +179,14 @@ def create_app(
         if row is None:
             raise HTTPException(404, "Run unavailable")
         return RunStatus.model_validate(row)
+
+    def base_version(user_id: str, idea_id: str, version: int) -> SavedVersion:
+        rows = database.versions(user_id, idea_id)
+        if not rows:
+            raise HTTPException(404, "Idea unavailable")
+        if rows[0]["version"] != version or rows[0]["result"] is None:
+            raise HTTPException(409, "Select the latest completed version")
+        return SavedVersion.model_validate(rows[0])
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -184,16 +227,18 @@ def create_app(
         if saved is None:
             raise HTTPException(409, "Save a profile before validating an idea")
         run_id, idea_id = uuid4().hex, uuid4().hex
-        database.create_run(run_id, idea_id, saved, idea.title.strip(), idea.description.strip())
-        tasks.add_task(
-            validation.run, run_id, idea_id, saved, idea.estimated_hours,
-            f"{idea.title} {idea.description}", recorded,
+        if idea.request_hosted and not hosted_enabled:
+            raise HTTPException(409, "Hosted scoring is unavailable")
+        database.create_run(
+            run_id, idea_id, saved, idea.title.strip(), idea.description.strip(),
+            idea.estimated_hours, replay=recorded, hosted=idea.request_hosted,
         )
+        tasks.add_task(validation.run, run_id)
         return RunStatus(run_id=run_id, idea_id=idea_id, version=1, status="queued")
 
     @app.get("/app-config")
     def config() -> dict[str, bool]:
-        return {"replay_enabled": replay_enabled}
+        return {"replay_enabled": replay_enabled, "hosted_enabled": hosted_enabled}
 
     @app.post("/validate", status_code=202)
     def validate(idea: IdeaInput, tasks: BackgroundTasks, user_id: Annotated[str, Depends(owner)]) -> RunStatus:
@@ -207,6 +252,26 @@ def create_app(
 
     @app.get("/runs/{run_id}")
     def status(run_id: str, user_id: Annotated[str, Depends(owner)]) -> RunStatus:
+        return require_run(user_id, run_id)
+
+    @app.post("/runs/{run_id}/answer", status_code=202)
+    def answer(
+        run_id: str, answer: EstimateAnswer, tasks: BackgroundTasks, user_id: Annotated[str, Depends(owner)],
+    ) -> RunStatus:
+        run = require_run(user_id, run_id)
+        if run.status != "awaiting_answer" or not database.answer(run_id, answer.estimated_hours):
+            raise HTTPException(409, "No clarification is awaiting an answer")
+        tasks.add_task(validation.run, run_id)
+        return require_run(user_id, run_id)
+
+    @app.post("/runs/{run_id}/approve", status_code=202)
+    def approve(
+        run_id: str, approval: Approval, tasks: BackgroundTasks, user_id: Annotated[str, Depends(owner)],
+    ) -> RunStatus:
+        run = require_run(user_id, run_id)
+        if run.status != "awaiting_approval" or not database.approve(run_id, approval.decision):
+            raise HTTPException(409, "No hosted action is awaiting approval")
+        tasks.add_task(validation.run, run_id)
         return require_run(user_id, run_id)
 
     @app.get("/runs/{run_id}/events")
@@ -225,7 +290,7 @@ def create_app(
                 for record in records:
                     cursor = record.step_id
                     yield f"id: {cursor}\nevent: trace\ndata: {record.model_dump_json()}\n\n"
-                if run.status in ("completed", "failed"):
+                if run.status in ("completed", "failed", "awaiting_answer", "awaiting_approval"):
                     yield f"event: done\ndata: {json.dumps({'status': run.status})}\n\n"
                     return
                 await asyncio.sleep(0.25)
@@ -242,6 +307,68 @@ def create_app(
         if not rows:
             raise HTTPException(404, "Idea unavailable")
         return [SavedVersion.model_validate(row) for row in rows]
+
+    @app.post("/ideas/{idea_id}/challenge")
+    def challenge(
+        idea_id: str, challenge: ChallengeRequest, tasks: BackgroundTasks,
+        user_id: Annotated[str, Depends(owner)],
+    ) -> ChallengeResult:
+        limiter.check(f"validate:{user_id}", 8)
+        base = base_version(user_id, idea_id, challenge.version)
+        assert base.result is not None
+        entry = next(item for item in base.result.scores if item.dimension == challenge.dimension)
+        if entry.score is None:
+            raise HTTPException(409, "This dimension already abstained")
+        request = CheckRequest(
+            claims=[Claim(text=entry.reason, evidence_ids=entry.evidence_ids)], evidence=base.result.evidence,
+        )
+        try:
+            if critic_url:
+                payload = post_json(critic_url.rstrip("/") + "/check", request.model_dump_json(), 4)
+                checked = CheckResult.model_validate_json(payload)
+            else:
+                checked = check_claims(request)
+        except (OSError, ValueError):
+            raise HTTPException(503, "Claim checker unavailable") from None
+        if checked.supported == [True]:
+            return ChallengeResult(supported=True, reason="The claim appears in the cited source.",
+                                   evidence_ids=entry.evidence_ids)
+        workflow = database.workflow(base.run_id)
+        estimate = 160 if workflow.get("replay") else workflow.get("estimated_hours")
+        run_id = uuid4().hex
+        revision = database.revision(user_id, idea_id, base.version, run_id, base.text, estimate,
+                                     review={"dimension": challenge.dimension.value})
+        if revision is None:
+            raise HTTPException(409, "The idea already has a newer version")
+        tasks.add_task(validation.run, run_id)
+        return ChallengeResult(
+            supported=False, reason="The critic could not verify the claim against the cited quotes.",
+            evidence_ids=entry.evidence_ids, revision=require_run(user_id, run_id),
+        )
+
+    @app.post("/ideas/{idea_id}/whatif", status_code=202)
+    def apply_proposal(
+        idea_id: str, change: ApplyProposal, tasks: BackgroundTasks, user_id: Annotated[str, Depends(owner)],
+    ) -> RunStatus:
+        limiter.check(f"validate:{user_id}", 8)
+        base = base_version(user_id, idea_id, change.version)
+        assert base.result is not None
+        if change.proposal >= len(base.result.what_would_make_go):
+            raise HTTPException(404, "Proposal unavailable")
+        proposal = base.result.what_would_make_go[change.proposal]
+        revised_text = f"{base.text}\n\nScope change: {proposal.change}"
+        if len(revised_text) > 4000:
+            raise HTTPException(409, "The proposed revision exceeds the idea description limit")
+        workflow = database.workflow(base.run_id)
+        original_estimate = 160 if workflow.get("replay") else workflow.get("estimated_hours")
+        estimated = proposal.revised_build_hours if proposal.revised_build_hours is not None else original_estimate
+        if estimated is not None:
+            estimated += proposal.estimated_change_hours
+        run_id = uuid4().hex
+        if database.revision(user_id, idea_id, base.version, run_id, revised_text, estimated) is None:
+            raise HTTPException(409, "The idea already has a newer version")
+        tasks.add_task(validation.run, run_id)
+        return require_run(user_id, run_id)
 
     @app.get("/compare")
     def compare(left: str, right: str, user_id: Annotated[str, Depends(owner)]) -> dict[str, VerdictResult]:
@@ -260,4 +387,6 @@ app = create_app(
     os.environ.get("VERDICT_REPLAY_ENABLED") == "1",
     os.environ.get("VERDICT_KB_URL"),
     os.environ.get("VERDICT_VALIDATORS_URL"),
+    os.environ.get("VERDICT_HOSTED_ENABLED") == "1",
+    os.environ.get("VERDICT_CRITIC_URL"),
 )

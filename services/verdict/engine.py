@@ -11,6 +11,7 @@ from services.contracts import (
     Contract,
     Dimension,
     DimensionScore,
+    Evidence,
     Flip,
     Goal,
     Objection,
@@ -58,9 +59,9 @@ def scores_by_dimension(request: VerdictInput) -> dict[Dimension, DimensionScore
     return {item.dimension: item for item in request.scores}
 
 
-def independent_origins(request: VerdictInput) -> tuple[int, int]:
+def independent_origins(evidence_items: list[Evidence]) -> tuple[int, int]:
     origins: dict[str, set[str]] = {}
-    for evidence in request.evidence:
+    for evidence in evidence_items:
         key = evidence.origin_id or canonical_url(str(evidence.url))
         origins.setdefault(key, set()).add(evidence.source.strip().casefold())
     platforms = set().union(*origins.values())
@@ -143,7 +144,7 @@ def decide(request: VerdictInput, rules: Rules) -> VerdictResult:
             sensitivity=sensitivity or Sensitivity(), versions=rules.versions,
         )
 
-    origins, platforms = independent_origins(request)
+    origins, platforms = independent_origins(request.evidence)
     gates["evidence"] = "pass" if origins >= 3 and platforms >= 2 else "fail"
     if gates["evidence"] == "fail":
         return result(

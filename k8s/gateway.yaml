@@ -31,6 +31,7 @@ spec:
             - {name: VERDICT_SERVICE_URL, value: "http://verdict:8000"}
             - {name: VERDICT_KB_URL, value: "http://kb:8000"}
             - {name: VERDICT_VALIDATORS_URL, value: "http://validators:8000"}
+            - {name: VERDICT_CRITIC_URL, value: "http://critic:8000"}
             - name: PGPASSWORD
               valueFrom:
                 secretKeyRef: {name: verdictai-postgres, key: password}
