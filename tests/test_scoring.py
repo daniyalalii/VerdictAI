@@ -1,14 +1,19 @@
 import json
-from threading import Barrier
+from socket import socket
+from threading import Barrier, Event, Thread
+from time import monotonic, sleep
 from urllib.error import URLError
 
+import uvicorn
 from fastapi.testclient import TestClient
 
 from services.contracts import Dimension, Evidence, ProfileFields
 from services.critic.main import app as critic
+from services.orchestrator.validation import scoring_client
 from services.scorer.service import ScoringService
 from services.scoring_contracts import Completion
 from services.validators.agents import ScoreBatch, run_agents, score_request
+from services.validators.main import create_app as validators_app
 
 
 def example(evidence: Evidence | None = None) -> ScoreBatch:
@@ -48,6 +53,47 @@ def test_four_groups_start_concurrently_and_cover_six_scoring_dimensions():
     assert len(results) == 4
     assert {entry.dimension for agent in results for entry in agent.scores} == set(Dimension)
     assert all(entry.score == 3.5 for agent in results for entry in agent.scores)
+
+
+def test_completed_agent_streams_before_the_other_groups_finish():
+    unblock = Event()
+    service = ScoringService(lambda messages: answer(), None)
+
+    def delayed_score(request):
+        if request.dimension != Dimension.DEMAND and not unblock.wait(timeout=8):
+            raise TimeoutError("Client did not receive the first group")
+        return service.score(request)
+
+    with socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        address = f"http://127.0.0.1:{listener.getsockname()[1]}"
+        server = uvicorn.Server(uvicorn.Config(validators_app(delayed_score), log_level="error", lifespan="off"))
+        thread = Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        thread.start()
+        try:
+            deadline = monotonic() + 5
+            while not server.started and thread.is_alive() and monotonic() < deadline:
+                sleep(0.02)
+            assert server.started
+            stream = iter(scoring_client(address)(example()))
+            first = next(stream)
+            assert first.agent == "demand_pain"
+            assert first.scores[0].score == 3.5
+            unblock.set()
+            assert {item.agent for item in stream} == {"competition_differentiation", "feasibility_learning", "risk"}
+        finally:
+            unblock.set()
+            server.should_exit = True
+            thread.join(5)
+
+
+def test_validator_keeps_the_json_batch_for_existing_callers():
+    with TestClient(validators_app(None)) as client:
+        reply = client.post("/score-batch", json=example().model_dump(mode="json"))
+        assert reply.status_code == 200
+        assert reply.headers["content-type"] == "application/json"
+        assert len(reply.json()) == 4
 
 
 def test_malformed_json_then_false_citation_requires_approved_fallback():

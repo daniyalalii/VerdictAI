@@ -351,15 +351,20 @@ def create_app(
         async def stream() -> AsyncIterator[str]:
             cursor = last_event_id
             deadline = monotonic() + 100
+            last_output = monotonic()
             while monotonic() < deadline:
                 run = await run_in_threadpool(require_run, user_id, run_id)
                 records = await run_in_threadpool(database.trace, run_id, cursor)
                 for record in records:
                     cursor = record.step_id
                     yield f"id: {cursor}\nevent: trace\ndata: {record.model_dump_json()}\n\n"
+                    last_output = monotonic()
                 if run.status in ("completed", "failed", "awaiting_answer", "awaiting_approval"):
                     yield f"event: done\ndata: {json.dumps({'status': run.status})}\n\n"
                     return
+                if monotonic() - last_output >= 10:
+                    yield ": keepalive\n\n"
+                    last_output = monotonic()
                 await asyncio.sleep(0.25)
 
         return StreamingResponse(stream(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"})

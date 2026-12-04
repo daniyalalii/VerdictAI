@@ -5,7 +5,7 @@ import logging
 from collections.abc import Callable, Iterable
 from hashlib import sha256
 from time import monotonic
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, urlopen
 
 from pydantic import HttpUrl, TypeAdapter
 
@@ -24,13 +24,13 @@ from services.contracts import (
 )
 from services.critic.rules import safe_evidence
 from services.evidence_urls import canonical_url
-from services.http_client import get_json, post_json
+from services.http_client import NoRedirects, get_json, post_json
 from services.kb.index import ImportResult, SearchHit, SearchQuery
 from services.orchestrator.replay import replay_case
 from services.profile.repository import Database
 from services.replay_contracts import RecordedRun
 from services.scout_contracts import FetchRequest, FetchResult
-from services.validators.agents import AgentRun, ScoreBatch, budget, run_agents
+from services.validators.agents import GROUPS, AgentRun, ScoreBatch, budget, run_agents
 from services.verdict.engine import (
     decide,
     independent_origins,
@@ -69,8 +69,35 @@ def scoring_client(service_url: str | None) -> Callable[[ScoreBatch], Iterable[A
         return lambda batch: run_agents(batch, None)
 
     def score(batch: ScoreBatch) -> Iterable[AgentRun]:
-        text = post_json(service_url.rstrip("/") + "/score-batch", batch.model_dump_json(), 70)
-        return [AgentRun.model_validate(item) for item in json.loads(text)]
+        request = Request(
+            service_url.rstrip("/") + "/score-batch", data=batch.model_dump_json().encode(), method="POST",
+            headers={"Content-Type": "application/json", "Accept": "application/x-ndjson"},
+        )
+        received = set()
+        with build_opener(NoRedirects()).open(request, timeout=70) as response:
+            if response.headers.get_content_type() == "application/x-ndjson":
+                def results() -> Iterable[AgentRun]:
+                    while line := response.readline(128_001):
+                        if len(line) > 128_000:
+                            raise ValueError("Scoring event exceeded its byte limit")
+                        yield AgentRun.model_validate_json(line)
+            else:
+                # An older validator can still serve a batch during a rolling deployment.
+                def results() -> Iterable[AgentRun]:
+                    payload = response.read(256_001)
+                    if len(payload) > 256_000:
+                        raise ValueError("Scoring response exceeded its byte limit")
+                    yield from TypeAdapter(list[AgentRun]).validate_json(payload)
+            for agent in results():
+                dimensions = GROUPS.get(agent.agent)
+                if not dimensions or agent.agent in received or len(dimensions) != len(agent.scores):
+                    raise ValueError("Unexpected scoring group")
+                if set(dimensions) != {entry.dimension for entry in agent.scores}:
+                    raise ValueError("Unexpected scoring dimensions")
+                received.add(agent.agent)
+                yield agent
+            if received != set(GROUPS):
+                raise ValueError("Scoring stream ended before all groups responded")
 
     return score
 
@@ -313,6 +340,8 @@ class Validation:
                 latency_ms=(monotonic() - started_search) * 1000, error=retrieval_error,
                 cache_hit=cache_hit or used_snapshot,
             ))
+            evidence_step = step_id
+            decision_parent = evidence_step
             if recorded is None:
                 if deep and self.scout and deep_approval is None:
                     self.pause(run_id, step_id + 1, records, estimate=limits["deep_search_estimate_usd"],
@@ -332,6 +361,12 @@ class Validation:
                 blocker = None
                 blocker_ref = None
                 if enough and estimated_hours is not None and estimated_hours <= profile.available_hours:
+                    step_id += 1
+                    decision_parent = step_id
+                    self.trace(TraceRecord(
+                        run_id=run_id, step_id=step_id, parent_step=evidence_step, agent="validators",
+                        kind="decision", tool="score_batch", output={"groups": len(GROUPS)},
+                    ))
                     try:
                         for agent in self.score(ScoreBatch(
                             idea=query[:4000], profile=profile, evidence=records, estimated_hours=estimated_hours,
@@ -345,7 +380,7 @@ class Validation:
                                 blocker_ref = agent.blocker.evidence_id
                             step_id += 1
                             self.trace(TraceRecord(
-                                run_id=run_id, step_id=step_id, parent_step=2, agent=agent.agent,
+                                run_id=run_id, step_id=step_id, parent_step=decision_parent, agent=agent.agent,
                                 kind="llm_call", tool="score", tokens_in=agent.tokens_in, tokens_out=agent.tokens_out,
                                 cost_usd=agent.cost_usd, latency_ms=agent.latency_ms, retries=agent.retries,
                                 model=next((item.model for item in agent.scores if item.model != "none"), None),
@@ -357,7 +392,7 @@ class Validation:
                     except (ValueError, OSError):
                         step_id += 1
                         self.trace(TraceRecord(
-                            run_id=run_id, step_id=step_id, parent_step=2, agent="validators",
+                            run_id=run_id, step_id=step_id, parent_step=decision_parent, agent="validators",
                             kind="tool_call", tool="score_batch", error="Validation agents unavailable.",
                         ))
                 case = VerdictInput(
@@ -384,7 +419,7 @@ class Validation:
             verdict, engine_hit = self.compute(case, changes)
             step_id += 1
             self.trace(TraceRecord(
-                run_id=run_id, step_id=step_id, parent_step=2, agent="verdict_engine", kind="decision",
+                run_id=run_id, step_id=step_id, parent_step=decision_parent, agent="verdict_engine", kind="decision",
                 input={"evidence_count": len(case.evidence)}, output={"verdict": verdict.verdict.value},
                 latency_ms=(monotonic() - start) * 1000,
                 cache_hit=engine_hit,

@@ -1,6 +1,7 @@
 import os
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import StreamingResponse
 
 from services.http_client import post_json
 from services.scoring_contracts import ScoreReply, ScoringRequest
@@ -26,8 +27,13 @@ def create_app(score: ScoreOne | None) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    @app.post("/score-batch")
-    def batch(request: ScoreBatch) -> list[AgentRun]:
+    @app.post("/score-batch", response_model=list[AgentRun])
+    def batch(request: ScoreBatch, http: Request) -> list[AgentRun] | StreamingResponse:
+        if "application/x-ndjson" in http.headers.get("accept", ""):
+            return StreamingResponse(
+                (agent.model_dump_json() + "\n" for agent in run_agents(request, score)),
+                media_type="application/x-ndjson",
+            )
         return list(run_agents(request, score))
 
     return app
