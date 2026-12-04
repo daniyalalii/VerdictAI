@@ -20,4 +20,6 @@ The nightly main build starts the evaluation Job using the SHA deployed on the t
 
 Use the GitHub Actions **PR quality gate** as the required check for main after its first execution. It requires successful lint, type checking, API and UI tests, retrieval and worked-example evaluations, per-image build and scan, manifest schemas and a Compose integration smoke test using PostgreSQL.
 
+The Compose job also tests retrieval and verdict caching through real Redis. It checks that new imports invalidate cached searches, that profile changes invalidate verdicts, and that a reused verdict still carries the current run and idea IDs. The test uses disposable CI records.
+
 Record actual successful and failed Actions and Jenkins runs, along with cluster rollout, rollback and policy results. Jenkins supports a manual dev rehearsal through the REHEARSE parameter. A rehearsal uses the isolated test namespace and the same deployment lock as main.

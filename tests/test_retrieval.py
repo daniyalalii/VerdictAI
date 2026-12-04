@@ -1,9 +1,11 @@
+import json
 from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
 
 from eval.retrieval.public import Baseline, QueryLabel, check_baseline, evaluate
+from jobs.ingestion.export_public import checksum, export_snapshot
 from jobs.ingestion.migrate_legacy import copy_snapshot
 from services.contracts import IdeaCard
 from services.kb.index import Index, SearchQuery
@@ -107,3 +109,33 @@ def test_public_evaluator_requires_distinct_labels_and_checks_the_baseline(tmp_p
         evaluate(index, labels[:-1] + [labels[0]])
     with pytest.raises(ValueError, match="1,500"):
         evaluate(index, labels, require_course_coverage=True)
+
+
+def test_export_preserves_public_citations_and_excludes_account_tables(tmp_path):
+    index = Index(tmp_path / "app.sqlite3")
+    index.database.migrate()
+    assert index.database.create_user("example-user", "private@example.test", "hash")
+    index.initialize()
+    index.ingest([
+        card("Public planning board", "A local planning board", "https://example.test/board", "github"),
+    ])
+    query = SearchQuery(query="Public planning board")
+    original = index.search(query)[0].evidence
+    destination = tmp_path / "public-snapshot"
+    manifest = export_snapshot(index, destination)
+    assert manifest["coverage"]["cards"] == 1
+    assert not manifest["meets_course_coverage"]
+    for name, digest in manifest["sha256"].items():
+        assert checksum(destination / name) == digest
+    assert json.loads((destination / "manifest.json").read_text(encoding="utf-8")) == manifest
+    assert "private@example.test" not in (destination / "cards.jsonl").read_text(encoding="utf-8")
+    exported = Index(destination / "evidence.sqlite3")
+    copied = exported.search(query)[0].evidence
+    assert copied.evidence_id == original.evidence_id
+    with exported.database.connection() as connection:
+        tables = connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall()
+    assert {name for (name,) in tables} == {"cards", "card_sources", "chunks", "index_metadata"}
+    failed = tmp_path / "invalid-course-snapshot"
+    with pytest.raises(ValueError, match="1,500"):
+        export_snapshot(index, failed, require_course_coverage=True)
+    assert not failed.exists()

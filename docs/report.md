@@ -10,7 +10,7 @@ VerdictAI helps students discover project ideas supported by public evidence and
 
 M1 is the public web gateway. M2 manages accounts, profiles and sessions and uses PostgreSQL and Redis. M3 claims durable workflows. M4 and M5 collect through controlled public APIs. M6 and M6i import and retrieve evidence, and M7 and M8 produce and debate niche ideas. M9 calls the M10 scoring API in four parallel groups. M11 computes the verdict, M12 checks extractive claims, M13 stores operational evidence and M14 delivers releases.
 
-The implementation uses FastAPI and a browser-native interface. Local development can use SQLite. Container deployments use PVC-backed PostgreSQL for application records, evidence cards, source records and sparse chunk vectors. Discover uses evidence-backed rules and bounded debate. Public deep search and hosted scoring use separate approvals. Model runtime and corpus activation are controlled by deployment configuration.
+The browser workspace separates evaluation, profile, history and metrics. Verdict cards surface the decision first and link each dimension to its evidence. Local development can use SQLite. Container deployments use PVC-backed PostgreSQL for application records, evidence cards, source records and sparse chunk vectors. Discover uses evidence-backed rules and bounded debate. Public deep search and hosted scoring use separate approvals.
 
 <!-- architecture -->
 
@@ -44,7 +44,7 @@ The separate calibration command computes before/after holdout confusion matrice
 
 The official-API adapters target Hacker News, GitHub and Product Hunt. Activation requires verified source policies and any applicable public API token. Cards link back to their public sources. Hybrid search combines BM25 and hashed word/trigram vectors with a reranker, independent origins and source, date and niche filters.
 
-The 21-query synthetic regression fixture measured Recall@3 and MRR@5 of 1.0. A separate evaluator checks public-snapshot coverage, human-authored queries and labelled source URLs, and can enforce a stored baseline. The live card counts, 1,500-card public snapshot and human relevance judgments are pending. The synthetic result applies to the small development fixture.
+The 21-query synthetic fixture measured Recall@3 and MRR@5 of 1.0. The public exporter writes cards, a citation-preserving index and checksummed coverage. A separate evaluator checks human-authored queries, relevance labels and the stored baseline. The live card counts, 1,500-card public snapshot and human relevance judgments are pending.
 
 ## Scoring and LoRA
 

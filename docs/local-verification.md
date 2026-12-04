@@ -20,3 +20,9 @@
 - The revised release smoke rejected the stale port 8000 backend. Both previews were restarted with their existing databases. The smoke then passed on ports 8000 and 8001 for account, profile, metrics, Validate and Discover.
 - Ruff, mypy, 43 Python tests, four Node component tests and nine synthetic release checks passed. New checks cover action-specific search approval, incremental agent streaming, stable citation IDs after a legacy index copy, and the public evaluator's coverage and baseline rules.
 - Compose configuration and 54 Kubernetes resources rendered. The new PostgreSQL retrieval smoke is configured in Compose CI. Docker, GitHub and Kubernetes remained unavailable from this session, so the PostgreSQL runtime and live delivery gates remain open.
+
+## Redesigned workspace and corpus export checkpoint
+
+- The redesigned Evaluate, Profile, History and Metrics views passed the HTML navigation checks and component tests. Both loopback previews passed the HTTP contract and authenticated smoke flow. No in-app browser session was available for visual inspection.
+- Ruff, mypy, 44 Python tests, six Node UI tests and nine synthetic release checks passed. Snapshot export preserves citation IDs and excludes account data. Compose parsed and Kustomize rendered 54 resources.
+- The Redis cache smoke is configured in the Compose PR job and needs a Docker-enabled runner. GitHub HTTPS and the Docker daemon were unreachable, Kubernetes credentials were unreadable, and PyTorch reported no available CUDA device.

@@ -26,6 +26,16 @@ python -m jobs.ingestion.migrate_legacy /legacy/kb.sqlite3
 
 Use an empty target evidence store. The copy preserves card IDs, source links and vector chunk IDs, and refuses to overwrite a populated target. Verify coverage and sample citations before directing traffic to the new store. Keep the old database available until verification is complete.
 
+## Export the approved corpus
+
+After reviewing source retention rights, export the evidence as a new snapshot directory. The exporter reads a consistent revision and copies only card, source and vector tables. It writes a portable SQLite index with stable citation IDs, a JSONL corpus and a checksummed coverage manifest.
+
+```sh
+python -m jobs.ingestion.export_public var/public-snapshot --require-course-coverage
+```
+
+Set VERDICT_KB_DATABASE to the deployed PostgreSQL source or use --index for a local SQLite source. The coverage flag checks the 1,500-card and three-source minimum. The labels and policies still require human review. Point the public evaluator at the exported evidence.sqlite3 to reproduce a measured run.
+
 ## Evaluate the public snapshot
 
 Prepare at least 20 distinct human-authored relevance queries as JSONL. Each row names its actual author, includes a search request, and lists the indexed source URLs that answer the query. This single example shows the file format.
