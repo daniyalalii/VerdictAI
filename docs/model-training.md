@@ -1,0 +1,35 @@
+# Scorer training and calibration
+
+Use approved public snapshots and maintain stable idea IDs throughout candidate generation, annotation, training and final evaluation. Keep credentials and local artifacts outside Git.
+
+## Dataset and checks
+
+The separately labelled verdict set is a JSON array of objects with idea_id, labelled_by, partition, expected and case fields. The case uses the VerdictInput schema. Use the same canonical idea ID across scorer and verdict labelling so the scorer can exclude every verdict-tuning idea. The candidate builder hashes the canonical origin URL with SHA-256. Use a shared student-maintained identity when several URLs describe one concept.
+
+```sh
+python -m jobs.finetune.candidates approved-cards.jsonl --verdict-labels verdict-labels.json > var/candidates.jsonl
+python -m jobs.finetune.draft var/candidates.jsonl --tool-url http://127.0.0.1:8005 --max-requests 480 > var/draft-labels.jsonl
+python -m jobs.finetune.data scorer-dataset.jsonl --verdict-labels verdict-labels.json
+```
+
+The draft step invokes the authorised M5 hosted provider and can incur charges. Use it from an isolated tool instance with the approved provider and configured pricing. Correct the test labels, record the actual reviewers and set hand_checked, then verify at least 300 usable training rows, a separate validation split, and 60 checked test rows. The validator rejects idea overlap, missing levels and fabricated citation IDs.
+
+## GPU run and evaluation
+
+The baseline is the 1.5B instruction checkpoint. Use its exact upstream revision and archive the generated training.json with measurements and settings. The script applies rank-16 LoRA to the attention projections, masks prompt tokens in the loss and merges the fitted adapter after selecting by validation loss. [Qwen checkpoint](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) [PEFT LoRA and merging](https://huggingface.co/docs/peft/main/en/conceptual_guides/lora)
+
+```sh
+python -m pip install -r requirements.txt -r jobs/finetune/requirements-train.txt
+python -m jobs.finetune.train scorer-dataset.jsonl --verdict-labels verdict-labels.json --revision MODEL_COMMIT_SHA --output var/trained-scorer
+python -m jobs.finetune.compare scorer-dataset.jsonl --verdict-labels verdict-labels.json \
+  --base-endpoint http://127.0.0.1:8100/v1/chat/completions --base-model BASE_MODEL_ID \
+  --tuned-endpoint http://127.0.0.1:8101/v1/chat/completions --tuned-model TUNED_MODEL_ID \
+  --tool-url http://127.0.0.1:8005
+python -m eval.tuning verdict-labels.json
+```
+
+CI builds the offline finetune tooling image. To use the CUDA trainer image, build jobs/finetune/Dockerfile with target gpu-trainer and provide a CUDA-capable host. Publish the merged weights to an authorised release or registry, then load them in the internal OpenAI-compatible model runtime. Point M10 at that endpoint through VERDICT_MODEL_ENDPOINT and set VERDICT_MODEL_ID to its pinned artifact version. The tools service holds hosted credentials and applies its spending envelope.
+
+The comparison prints human-score MAE, share within one point, valid JSON and real-citation rates, latency, price and non-improved examples. The tuning command prints holdout before/after confusion matrices and tracks predicted GO on human NO-GO. Apply a reviewed candidate policy under new version IDs after checking both matrices.
+
+The approved corpus, genuine human annotations, GPU run and published weights are pending. The repository's recorded tests and worked examples are synthetic development evidence.

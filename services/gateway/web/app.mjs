@@ -60,6 +60,7 @@ function switchAccount(signedIn) {
     byId("idea-form").reset();
     byId("discover-form").reset();
     byId("history").replaceChildren();
+    byId("run-metrics").replaceChildren();
     byId("result").hidden = true;
     byId("progress").hidden = true;
     byId("run-interaction").hidden = true;
@@ -360,6 +361,18 @@ byId("compare-button").addEventListener("click", async () => {
     message(error.message, true);
   }
 });
+
+byId("metrics-button").addEventListener("click", (event) => withButton(event.currentTarget, async () => {
+  const metrics = await api("/metrics");
+  byId("run-metrics").replaceChildren(makeTable(["Metric", "Value"], [
+    ["Cost per verdict", "$" + metrics.cost_per_verdict_usd.toFixed(4)],
+    ["Cache hits", Math.round(metrics.cache_hit_rate * 100) + "%"],
+    ["Hosted fallbacks", metrics.fallbacks],
+    ["Approved / declined", (metrics.approvals.approve || 0) + " / " + (metrics.approvals.decline || 0)],
+    ["Blocked injections", metrics.blocked_injections],
+    ...Object.entries(metrics.average_latency_ms).map(([agent, time]) => [agent, Math.round(time) + " ms"]),
+  ]));
+}));
 
 if (session.getItem("verdict-token")) {
   switchAccount(true);

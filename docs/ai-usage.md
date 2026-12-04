@@ -6,3 +6,4 @@
 | 2026-12-04 | Codex | Added initial Compose, Kubernetes and CI delivery files. Drafted source checks and added the snapshot importer, retrieval index, synthetic relevance samples and regression gate. | Pending student review and edits. |
 | 2026-12-04 | Codex | Drafted the six scoring rubrics and synthetic worked examples for levels 0–5. | Pending student verification and calibration. |
 | 2026-12-04 | Codex | Added the PR quality gate, Jenkins delivery and deployed evaluation, M9 parallel scoring, M10 output checks and M12 extractive citation guardrails. | Pending student review and real model evaluation. |
+| 2026-12-04 | Codex | Implemented persistent clarification and approval, versioned Challenge and What-if, bounded scouts and Discover, trace replay, Redis caching, drift metrics and fine-tuning/evaluation tools. | Pending student review, authorized data collection and verified training. |

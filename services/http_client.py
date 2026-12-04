@@ -7,6 +7,15 @@ class NoRedirects(HTTPRedirectHandler):
         return None
 
 
+def get_json(url: str, timeout: float, limit: int = 256_000) -> str:
+    request = Request(url, headers={"Accept": "application/json"})
+    with build_opener(NoRedirects()).open(request, timeout=timeout) as response:
+        payload = response.read(limit + 1)
+    if len(payload) > limit:
+        raise ValueError("Downstream JSON exceeded its byte limit")
+    return payload.decode()
+
+
 def post_json(
     url: str, data: str, timeout: float, headers: dict[str, str] | None = None, limit: int = 256_000,
 ) -> str:

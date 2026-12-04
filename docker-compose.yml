@@ -22,6 +22,8 @@ services:
       VERDICT_SCOUT_URL: "${VERDICT_SCOUT_URL:-}"
       VERDICT_ANALYST_URL: "http://analyst:8000"
       VERDICT_IDEATION_URL: "http://ideation:8000"
+      VERDICT_REDIS_URL: "redis://redis:6379/0"
+      VERDICT_AGENTOPS_URL: "http://agentops:8000"
       VERDICT_REPLAY_ENABLED: "${VERDICT_REPLAY_ENABLED:-0}"
     depends_on:
       postgres:
@@ -37,6 +39,10 @@ services:
       analyst:
         condition: service_healthy
       ideation:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      agentops:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=2)"]
@@ -116,6 +122,21 @@ services:
       context: .
       dockerfile: services/ideation/Dockerfile
     healthcheck: *http-health
+  agentops:
+    build:
+      context: .
+      dockerfile: services/agentops/Dockerfile
+    volumes:
+      - trace-data:/app/var/traces
+    healthcheck: *http-health
+  redis:
+    image: redis:7.4.5-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
   postgres:
     image: postgres:16.10-bookworm
     environment:
@@ -132,3 +153,4 @@ services:
 volumes:
   postgres-data:
   kb-data:
+  trace-data:

@@ -1,4 +1,5 @@
 import os
+from hashlib import sha256
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -20,6 +21,11 @@ app = FastAPI(title="VerdictAI verdict engine")
 @app.get("/ready")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/policy")
+def policy() -> dict[str, str]:
+    return {"revision": sha256(rules.model_dump_json().encode()).hexdigest()}
 
 
 @app.post("/verdict")

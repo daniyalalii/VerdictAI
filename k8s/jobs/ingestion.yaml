@@ -27,6 +27,7 @@ spec:
             - name: ingestion
               image: verdictai/ingestion:replace-with-sha
               command: ["python", "-m", "jobs.ingestion.scout"]
+              args: ["--agentops", "http://agentops:8000"]
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities: {drop: ["ALL"]}

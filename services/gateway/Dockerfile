@@ -1,7 +1,7 @@
 FROM python:3.12.13-slim-bookworm AS build
 WORKDIR /build
 COPY requirements.txt .
-RUN pip install --no-cache-dir --prefix=/install -r requirements.txt 'psycopg[binary]==3.2.10'
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt 'psycopg[binary]==3.2.10' 'redis==8.1.0'
 
 FROM python:3.12.13-slim-bookworm
 RUN useradd --uid 10001 --create-home app
@@ -12,10 +12,12 @@ COPY config/verdict-v1.json config/verdict-v1.json
 COPY config/budgets-v1.json config/budgets-v1.json
 COPY services/__init__.py services/__init__.py
 COPY services/contracts.py services/contracts.py
+COPY services/cache.py services/cache.py
 COPY services/evidence_urls.py services/evidence_urls.py
 COPY services/scoring_contracts.py services/scoring_contracts.py
 COPY services/http_client.py services/http_client.py
 COPY services/scout_contracts.py services/scout_contracts.py
+COPY services/replay_contracts.py services/replay_contracts.py
 COPY services/discovery_contracts.py services/discovery_contracts.py
 COPY services/gateway services/gateway
 COPY services/kb/*.py services/kb/

@@ -3,9 +3,13 @@
 import json
 import logging
 from collections.abc import Callable, Iterable
+from hashlib import sha256
 from time import monotonic
 from urllib.request import Request, urlopen
 
+from pydantic import HttpUrl, TypeAdapter
+
+from services.cache import Cache, content_key
 from services.contracts import (
     Change,
     Dimension,
@@ -18,10 +22,12 @@ from services.contracts import (
     WhatIfRequest,
 )
 from services.critic.rules import safe_evidence
-from services.http_client import post_json
+from services.evidence_urls import canonical_url
+from services.http_client import get_json, post_json
 from services.kb.index import ImportResult, SearchHit, SearchQuery
 from services.orchestrator.replay import replay_case
 from services.profile.repository import Database
+from services.replay_contracts import RecordedRun
 from services.scout_contracts import FetchRequest, FetchResult
 from services.validators.agents import AgentRun, ScoreBatch, budget, run_agents
 from services.verdict.engine import (
@@ -135,6 +141,25 @@ def change_candidates(case: VerdictInput) -> list[Change]:
     ]
 
 
+def recording(case: VerdictInput, changes: list[Change], result: VerdictResult) -> RecordedRun:
+    evidence = [
+        item.model_copy(update={
+            "quote": "Redacted source excerpt",
+            "origin_id": sha256((item.origin_id or canonical_url(str(item.url))).encode()).hexdigest(),
+            "url": HttpUrl("https://example.test/redacted"),
+        })
+        for item in case.evidence
+    ]
+    scores = [entry.model_copy(update={"features": {}, "reason": "Redacted score explanation"}) for entry in case.scores]
+    redacted_case = case.model_copy(update={
+        "profile": case.profile.model_copy(update={"user_id": "redacted", "skills": [], "interests": []}),
+        "scores": scores, "evidence": evidence,
+    })
+    return RecordedRun(case=redacted_case, changes=changes, expected=result.model_copy(update={
+        "scores": scores, "evidence": evidence,
+    }))
+
+
 class Validation:
     def __init__(
         self, database: Database, verdict: Callable[[VerdictInput], VerdictResult],
@@ -142,17 +167,74 @@ class Validation:
         score: Callable[[ScoreBatch], Iterable[AgentRun]],
         what_if: Callable[[VerdictInput, list[Change]], VerdictResult],
         scout: Callable[[str], int] | None = None,
+        cache: Cache | None = None,
+        kb_url: str | None = None,
+        verdict_url: str | None = None,
+        agentops_url: str | None = None,
     ):
         self.database = database
         self.verdict = verdict
-        self.search = search
+        self.search_service = search
         self.score = score
         self.what_if = what_if
         self.scout = scout
+        self.cache = cache
+        self.kb_url = kb_url
+        self.verdict_url = verdict_url
+        self.agentops_url = agentops_url
 
     def trace(self, record: TraceRecord) -> None:
         self.database.add_trace(record)
         print(record.model_dump_json(), flush=True)
+        if self.agentops_url:
+            try:
+                post_json(self.agentops_url.rstrip("/") + "/trace", record.model_dump_json(), 0.8)
+            except (OSError, ValueError):
+                logger.warning("Trace mirror unavailable for run %s step %s", record.run_id, record.step_id)
+
+    def search(self, query: str) -> list[Evidence]:
+        return self.search_with_status(query)[0]
+
+    def search_with_status(self, query: str) -> tuple[list[Evidence], bool]:
+        key = None
+        if self.cache and self.kb_url:
+            try:
+                version = json.loads(get_json(self.kb_url.rstrip("/") + "/revision", 1))["revision"]
+                key = content_key("retrieval", [version, query])
+                cached = self.cache.get(key)
+                if cached is not None:
+                    return TypeAdapter(list[Evidence]).validate_json(cached), True
+            except (OSError, ValueError, KeyError):
+                key = None
+        records = self.search_service(query)
+        if key and self.cache:
+            self.cache.put(key, json.dumps([item.model_dump(mode="json") for item in records]), 300)
+        return records, False
+
+    def compute(self, case: VerdictInput, changes: list[Change]) -> tuple[VerdictResult, bool]:
+        key = None
+        if self.cache and self.verdict_url:
+            try:
+                policy = json.loads(get_json(self.verdict_url.rstrip("/") + "/policy", 1))["revision"]
+                context = case.model_dump(
+                    mode="json",
+                    exclude={"run_id": True, "idea_id": True, "version": True,
+                             "evidence": {"__all__": {"retrieved_at"}}},
+                )
+                key = content_key("verdict", [policy, context, [item.model_dump(mode="json") for item in changes]])
+                payload = self.cache.get(key)
+                if payload is not None:
+                    stored = VerdictResult.model_validate_json(payload)
+                    return stored.model_copy(update={
+                        "run_id": case.run_id, "idea_id": case.idea_id,
+                        "version": case.version, "evidence": case.evidence,
+                    }), True
+            except (OSError, ValueError, KeyError):
+                key = None
+        result = self.what_if(case, changes)
+        if key and self.cache:
+            self.cache.put(key, result.model_dump_json(), 300)
+        return result, False
 
     def run(self, run_id: str) -> None:
         if not self.database.claim_run(run_id):
@@ -179,10 +261,11 @@ class Validation:
                 return
             started_search = monotonic()
             retrieval_error = None
+            cache_hit = False
             public_evidence: list[Evidence] = workflow.get("evidence") or []
             if not replay and workflow.get("evidence") is None:
                 try:
-                    public_evidence = self.search(query)
+                    public_evidence, cache_hit = self.search_with_status(query)
                     origins, platforms = independent_origins(public_evidence)
                     if self.scout and (origins < 3 or platforms < 2) and budget()["max_searches"] >= 2:
                         topic = profile.interests[0] if profile.interests else "devtools"
@@ -193,7 +276,7 @@ class Validation:
                             kind="tool_call", tool="scout_public", output={"received": received},
                         ))
                         if received:
-                            public_evidence = self.search(query)
+                            public_evidence, cache_hit = self.search_with_status(query)
                 except (OSError, ValueError):
                     retrieval_error = "Evidence service unavailable."
             recorded = replay_case(run_id, idea_id, profile) if replay else None
@@ -207,6 +290,7 @@ class Validation:
                 output={"retrieved": len(recorded.evidence if recorded else records), "synthetic": replay,
                         "blocked_injections": blocked},
                 latency_ms=(monotonic() - started_search) * 1000, error=retrieval_error,
+                cache_hit=cache_hit or workflow.get("evidence") is not None,
             ))
             if recorded is None:
                 origins, platforms = independent_origins(records)
@@ -258,17 +342,25 @@ class Validation:
                 )
             else:
                 case = recorded
-            verdict = self.what_if(case, change_candidates(case)) if recorded is None else self.what_if(case, [
+            changes = change_candidates(case) if recorded is None else [
                 Change(change="Narrow the scope to an underserved user segment.", dimension=Dimension.COMPETITION,
                        proposed_score=3, estimated_change_hours=4),
-            ])
+            ]
+            verdict, engine_hit = self.compute(case, changes)
             step_id += 1
             self.trace(TraceRecord(
                 run_id=run_id, step_id=step_id, parent_step=2, agent="verdict_engine", kind="decision",
                 input={"evidence_count": len(case.evidence)}, output={"verdict": verdict.verdict.value},
                 latency_ms=(monotonic() - start) * 1000,
+                cache_hit=engine_hit,
             ))
             self.database.store_verdict(verdict)
+            if self.agentops_url:
+                try:
+                    post_json(self.agentops_url.rstrip("/") + "/recording",
+                              recording(case, changes, verdict).model_dump_json(), 1)
+                except (OSError, ValueError):
+                    logger.warning("Decision recording unavailable for run %s", run_id)
         except Exception as error:
             logger.error("Validation run %s failed (%s)", run_id, type(error).__name__)
             try:

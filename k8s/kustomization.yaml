@@ -13,6 +13,8 @@ resources:
   - tools.yaml
   - analyst.yaml
   - ideation.yaml
+  - agentops.yaml
+  - redis.yaml
   - jobs/ingestion.yaml
   - postgres.yaml
   - network.yaml

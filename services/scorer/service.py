@@ -16,6 +16,21 @@ PROMPT_VERSION = "scoring@v1"
 CompletionProvider = Callable[[list[ChatMessage]], Completion]
 
 
+def messages_for(request: ScoringRequest, rubric: dict) -> list[ChatMessage]:
+    return [
+        ChatMessage(role="system", content=(ROOT / "prompts" / "scoring-v1.txt").read_text(encoding="utf-8")),
+        ChatMessage(role="user", content=json.dumps({
+            "dimension": request.dimension,
+            "rubric": rubric,
+            "idea": request.idea,
+            "student_fit": request.student_fit,
+            "features": request.features,
+            "evidence": [{"id": item.evidence_id, "quote": item.quote[:560], "source": item.source}
+                         for item in request.evidence],
+        }, ensure_ascii=False)),
+    ]
+
+
 class ScoringService:
     def __init__(self, local: CompletionProvider | None, hosted: CompletionProvider | None):
         self.local = local
@@ -28,18 +43,7 @@ class ScoringService:
         if not records:
             return reply.model_copy(update={"error": "No admissible evidence."})
         known = {record.evidence_id for record in records}
-        messages = [
-            ChatMessage(role="system", content=(ROOT / "prompts" / "scoring-v1.txt").read_text(encoding="utf-8")),
-            ChatMessage(role="user", content=json.dumps({
-                "dimension": request.dimension,
-                "rubric": rubric,
-                "idea": request.idea,
-                "student_fit": request.student_fit,
-                "features": request.features,
-                "evidence": [{"id": item.evidence_id, "quote": item.quote[:560], "source": item.source}
-                             for item in records],
-            }, ensure_ascii=False)),
-        ]
+        messages = messages_for(request.model_copy(update={"evidence": records}), rubric)
         attempts: list[tuple[CompletionProvider, bool]] = []
         if self.local is not None:
             attempts.extend([(self.local, False), (self.local, False)])

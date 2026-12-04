@@ -255,6 +255,42 @@ class Database:
                 """, (run_id, after)).fetchall()
         return [TraceRecord.model_validate_json(row[0]) for row in rows]
 
+    def metrics(self, user_id: str) -> dict:
+        with self.connection() as connection:
+            rows = self.execute(connection, """
+                SELECT t.data FROM traces_index t
+                JOIN runs r ON t.run_id = r.id JOIN ideas i ON r.idea_id = i.id
+                WHERE i.user_id = ? ORDER BY r.created_at DESC, t.step_id DESC LIMIT 2000
+                """, (user_id,)).fetchall()
+            approvals = self.execute(connection, """
+                SELECT a.decision, COUNT(*) FROM approvals a
+                JOIN runs r ON a.run_id = r.id JOIN ideas i ON r.idea_id = i.id
+                WHERE i.user_id = ? GROUP BY a.decision
+                """, (user_id,)).fetchall()
+        records = [TraceRecord.model_validate_json(row[0]) for row in rows]
+        spend: dict[str, float] = {}
+        verdict_counts: dict[str, int] = {}
+        timings: dict[str, list[float]] = {}
+        for trace in records:
+            spend[trace.run_id] = spend.get(trace.run_id, 0.0) + trace.cost_usd
+            timings.setdefault(trace.agent, []).append(trace.latency_ms)
+            value = trace.output.get("verdict")
+            if trace.agent == "verdict_engine" and isinstance(value, str):
+                verdict_counts[value] = verdict_counts.get(value, 0) + 1
+        total = sum(spend.values())
+        lookup = [trace for trace in records if trace.tool in ("search_kb", "reuse_search") or trace.agent == "verdict_engine"]
+        return {
+            "sample_size": len(records), "spend_usd": total,
+            "cost_per_verdict_usd": total / sum(verdict_counts.values()) if verdict_counts else 0,
+            "verdicts": verdict_counts, "average_latency_ms": {
+                agent: sum(samples) / len(samples) for agent, samples in timings.items()
+            },
+            "cache_hit_rate": sum(trace.cache_hit for trace in lookup) / len(lookup) if lookup else 0,
+            "fallbacks": sum(trace.output.get("fallback") is True for trace in records),
+            "blocked_injections": sum(int(trace.output.get("blocked_injections") or 0) for trace in records),
+            "approvals": dict(approvals),
+        }
+
     def run(self, user_id: str, run_id: str) -> dict[str, Any] | None:
         with self.connection() as connection:
             row = self.execute(connection, """

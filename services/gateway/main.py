@@ -19,6 +19,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from pydantic import Field, SecretStr, field_validator
 
+from services.cache import Cache
 from services.contracts import (
     Contract,
     Dimension,
@@ -143,12 +144,14 @@ def create_app(
     hosted_enabled: bool = False, critic_url: str | None = None,
     scout_url: str | None = None,
     analyst_url: str | None = None, ideation_url: str | None = None,
+    cache_url: str | None = None, agentops_url: str | None = None,
 ) -> FastAPI:
     database = Database(location)
     identity = Identity(database)
     validation = Validation(
         database, verdict_client(verdict_url), knowledge_client(kb_url), scoring_client(validators_url),
         what_if_client(verdict_url), scout_client(scout_url, kb_url),
+        cache=Cache(cache_url) if cache_url else None, kb_url=kb_url, verdict_url=verdict_url, agentops_url=agentops_url,
     )
     discovery = Discovery(database, validation, analyst_client(analyst_url), ideation_client(ideation_url))
     limiter = RateLimiter()
@@ -174,7 +177,9 @@ def create_app(
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
         )
-        if request.url.path.startswith(("/auth", "/profile", "/validate", "/discover", "/runs", "/ideas", "/compare", "/demo")):
+        if request.url.path.startswith(
+            ("/auth", "/profile", "/validate", "/discover", "/runs", "/ideas", "/compare", "/demo", "/metrics")
+        ):
             response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -280,6 +285,15 @@ def create_app(
     @app.get("/runs/{run_id}")
     def status(run_id: str, user_id: Annotated[str, Depends(owner)]) -> RunStatus:
         return require_run(user_id, run_id)
+
+    @app.get("/runs/{run_id}/trace")
+    def trace(run_id: str, user_id: Annotated[str, Depends(owner)]):
+        require_run(user_id, run_id)
+        return database.trace(run_id, 0)
+
+    @app.get("/metrics")
+    def metrics(user_id: Annotated[str, Depends(owner)]) -> dict:
+        return database.metrics(user_id)
 
     @app.post("/runs/{run_id}/answer", status_code=202)
     def answer(
@@ -419,4 +433,6 @@ app = create_app(
     os.environ.get("VERDICT_SCOUT_URL"),
     os.environ.get("VERDICT_ANALYST_URL"),
     os.environ.get("VERDICT_IDEATION_URL"),
+    os.environ.get("VERDICT_REDIS_URL"),
+    os.environ.get("VERDICT_AGENTOPS_URL"),
 )

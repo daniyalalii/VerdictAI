@@ -95,6 +95,10 @@ class Index:
                     quote TEXT NOT NULL, tokens TEXT NOT NULL, vector TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS chunks_by_source ON chunks(url_key);
+                CREATE TABLE IF NOT EXISTS index_metadata (
+                    id INTEGER PRIMARY KEY, revision INTEGER NOT NULL
+                );
+                INSERT OR IGNORE INTO index_metadata VALUES (1, 0);
             """)
 
     def ingest(self, cards: list[IdeaCard]) -> ImportResult:
@@ -134,7 +138,14 @@ class Index:
                     db.execute("INSERT OR IGNORE INTO chunks VALUES (?, ?, ?, ?, ?)", (
                         evidence_id, url_key, quote, json.dumps(tokens), json.dumps(vector(tokens)),
                     ))
+            if cards:
+                db.execute("UPDATE index_metadata SET revision = revision + 1 WHERE id = 1")
         return ImportResult(added=added, updated=updated, deduplicated=deduplicated, coverage=self.coverage())
+
+    def revision(self) -> str:
+        with self.database.connection() as db:
+            value = db.execute("SELECT revision FROM index_metadata WHERE id = 1").fetchone()[0]
+        return f"{INDEX_VERSION}:{value}"
 
     def coverage(self) -> Coverage:
         with self.database.connection() as db:

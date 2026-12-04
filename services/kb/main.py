@@ -38,6 +38,10 @@ def create_app(path: Path) -> FastAPI:
     def coverage() -> Coverage:
         return index.coverage()
 
+    @app.get("/revision")
+    def revision() -> dict[str, str]:
+        return {"revision": index.revision()}
+
     @app.post("/search")
     def search(query: SearchQuery) -> list[SearchHit]:
         return index.search(query)

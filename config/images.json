@@ -9,6 +9,8 @@
   {"module": "tools", "dockerfile": "services/tools/Dockerfile", "deployment": true},
   {"module": "analyst", "dockerfile": "services/analyst/Dockerfile", "deployment": true},
   {"module": "ideation", "dockerfile": "services/ideation/Dockerfile", "deployment": true},
+  {"module": "agentops", "dockerfile": "services/agentops/Dockerfile", "deployment": true},
   {"module": "ingestion", "dockerfile": "jobs/ingestion/Dockerfile", "deployment": false},
-  {"module": "evaluation", "dockerfile": "jobs/evaluation/Dockerfile", "deployment": false}
+  {"module": "evaluation", "dockerfile": "jobs/evaluation/Dockerfile", "deployment": false},
+  {"module": "finetune", "dockerfile": "jobs/finetune/Dockerfile", "deployment": false}
 ]
