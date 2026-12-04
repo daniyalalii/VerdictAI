@@ -1,4 +1,4 @@
-import { dimensionRows, dimensions, eventFromFrame } from "./components.mjs";
+import { dimensionRows, dimensions, eventFromFrame, requireCompatibleApi } from "./components.mjs";
 
 const byId = (id) => document.getElementById(id);
 const session = window.sessionStorage;
@@ -374,12 +374,15 @@ byId("metrics-button").addEventListener("click", (event) => withButton(event.cur
   ]));
 }));
 
-if (session.getItem("verdict-token")) {
-  switchAccount(true);
-  Promise.all([loadProfile(), loadHistory()]).catch((error) => message(error.message, true));
-}
-api("/app-config").then(({ replay_enabled, hosted_enabled }) => {
+async function initialize() {
+  const config = requireCompatibleApi(await api("/app-config"));
+  const { replay_enabled, hosted_enabled } = config;
   byId("replay-button").hidden = !replay_enabled;
   byId("hosted-choice").hidden = !hosted_enabled;
-})
-  .catch((error) => message(error.message, true));
+  const signedIn = Boolean(session.getItem("verdict-token"));
+  switchAccount(signedIn);
+  message("");
+  if (signedIn) await Promise.all([loadProfile(), loadHistory()]);
+}
+
+initialize().catch((error) => message(error.message, true));

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dimensionRows, dimensions, eventFromFrame } from "../../services/gateway/web/components.mjs";
+import { dimensionRows, dimensions, eventFromFrame, requireCompatibleApi } from "../../services/gateway/web/components.mjs";
 
 const result = {
   scores: Object.keys(dimensions).map((dimension) => ({ dimension, score: null, reason: "Missing evidence" })),
@@ -22,4 +22,11 @@ test("SSE event frames preserve agent, spend and completion", () => {
     type: "trace", data: { agent: "evidence", cost_usd: 0.001 },
   });
   assert.equal(eventFromFrame(": heartbeat"), null);
+});
+
+test("the UI accepts a matching gateway and reports a stale backend", () => {
+  const config = { api_revision: "verdictai-ui-v1", replay_enabled: true };
+  assert.equal(requireCompatibleApi(config), config);
+  assert.throws(() => requireCompatibleApi({ replay_enabled: true }), /different versions/);
+  assert.throws(() => requireCompatibleApi({ api_revision: "unexpected" }), /different versions/);
 });

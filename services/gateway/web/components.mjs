@@ -7,6 +7,13 @@ export const dimensions = {
   learning: "Learning and portfolio value",
 };
 
+export function requireCompatibleApi(config) {
+  if (config?.api_revision !== "verdictai-ui-v1") {
+    throw new Error("This page and its backend are running different versions. Open the current VerdictAI instance or restart the backend from the same checkout, then reload.");
+  }
+  return config;
+}
+
 export function dimensionRows(result, comparison) {
   const right = new Map(comparison?.scores.map((item) => [item.dimension, item]));
   return result.scores.map((item) => [

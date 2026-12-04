@@ -22,6 +22,14 @@ def check(base: str) -> None:
 
     assert json.loads(request("/ready"))["status"] == "ok"
     assert b"VerdictAI" in request("/")
+    config = json.loads(request("/app-config"))
+    api = json.loads(request("/openapi.json"))
+    assert config.get("api_revision") == "verdictai-ui-v1", "Preview is running a stale backend"
+    assert "post" in api["paths"].get("/discover", {}), "Discover must accept POST"
+    assert "get" in api["paths"].get("/metrics", {}), "Metrics must accept GET"
+    assert "request_hosted" in api["components"]["schemas"]["IdeaInput"]["properties"], (
+        "Validate must accept the browser's request_hosted field"
+    )
     try:
         request("/profile")
     except HTTPError as error:
@@ -41,6 +49,7 @@ def check(base: str) -> None:
         "title": "Synthetic smoke check",
         "description": "A throwaway validation case for smoke testing the deployment.",
         "estimated_hours": 10,
+        "request_hosted": False,
     }, "POST", token))
     run_path = f"/runs/{started['run_id']}"
     stream = request(run_path + "/events", token=token, timeout=115)
@@ -48,7 +57,14 @@ def check(base: str) -> None:
     run = json.loads(request(run_path, token=token))
     assert run["status"] == "completed", run["status"]
     assert len(run["result"]["scores"]) == 6
-    print(f"Validated account, profile, run trace and verdict for test run {started['run_id']}.")
+    metrics = json.loads(request("/metrics", token=token))
+    assert metrics["sample_size"] > 0 and sum(metrics["verdicts"].values()) > 0
+    discovery = json.loads(request("/discover", {"niche": f"smoke-{uuid4().hex}"}, "POST", token))
+    discovery_path = f"/runs/{discovery['run_id']}"
+    assert b"event: done" in request(discovery_path + "/events", token=token, timeout=115)
+    discovered = json.loads(request(discovery_path, token=token))
+    assert discovered["status"] == "completed" and isinstance(discovered["recommendations"], list)
+    print(f"Verified browser API contract, account, profile, metrics, Validate {started['run_id']} and Discover {discovery['run_id']}.")
 
 
 if __name__ == "__main__":

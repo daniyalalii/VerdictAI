@@ -47,6 +47,7 @@ from services.profile.identity import Identity
 from services.profile.repository import Database
 
 WEB = Path(__file__).with_name("web")
+UI_API_REVISION = "verdictai-ui-v1"
 
 
 class Credentials(Contract):
@@ -265,8 +266,11 @@ def create_app(
         return RunStatus(run_id=run_id, idea_id=idea_id, version=1, status="queued")
 
     @app.get("/app-config")
-    def config() -> dict[str, bool]:
-        return {"replay_enabled": replay_enabled, "hosted_enabled": hosted_enabled}
+    def config() -> JSONResponse:
+        return JSONResponse(
+            {"api_revision": UI_API_REVISION, "replay_enabled": replay_enabled, "hosted_enabled": hosted_enabled},
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.post("/validate", status_code=202)
     def validate(idea: IdeaInput, tasks: BackgroundTasks, user_id: Annotated[str, Depends(owner)]) -> RunStatus:
