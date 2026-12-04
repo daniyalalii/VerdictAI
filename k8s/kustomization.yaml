@@ -9,5 +9,8 @@ resources:
   - validators.yaml
   - scorer.yaml
   - critic.yaml
+  - scouts.yaml
+  - tools.yaml
+  - jobs/ingestion.yaml
   - postgres.yaml
   - network.yaml

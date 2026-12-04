@@ -4,8 +4,14 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.concurrency import run_in_threadpool
+from pydantic import Field
 
-from services.kb.index import Coverage, Index, SearchHit, SearchQuery
+from services.contracts import Contract, IdeaCard
+from services.kb.index import Coverage, ImportResult, Index, SearchHit, SearchQuery
+
+
+class ScoutImport(Contract):
+    cards: list[IdeaCard] = Field(max_length=36)
 
 
 def create_app(path: Path) -> FastAPI:
@@ -35,6 +41,10 @@ def create_app(path: Path) -> FastAPI:
     @app.post("/search")
     def search(query: SearchQuery) -> list[SearchHit]:
         return index.search(query)
+
+    @app.post("/scout-import")
+    def scout_import(request: ScoutImport) -> ImportResult:
+        return index.ingest(request.cards)
 
     return app
 

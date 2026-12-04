@@ -19,9 +19,10 @@ from services.contracts import (
 )
 from services.critic.rules import safe_evidence
 from services.http_client import post_json
-from services.kb.index import SearchHit, SearchQuery
+from services.kb.index import ImportResult, SearchHit, SearchQuery
 from services.orchestrator.replay import replay_case
 from services.profile.repository import Database
+from services.scout_contracts import FetchRequest, FetchResult
 from services.validators.agents import AgentRun, ScoreBatch, budget, run_agents
 from services.verdict.engine import (
     decide,
@@ -31,6 +32,28 @@ from services.verdict.engine import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def scout_client(scout_url: str | None, kb_url: str | None) -> Callable[[str], int] | None:
+    if not scout_url or not kb_url:
+        return None
+
+    def refresh(niche: str) -> int:
+        sources: tuple = ("hackernews", "github", "producthunt")
+        allowed_topics = {"education", "accessibility", "health", "productivity", "energy", "devtools", "logistics"}
+        topic = niche.casefold() if niche.casefold() in allowed_topics else "devtools"
+        request = json.dumps({"requests": [
+            FetchRequest(source=source, niche=topic, limit=5).model_dump(mode="json") for source in sources
+        ]})
+        response = json.loads(post_json(scout_url.rstrip("/") + "/scout", request, 24))
+        cards = [card for raw in response for card in FetchResult.model_validate(raw).cards]
+        if not cards:
+            return 0
+        body = json.dumps({"cards": [card.model_dump(mode="json") for card in cards]})
+        report = ImportResult.model_validate_json(post_json(kb_url.rstrip("/") + "/scout-import", body, 5))
+        return sum((report.added, report.updated, report.deduplicated))
+
+    return refresh
 
 
 def scoring_client(service_url: str | None) -> Callable[[ScoreBatch], Iterable[AgentRun]]:
@@ -118,12 +141,14 @@ class Validation:
         search: Callable[[str], list[Evidence]],
         score: Callable[[ScoreBatch], Iterable[AgentRun]],
         what_if: Callable[[VerdictInput, list[Change]], VerdictResult],
+        scout: Callable[[str], int] | None = None,
     ):
         self.database = database
         self.verdict = verdict
         self.search = search
         self.score = score
         self.what_if = what_if
+        self.scout = scout
 
     def trace(self, record: TraceRecord) -> None:
         self.database.add_trace(record)
@@ -158,6 +183,17 @@ class Validation:
             if not replay and workflow.get("evidence") is None:
                 try:
                     public_evidence = self.search(query)
+                    origins, platforms = independent_origins(public_evidence)
+                    if self.scout and (origins < 3 or platforms < 2) and budget()["max_searches"] >= 2:
+                        topic = profile.interests[0] if profile.interests else "devtools"
+                        received = self.scout(topic)
+                        step_id += 1
+                        self.trace(TraceRecord(
+                            run_id=run_id, step_id=step_id, parent_step=1, agent="scouts",
+                            kind="tool_call", tool="scout_public", output={"received": received},
+                        ))
+                        if received:
+                            public_evidence = self.search(query)
                 except (OSError, ValueError):
                     retrieval_error = "Evidence service unavailable."
             recorded = replay_case(run_id, idea_id, profile) if replay else None

@@ -35,6 +35,8 @@ spec:
             - name: PGPASSWORD
               valueFrom:
                 secretKeyRef: {name: verdictai-postgres, key: password}
+          envFrom:
+            - configMapRef: {name: verdict-gateway-options, optional: true}
           livenessProbe:
             httpGet: {path: /health, port: http}
           readinessProbe:

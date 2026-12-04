@@ -5,6 +5,8 @@
   {"module": "validators", "dockerfile": "services/validators/Dockerfile", "deployment": true},
   {"module": "scorer", "dockerfile": "services/scorer/Dockerfile", "deployment": true},
   {"module": "critic", "dockerfile": "services/critic/Dockerfile", "deployment": true},
+  {"module": "scouts", "dockerfile": "services/scouts/Dockerfile", "deployment": true},
+  {"module": "tools", "dockerfile": "services/tools/Dockerfile", "deployment": true},
   {"module": "ingestion", "dockerfile": "jobs/ingestion/Dockerfile", "deployment": false},
   {"module": "evaluation", "dockerfile": "jobs/evaluation/Dockerfile", "deployment": false}
 ]

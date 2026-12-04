@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["matrix", "deployments", "build", "push"])
+    parser.add_argument("action", choices=["matrix", "deployments", "names", "build", "push"])
     parser.add_argument("--registry")
     parser.add_argument("--sha")
     args = parser.parse_args()
@@ -28,6 +28,9 @@ def main() -> None:
         return
     if args.action == "deployments":
         print("\n".join(image["module"] for image in images if image["deployment"]))
+        return
+    if args.action == "names":
+        print("\n".join(image["module"] for image in images))
         return
     if not args.registry or not re.fullmatch(r"[a-z0-9.:-]+(/[a-z0-9._-]+)+", args.registry):
         parser.error("Give a registry and image path prefix via --registry")

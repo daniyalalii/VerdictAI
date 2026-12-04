@@ -18,6 +18,8 @@ services:
       VERDICT_KB_URL: "http://kb:8000"
       VERDICT_VALIDATORS_URL: "http://validators:8000"
       VERDICT_CRITIC_URL: "http://critic:8000"
+      VERDICT_HOSTED_ENABLED: "${VERDICT_HOSTED_ENABLED:-0}"
+      VERDICT_SCOUT_URL: "${VERDICT_SCOUT_URL:-}"
       VERDICT_REPLAY_ENABLED: "${VERDICT_REPLAY_ENABLED:-0}"
     depends_on:
       postgres:
@@ -72,11 +74,31 @@ services:
     environment:
       VERDICT_MODEL_ENDPOINT: "${VERDICT_MODEL_ENDPOINT:-}"
       VERDICT_MODEL_ID: "${VERDICT_MODEL_ID:-}"
+      VERDICT_TOOL_URL: "http://tools:8000"
     healthcheck: *http-health
   critic:
     build:
       context: .
       dockerfile: services/critic/Dockerfile
+    healthcheck: *http-health
+  scouts:
+    build:
+      context: .
+      dockerfile: services/scouts/Dockerfile
+    healthcheck: *http-health
+  tools:
+    build:
+      context: .
+      dockerfile: services/tools/Dockerfile
+    environment:
+      VERDICT_SCOUT_SOURCES: "${VERDICT_SCOUT_SOURCES:-}"
+      VERDICT_HOSTED_ENDPOINT: "${VERDICT_HOSTED_ENDPOINT:-}"
+      VERDICT_HOSTED_MODEL: "${VERDICT_HOSTED_MODEL:-}"
+      VERDICT_HOSTED_TOKEN: "${VERDICT_HOSTED_TOKEN:-}"
+      VERDICT_HOSTED_INPUT_PRICE: "${VERDICT_HOSTED_INPUT_PRICE:-0}"
+      VERDICT_HOSTED_OUTPUT_PRICE: "${VERDICT_HOSTED_OUTPUT_PRICE:-0}"
+      GITHUB_PUBLIC_API_TOKEN: "${GITHUB_PUBLIC_API_TOKEN:-}"
+      PRODUCTHUNT_PUBLIC_TOKEN: "${PRODUCTHUNT_PUBLIC_TOKEN:-}"
     healthcheck: *http-health
   postgres:
     image: postgres:16.10-bookworm

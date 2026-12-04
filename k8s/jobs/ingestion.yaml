@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: public-corpus
+spec:
+  schedule: "17 * * * *"
+  suspend: true
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 90
+      template:
+        metadata:
+          labels: {app: ingestion}
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            fsGroup: 10001
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: ingestion
+              image: verdictai/ingestion:replace-with-sha
+              command: ["python", "-m", "jobs.ingestion.scout"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities: {drop: ["ALL"]}
+              volumeMounts:
+                - {name: data, mountPath: /app/var}
+              resources:
+                requests: {cpu: 100m, memory: 96Mi}
+                limits: {cpu: 500m, memory: 256Mi}
+          volumes:
+            - name: data
+              persistentVolumeClaim: {claimName: kb-index}

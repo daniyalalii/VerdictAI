@@ -35,6 +35,7 @@ from services.orchestrator.validation import (
     Validation,
     knowledge_client,
     scoring_client,
+    scout_client,
     verdict_client,
     what_if_client,
 )
@@ -132,12 +133,13 @@ def create_app(
     location: str, verdict_url: str | None = None, replay_enabled: bool = False,
     kb_url: str | None = None, validators_url: str | None = None,
     hosted_enabled: bool = False, critic_url: str | None = None,
+    scout_url: str | None = None,
 ) -> FastAPI:
     database = Database(location)
     identity = Identity(database)
     validation = Validation(
         database, verdict_client(verdict_url), knowledge_client(kb_url), scoring_client(validators_url),
-        what_if_client(verdict_url),
+        what_if_client(verdict_url), scout_client(scout_url, kb_url),
     )
     limiter = RateLimiter()
     bearer = HTTPBearer(auto_error=False)
@@ -283,7 +285,7 @@ def create_app(
 
         async def stream() -> AsyncIterator[str]:
             cursor = last_event_id
-            deadline = monotonic() + 55
+            deadline = monotonic() + 100
             while monotonic() < deadline:
                 run = await run_in_threadpool(require_run, user_id, run_id)
                 records = await run_in_threadpool(database.trace, run_id, cursor)
@@ -389,4 +391,5 @@ app = create_app(
     os.environ.get("VERDICT_VALIDATORS_URL"),
     os.environ.get("VERDICT_HOSTED_ENABLED") == "1",
     os.environ.get("VERDICT_CRITIC_URL"),
+    os.environ.get("VERDICT_SCOUT_URL"),
 )

@@ -17,10 +17,10 @@ An item closes after its code, test and grading evidence are verified. Local tes
 | M1 | Sole gateway, runtime routing, auth, limits and UI tests | Bootstrap HTTP smoke, local API tests and Node component tests passed. |
 | M2 | Postgres migrations and layered state, versioned Redis TTL caching | Shared migration and repository verified with SQLite. PostgreSQL runtime and Redis pending. |
 | M3 | Bounded, resumable workflows with selective reruns and traces | First Validate path with persisted run status and trace. Approval, budgets and selective reruns pending. |
-| M4 | Three compliant scouts, scheduled and on demand | Pending |
-| M5 | Sole external egress, sanitization, terms/robots, cache and rate limits | Pending |
+| M4 | Three compliant scouts, scheduled and on demand | Three official API adapters, source outcomes, cursor persistence, scheduled ingestion and optional on-demand scouting. Live access and source-policy activation pending. |
+| M5 | Sole external egress, sanitization, terms/robots, cache and rate limits | Internal fetch and hosted-scoring APIs, allow-list, robots, caching, throttling, sanitization and scoped HTTPS egress manifests. Live CNI and hosted provider checks pending. |
 | M6 | Hybrid search, filters, reranker, freshness and 20-query gate | Snapshot API, deterministic hybrid search and freshness checks implemented. The 21-query synthetic gate measured Recall@3 and MRR@5 of 1.0. Human-labelled public-corpus evaluation pending. |
-| M6i | Idempotent deduplication, chunks and 1,500-card snapshot | JSONL import, reruns and stable citation links tested. Scheduled collection and 1,500 real cards pending. |
+| M6i | Idempotent deduplication, chunks and 1,500-card snapshot | JSONL import, reruns and stable citation links tested. Scheduled import wired with persistent cursors. The 1,500-card public snapshot is pending. |
 | M7 | Named niches, monthly trends and gaps | Pending |
 | M8 | Evidence-grounded, profile-fit ideas and three-round debate | Pending |
 | M9 | Four parallel scorers covering six dimensions, features and abstentions | Four parallel groups and six rubrics, with computed features, validated citations and abstention. Recorded tests verify concurrency and scorer behavior. Live model evidence pending. |

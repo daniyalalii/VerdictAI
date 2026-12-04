@@ -15,6 +15,7 @@ COPY services/contracts.py services/contracts.py
 COPY services/evidence_urls.py services/evidence_urls.py
 COPY services/scoring_contracts.py services/scoring_contracts.py
 COPY services/http_client.py services/http_client.py
+COPY services/scout_contracts.py services/scout_contracts.py
 COPY services/gateway services/gateway
 COPY services/kb/*.py services/kb/
 COPY services/profile services/profile

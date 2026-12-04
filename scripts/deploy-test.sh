@@ -14,6 +14,7 @@ revisions=$(mktemp)
 trap 'rm -f "$release" "$revisions"' EXIT
 rules="verdict-rules-$sha"
 modules=$(python3 scripts/images.py deployments)
+images=$(python3 scripts/images.py names)
 
 kubectl apply -f k8s/namespace.yaml
 kubectl -n "$namespace" get secret verdictai-postgres -o name
@@ -31,6 +32,8 @@ rendered=$(sed "s|name: verdict-rules$|name: $rules|g" "$release")
 for module in $modules; do
     previous=$(revision "$module")
     printf '%s %s\n' "$module" "$previous" >> "$revisions"
+done
+for module in $images; do
     rendered=$(printf '%s\n' "$rendered" | sed "s|verdictai/$module:replace-with-sha|$registry/$module:$sha|g")
 done
 printf '%s\n' "$rendered" > "$release"

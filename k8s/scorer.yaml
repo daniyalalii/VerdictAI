@@ -27,6 +27,8 @@ spec:
             - {name: http, containerPort: 8000}
           envFrom:
             - configMapRef: {name: verdict-model, optional: true}
+          env:
+            - {name: VERDICT_TOOL_URL, value: 'http://tools:8000'}
           livenessProbe:
             httpGet: {path: /health, port: http}
           readinessProbe:
