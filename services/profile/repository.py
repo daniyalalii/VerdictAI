@@ -17,6 +17,7 @@ from services.contracts import (
     VerdictResult,
     now,
 )
+from services.discovery_contracts import Recommendation
 
 MIGRATIONS = Path(__file__).with_name("migrations")
 
@@ -107,7 +108,7 @@ class Database:
     def create_run(
         self, run_id: str, idea_id: str, profile: Profile, title: str, description: str,
         estimated_hours: float | None = None, replay: bool = False, hosted: bool = False,
-        source: str = "own",
+        source: str = "own", discovery: bool = False,
     ) -> None:
         created = now().isoformat()
         with self.connection() as connection:
@@ -120,6 +121,15 @@ class Database:
             self.execute(connection, """
                 INSERT INTO run_workflow(run_id, estimated_hours, replay, hosted_requested) VALUES (?, ?, ?, ?)
                 """, (run_id, estimated_hours, int(replay), int(hosted)))
+            if discovery:
+                self.execute(connection, "INSERT INTO discoveries(run_id) VALUES (?)", (run_id,))
+
+    def complete_discovery(self, run_id: str, recommendations: list[Recommendation], note: str) -> None:
+        with self.connection() as connection:
+            self.execute(connection, "UPDATE discoveries SET recommendations = ?, note = ? WHERE run_id = ?", (
+                json.dumps([row.model_dump(mode="json") for row in recommendations]), note, run_id,
+            ))
+            self.execute(connection, "UPDATE runs SET status = 'completed' WHERE id = ?", (run_id,))
 
     def revision(
         self, user_id: str, idea_id: str, base_version: int, run_id: str, description: str,
@@ -248,9 +258,11 @@ class Database:
     def run(self, user_id: str, run_id: str) -> dict[str, Any] | None:
         with self.connection() as connection:
             row = self.execute(connection, """
-                SELECT r.id, r.idea_id, r.version, r.status, v.data, w.question, w.estimate_usd FROM runs r
+                SELECT r.id, r.idea_id, r.version, r.status, v.data, w.question, w.estimate_usd,
+                       d.recommendations, d.note FROM runs r
                 JOIN ideas i ON r.idea_id = i.id LEFT JOIN verdicts v ON r.id = v.run_id
                 LEFT JOIN run_workflow w ON w.run_id = r.id
+                LEFT JOIN discoveries d ON d.run_id = r.id
                 WHERE i.user_id = ? AND r.id = ?
                 """, (user_id, run_id)).fetchone()
         if not row:
@@ -258,13 +270,17 @@ class Database:
         status = "awaiting_answer" if row[5] else ("awaiting_approval" if row[6] is not None else row[3])
         return {"run_id": row[0], "idea_id": row[1], "version": row[2], "status": status,
                 "question": row[5], "estimate_usd": row[6],
+                "recommendations": json.loads(row[7]) if row[7] is not None else None, "note": row[8],
                 "result": VerdictResult.model_validate_json(row[4]) if row[4] else None}
 
     def ideas(self, user_id: str) -> list[dict[str, str]]:
         with self.connection() as connection:
             rows = self.execute(connection, """
                 SELECT i.id, i.title, i.source FROM ideas i
-                WHERE i.user_id = ? ORDER BY (SELECT MAX(v.created_at) FROM idea_versions v WHERE v.idea_id = i.id) DESC
+                WHERE i.user_id = ? AND NOT EXISTS (
+                    SELECT 1 FROM runs r JOIN discoveries d ON d.run_id = r.id WHERE r.idea_id = i.id
+                )
+                ORDER BY (SELECT MAX(v.created_at) FROM idea_versions v WHERE v.idea_id = i.id) DESC
                 """, (user_id,)).fetchall()
         return [{"idea_id": row[0], "title": row[1], "source": row[2]} for row in rows]
 

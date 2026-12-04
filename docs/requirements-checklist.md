@@ -5,7 +5,7 @@ An item closes after its code, test and grading evidence are verified. Local tes
 | ID | Required behavior or artifact | Evidence |
 | --- | --- | --- |
 | U1 | Account, sign-in and editable profile used by runs | Local HTTP/API flow and saved snapshots tested in tests/test_validation_flow.py. Browser evidence pending. |
-| U2 | Ranked Discover ideas with verdicts and reasons | Pending |
+| U2 | Ranked Discover ideas with verdicts and reasons | Discover API and UI rank proposals from cited gaps. Recorded workflow test verifies full validation and saved child runs. Public-corpus demonstration pending. |
 | U3 | Live agent, tool and spend events | SSE trace and completion events verified in API tests. Browser and live agents pending. |
 | U4 | Estimated deep search and persisted approve/decline | Hosted fallback opt-in pauses and persists approve/decline. Recorded workflow tests verify that no hosted call is permitted before approval. External fallback verification pending. |
 | U5 | Validate and clarify only outcome-changing inputs | Effort clarification is conditional on evidence adequacy. Tests verify stored answers and reuse of the evidence snapshot. |
@@ -21,8 +21,8 @@ An item closes after its code, test and grading evidence are verified. Local tes
 | M5 | Sole external egress, sanitization, terms/robots, cache and rate limits | Internal fetch and hosted-scoring APIs, allow-list, robots, caching, throttling, sanitization and scoped HTTPS egress manifests. Live CNI and hosted provider checks pending. |
 | M6 | Hybrid search, filters, reranker, freshness and 20-query gate | Snapshot API, deterministic hybrid search and freshness checks implemented. The 21-query synthetic gate measured Recall@3 and MRR@5 of 1.0. Human-labelled public-corpus evaluation pending. |
 | M6i | Idempotent deduplication, chunks and 1,500-card snapshot | JSONL import, reruns and stable citation links tested. Scheduled import wired with persistent cursors. The 1,500-card public snapshot is pending. |
-| M7 | Named niches, monthly trends and gaps | Pending |
-| M8 | Evidence-grounded, profile-fit ideas and three-round debate | Pending |
+| M7 | Named niches, monthly trends and gaps | Analyst groups topical evidence by niche, counts dated mentions and launch signals and identifies attributed gaps. Production distribution pending. |
+| M8 | Evidence-grounded, profile-fit ideas and three-round debate | Ideation evaluates up to three gap candidates against student fit and evidence-backed objections, then submits survivors to Validate. Recorded acceptance test passes. |
 | M9 | Four parallel scorers covering six dimensions, features and abstentions | Four parallel groups and six rubrics, with computed features, validated citations and abstention. Recorded tests verify concurrency and scorer behavior. Live model evidence pending. |
 | M10 | Fine-tuned service, valid outputs, retry and hosted fallback | Scoring API validates structured response and supplied evidence IDs. One retry and hosted-provider contract tested using replay. Trained artifact, hosted M5 integration and evaluations pending. |
 | M10t | 300 training examples, 60 human-checked evaluation examples, training and comparison | Pending |

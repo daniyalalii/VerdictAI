@@ -7,6 +7,8 @@
   {"module": "critic", "dockerfile": "services/critic/Dockerfile", "deployment": true},
   {"module": "scouts", "dockerfile": "services/scouts/Dockerfile", "deployment": true},
   {"module": "tools", "dockerfile": "services/tools/Dockerfile", "deployment": true},
+  {"module": "analyst", "dockerfile": "services/analyst/Dockerfile", "deployment": true},
+  {"module": "ideation", "dockerfile": "services/ideation/Dockerfile", "deployment": true},
   {"module": "ingestion", "dockerfile": "jobs/ingestion/Dockerfile", "deployment": false},
   {"module": "evaluation", "dockerfile": "jobs/evaluation/Dockerfile", "deployment": false}
 ]

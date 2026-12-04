@@ -86,6 +86,8 @@ class Evidence(Contract):
     source: Text
     url: PublicURL
     retrieved_at: datetime = Field(default_factory=now)
+    published_at: date | None = None
+    niche_tags: list[str] = Field(default_factory=list, max_length=30)
     # A shared origin identifies syndicated or cross-posted copies.
     origin_id: Text | None = None
 

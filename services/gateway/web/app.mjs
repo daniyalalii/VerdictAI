@@ -17,11 +17,12 @@ function message(text, error = false) {
   status.dataset.error = error;
 }
 
-async function api(path, { method = "GET", body, signal, stream = false } = {}) {
+async function api(path, { method = "GET", body, signal, stream = false, cursor } = {}) {
   const headers = new Headers();
   const token = session.getItem("verdict-token");
   if (token) headers.set("Authorization", "Bearer " + token);
   if (body) headers.set("Content-Type", "application/json");
+  if (cursor) headers.set("Last-Event-ID", String(cursor));
   const response = await fetch(path, { method, headers, body: JSON.stringify(body), signal });
   if (response.ok) return stream ? response : response.json();
   if (response.status === 401 && token) switchAccount(false);
@@ -57,6 +58,7 @@ function switchAccount(signedIn) {
     selected.clear();
     byId("profile-form").reset();
     byId("idea-form").reset();
+    byId("discover-form").reset();
     byId("history").replaceChildren();
     byId("result").hidden = true;
     byId("progress").hidden = true;
@@ -181,11 +183,11 @@ function showResult(result, second) {
   }
 }
 
-async function watchRun(id, signal) {
-  const response = await api("/runs/" + id + "/events", { signal, stream: true });
+async function watchRun(id, signal, progress) {
+  const response = await api("/runs/" + id + "/events", { signal, stream: true, cursor: progress.cursor });
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let pending = "";
-  let spend = 0;
+  let finished = false;
   try {
     while (true) {
       const { value, done } = await reader.read();
@@ -195,16 +197,19 @@ async function watchRun(id, signal) {
       pending = frames.pop();
       for (const frame of frames) {
         const event = eventFromFrame(frame);
+        if (event?.type === "done") finished = true;
         if (event?.type !== "trace") continue;
         const entry = event.data;
-        spend += entry.cost_usd;
-        byId("spend").textContent = "Spend $" + spend.toFixed(4);
+        progress.cursor = entry.step_id;
+        progress.spend += entry.cost_usd;
+        byId("spend").textContent = "Spend $" + progress.spend.toFixed(4);
         byId("trace").append(node("li", [entry.agent, entry.tool ?? entry.kind, entry.error].filter(Boolean).join(" · ")));
       }
     }
   } finally {
     reader.releaseLock();
   }
+  return finished;
 }
 
 async function trackRun(run) {
@@ -216,12 +221,36 @@ async function trackRun(run) {
   byId("trace").replaceChildren();
   byId("spend").textContent = "Spend $0.0000";
   byId("progress").hidden = false;
-  await watchRun(run.run_id, signal);
+  const progress = { cursor: 0, spend: 0 };
+  while (!await watchRun(run.run_id, signal, progress)) {
+    if (signal.aborted) return;
+  }
   const status = await api("/runs/" + run.run_id, { signal });
   if (status.result) showResult(status.result);
+  else if (status.recommendations && status.status === "completed") showRecommendations(status);
   else if (status.question || status.estimate_usd !== null) showInterruption(status);
   else message("Run " + status.status + ".", status.status === "failed");
   await loadHistory();
+}
+
+function showRecommendations(discovery) {
+  const region = byId("result");
+  region.replaceChildren(node("h2", "Discover results"), node("p", discovery.note));
+  region.hidden = false;
+  const list = node("ol", "");
+  for (const idea of discovery.recommendations) {
+    const entry = node("li", "");
+    entry.append(node("h3", idea.title), node("p", idea.verdict.replaceAll("_", " ") + " · " + idea.reason),
+      node("p", idea.gap.claim));
+    const open = node("button", "View verdict");
+    open.addEventListener("click", () => withButton(open, async () => {
+      const status = await api("/runs/" + idea.run_id);
+      if (status.result) showResult(status.result);
+    }));
+    entry.append(open);
+    list.append(entry);
+  }
+  region.append(list);
 }
 
 function showInterruption(run) {
@@ -272,6 +301,11 @@ formAction("idea-form", async (fields) => {
   fields.estimated_hours = fields.estimated_hours === "" ? null : Number(fields.estimated_hours);
   fields.request_hosted = fields.request_hosted === "on";
   await trackRun(await api("/validate", { method: "POST", body: fields }));
+});
+
+formAction("discover-form", async (fields) => {
+  const niche = fields.niche.trim();
+  await trackRun(await api("/discover", { method: "POST", body: { niche: niche || null } }));
 });
 
 byId("replay-button").addEventListener("click", async (event) => {

@@ -16,12 +16,15 @@ COPY services/evidence_urls.py services/evidence_urls.py
 COPY services/scoring_contracts.py services/scoring_contracts.py
 COPY services/http_client.py services/http_client.py
 COPY services/scout_contracts.py services/scout_contracts.py
+COPY services/discovery_contracts.py services/discovery_contracts.py
 COPY services/gateway services/gateway
 COPY services/kb/*.py services/kb/
 COPY services/profile services/profile
 COPY services/orchestrator services/orchestrator
 COPY services/critic/*.py services/critic/
 COPY services/validators/*.py services/validators/
+COPY services/analyst/*.py services/analyst/
+COPY services/ideation/*.py services/ideation/
 COPY services/verdict/*.py services/verdict/
 USER 10001
 EXPOSE 8000

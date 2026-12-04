@@ -11,6 +11,8 @@ resources:
   - critic.yaml
   - scouts.yaml
   - tools.yaml
+  - analyst.yaml
+  - ideation.yaml
   - jobs/ingestion.yaml
   - postgres.yaml
   - network.yaml

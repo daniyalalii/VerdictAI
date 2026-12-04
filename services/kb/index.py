@@ -213,7 +213,7 @@ class Index:
                 raise ValueError("Indexed card is missing its stable identifier")
             hit = SearchHit(score=score, evidence=Evidence(
                 evidence_id=identifier, card_id=card.id, quote=quote, source=card.source,
-                url=card.url, origin_id=card.id,
+                url=card.url, origin_id=card.id, published_at=card.published_at, niche_tags=card.niche_tags,
             ))
             previous = hits.get(card.id)
             if previous is None or (-hit.score, identifier) < (-previous.score, previous.evidence.evidence_id):

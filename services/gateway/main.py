@@ -29,8 +29,10 @@ from services.contracts import (
 )
 from services.critic.main import CheckRequest, CheckResult, Claim
 from services.critic.main import check as check_claims
+from services.discovery_contracts import Recommendation
 from services.http_client import post_json
 from services.orchestrator import replay
+from services.orchestrator.discovery import Discovery, analyst_client, ideation_client
 from services.orchestrator.validation import (
     Validation,
     knowledge_client,
@@ -65,6 +67,10 @@ class IdeaInput(Contract):
     request_hosted: bool = False
 
 
+class DiscoverInput(Contract):
+    niche: str | None = Field(default=None, min_length=2, max_length=80, pattern=r"\S")
+
+
 class RunStatus(Contract):
     run_id: str
     idea_id: str
@@ -72,6 +78,8 @@ class RunStatus(Contract):
     status: Literal["queued", "running", "completed", "failed", "awaiting_answer", "awaiting_approval"]
     question: str | None = None
     estimate_usd: Nonnegative | None = None
+    recommendations: list[Recommendation] | None = None
+    note: str | None = None
     result: VerdictResult | None = None
 
 
@@ -134,6 +142,7 @@ def create_app(
     kb_url: str | None = None, validators_url: str | None = None,
     hosted_enabled: bool = False, critic_url: str | None = None,
     scout_url: str | None = None,
+    analyst_url: str | None = None, ideation_url: str | None = None,
 ) -> FastAPI:
     database = Database(location)
     identity = Identity(database)
@@ -141,6 +150,7 @@ def create_app(
         database, verdict_client(verdict_url), knowledge_client(kb_url), scoring_client(validators_url),
         what_if_client(verdict_url), scout_client(scout_url, kb_url),
     )
+    discovery = Discovery(database, validation, analyst_client(analyst_url), ideation_client(ideation_url))
     limiter = RateLimiter()
     bearer = HTTPBearer(auto_error=False)
 
@@ -164,7 +174,7 @@ def create_app(
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
         )
-        if request.url.path.startswith(("/auth", "/profile", "/validate", "/runs", "/ideas", "/compare", "/demo")):
+        if request.url.path.startswith(("/auth", "/profile", "/validate", "/discover", "/runs", "/ideas", "/compare", "/demo")):
             response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -251,6 +261,21 @@ def create_app(
         if not replay_enabled:
             raise HTTPException(404, "Replay unavailable")
         return queue_run(IdeaInput(title=replay.TITLE, description=replay.DESCRIPTION), tasks, user_id, recorded=True)
+
+    @app.post("/discover", status_code=202)
+    def discover(
+        request: DiscoverInput, tasks: BackgroundTasks, user_id: Annotated[str, Depends(owner)],
+    ) -> RunStatus:
+        limiter.check(f"discover:{user_id}", 3)
+        profile = database.profile(user_id)
+        if profile is None:
+            raise HTTPException(409, "Save a profile before discovering an idea")
+        run_id, idea_id = uuid4().hex, uuid4().hex
+        niche = request.niche.strip() if request.niche else None
+        database.create_run(run_id, idea_id, profile, "Discover", niche or "General discovery",
+                            source="generated", discovery=True)
+        tasks.add_task(discovery.run, run_id, niche)
+        return require_run(user_id, run_id)
 
     @app.get("/runs/{run_id}")
     def status(run_id: str, user_id: Annotated[str, Depends(owner)]) -> RunStatus:
@@ -392,4 +417,6 @@ app = create_app(
     os.environ.get("VERDICT_HOSTED_ENABLED") == "1",
     os.environ.get("VERDICT_CRITIC_URL"),
     os.environ.get("VERDICT_SCOUT_URL"),
+    os.environ.get("VERDICT_ANALYST_URL"),
+    os.environ.get("VERDICT_IDEATION_URL"),
 )

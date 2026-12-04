@@ -176,3 +176,19 @@ def test_challenge_removal_and_what_if_save_new_verdicts(configured_workflow):
     check = app.post(f"/ideas/{second['idea_id']}/challenge", headers=headers,
                      json={"version": 2, "dimension": "demand_pain"}).json()
     assert check["supported"] is True
+
+
+def test_discover_ranks_validated_proposals_and_saves_child_runs(configured_workflow):
+    app, headers, _, scored = configured_workflow
+    started = app.post("/discover", headers=headers, json={"niche": "education"})
+    assert started.status_code == 202
+    status = app.get("/runs/" + started.json()["run_id"], headers=headers).json()
+    assert status["status"] == "completed"
+    recommendations = status["recommendations"]
+    assert 1 <= len(recommendations) <= 3
+    assert len(scored) == len(recommendations)
+    for row in recommendations:
+        assert row["verdict"] == "GO" and row["gap"]["evidence_id"].startswith("fixture-")
+        assert app.get("/runs/" + row["run_id"], headers=headers).json()["result"]["score"] == 80
+    history = app.get("/ideas", headers=headers).json()
+    assert history and all(row["title"] != "Discover" for row in history)
