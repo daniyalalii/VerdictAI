@@ -66,7 +66,7 @@ class Discovery:
             generated = self.ideation(IdeationRequest(analysis=analysis, profile=profile, evidence=records))
             for outcome in generated.decisions:
                 record("ideator_gap_analyst_skeptic", round=outcome.round, evidence_id=outcome.evidence_id,
-                       disposition=outcome.disposition)
+                       disposition=outcome.disposition, gap_evidence_id=outcome.gap_evidence_id)
             recommendations = []
             for idea in generated.proposals:
                 child_id, idea_id = uuid4().hex, uuid4().hex

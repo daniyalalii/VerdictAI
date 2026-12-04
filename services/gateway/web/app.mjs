@@ -363,7 +363,8 @@ async function watchRun(id, signal, progress) {
         byId("spend").textContent = "Spend $" + progress.spend.toFixed(4);
         const line = node("li", "");
         line.append(node("strong", readableWord(entry.agent)));
-        const detail = [entry.tool ?? entry.kind, entry.error].filter(Boolean).map(readableWord).join(" · ");
+        const detail = [entry.tool ?? entry.kind, entry.output?.disposition, entry.error]
+          .filter(Boolean).map(readableWord).join(" · ");
         if (detail) line.append(" · " + detail);
         byId("trace").append(line);
       }

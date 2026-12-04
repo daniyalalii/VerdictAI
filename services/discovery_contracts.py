@@ -55,6 +55,7 @@ class DebateDecision(Contract):
     round: int
     evidence_id: Text
     disposition: Literal["advances", "defeated", "unsupported", "unfit"]
+    gap_evidence_id: Text | None = None
 
 
 class Debate(Contract):

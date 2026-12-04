@@ -26,3 +26,9 @@
 - The redesigned Evaluate, Profile, History and Metrics views passed the HTML navigation checks and component tests. Both loopback previews passed the HTTP contract and authenticated smoke flow. No in-app browser session was available for visual inspection.
 - Ruff, mypy, 44 Python tests, six Node UI tests and nine synthetic release checks passed. Snapshot export preserves citation IDs and excludes account data. Compose parsed and Kustomize rendered 54 resources.
 - The Redis cache smoke is configured in the Compose PR job and needs a Docker-enabled runner. GitHub HTTPS and the Docker daemon were unreachable, Kubernetes credentials were unreadable, and PyTorch reported no available CUDA device.
+
+## Release promotion and Discover checkpoint
+
+- Ruff, mypy, 55 Python tests and six Node UI tests passed. The refreshed previews on ports 8000 and 8001 both passed the authenticated HTTP smoke. The updated report renders to four pages.
+- The release rehearsal used the real deployment script with simulated `kubectl` responses. It verified promotion after smoke and evaluation, revision restoration on either failure, and scaling to zero on a failed initial release. Kustomize rendered 53 core resources, and the release script validated the separately managed CronJob against the simulated API.
+- Recorded Discover checks verified rejection with independent evidence, preserved both citations in the trace and confirmed that rejection starts no child validation run. The synthetic release evaluator passed all 11 checks, including scorer timeout and duplicate rejection. Its 21 retrieval queries retained Recall@3 and MRR@5 of 1.0.

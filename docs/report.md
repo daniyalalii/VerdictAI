@@ -54,7 +54,7 @@ Training tooling targets Qwen2.5-1.5B-Instruct with LoRA rank 16, alpha 32, lear
 
 ## AgenticOps evidence
 
-The application stores structured events, latency, costs, cache hits, fallbacks, approvals and blocked instructions. It mirrors redacted records to a trace volume and records replay inputs for M11. The ingestion job reports coverage, freshness and verdict distribution change. The synthetic evaluation passed worked-example, thin-evidence, malformed-JSON, poisoned-source and empty-source cases.
+The application stores structured events, latency, costs, cache hits, fallbacks, approvals and blocked instructions. It mirrors redacted records to a trace volume and records replay inputs for M11. The ingestion job reports coverage, freshness and verdict distribution change. The 11 synthetic checks cover the worked example, thin evidence, malformed JSON, poisoned or empty sources, timeout, and rejection of a Discover proposal when an independent source confirms the feature already exists.
 
 <!-- page -->
 
@@ -64,7 +64,7 @@ The application stores structured events, latency, costs, cache hits, fallbacks,
 
 GitHub Actions checks each PR with lint, type checks, unit tests, UI component tests, synthetic retrieval and verdict regressions, image builds and scans, manifest schemas and a Compose smoke test. The PR quality gate requires all checks to pass.
 
-Jenkins builds and tags the catalogued images by commit SHA, verifies the evaluation image, pushes to the registry, deploys the test release, then runs a gateway smoke test and an evaluation Job. A failed verification triggers rollback to the preceding deployment revisions where available. The nightly job evaluates the deployed SHA and archives the resulting JSON.
+Jenkins builds and tags images by commit SHA, verifies the evaluation image, pushes to the registry, deploys the test release, then runs a gateway smoke test and an evaluation Job. The ingestion schedule updates after both checks pass. Local script tests verify rollback to preceding deployment revisions on failure and scaling to zero when there is no preceding release. The nightly job evaluates the deployed SHA and archives its JSON.
 
 ## Kubernetes
 

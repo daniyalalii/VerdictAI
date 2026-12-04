@@ -11,6 +11,7 @@ COPY --from=build /install /usr/local
 COPY services/__init__.py services/__init__.py
 COPY services/contracts.py services/contracts.py
 COPY services/discovery_contracts.py services/discovery_contracts.py
+COPY services/evidence_urls.py services/evidence_urls.py
 COPY services/critic services/critic
 COPY services/ideation services/ideation
 USER 10001

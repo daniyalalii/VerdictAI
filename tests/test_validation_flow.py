@@ -222,6 +222,33 @@ def test_standalone_worker_consumes_durable_gateway_queue(tmp_path):
         assert app.get(run_path, headers=headers).json()["result"]["verdict"] == "INSUFFICIENT_EVIDENCE"
 
 
+def test_discover_does_not_validate_a_defeated_proposal(monkeypatch, tmp_path):
+    quotes = [
+        "Teachers need offline attendance and timestamp exports.",
+        "Classroom Scheduler already supports offline attendance and timestamp exports unconditionally.",
+    ]
+    records = [
+        Evidence.model_validate({
+            "evidence_id": f"record-{index}", "card_id": f"card-{index}", "quote": quote,
+            "source": "github", "url": f"https://example.test/independent/{index}", "niche_tags": ["education"],
+        })
+        for index, quote in enumerate(quotes)
+    ]
+    monkeypatch.setattr(gateway, "knowledge_client", lambda _: lambda query: records)
+    with TestClient(create_app(str(tmp_path / "discover.sqlite3"))) as app:
+        headers = account(app, "debate@example.test")
+        assert app.put("/profile", headers=headers, json=PROFILE).status_code == 200
+        started = app.post("/discover", headers=headers, json={"niche": "education"}).json()
+        path = "/runs/" + started["run_id"]
+        result = app.get(path, headers=headers).json()
+        assert result["status"] == "completed" and result["recommendations"] == []
+        trace = app.get(path + "/trace", headers=headers).json()
+        assert any(row["output"].get("disposition") == "defeated" and
+                   row["output"].get("gap_evidence_id") == "record-0" and
+                   row["output"].get("evidence_id") == "record-1" for row in trace)
+        assert not any(row["agent"] == "validate_proposal" for row in trace)
+
+
 @pytest.mark.parametrize("decision", ["approve", "decline"])
 def test_deep_search_requires_its_own_approval(monkeypatch, tmp_path, decision):
     scout_calls = []
