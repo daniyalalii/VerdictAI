@@ -1,0 +1,83 @@
+{
+  "dimension": "feasibility",
+  "version": "feasibility@v1",
+  "scale": "0–5, higher is better for the student",
+  "abstention": "Use a null score with zero confidence when the evidence does not support a level. A zero requires affirmative support for the bottom anchor.",
+  "features": [
+    "estimated_hours",
+    "available_hours",
+    "required_skills",
+    "known_dependencies",
+    "compute_fit"
+  ],
+  "output_schema": [
+    "score",
+    "confidence",
+    "evidence_ids",
+    "reason"
+  ],
+  "anchors": {
+    "0": "Observed dependencies or effort make the scoped build impractical for this profile.",
+    "1": "Major skills, compute or implementation dependencies are unresolved.",
+    "2": "A proof of concept is credible; a required feature or hours estimate still poses substantial risk.",
+    "3": "Core scope plausibly fits the profile with limited margin and a practical fallback.",
+    "4": "The scope fits current skills and infrastructure, with measurable time margin.",
+    "5": "A tested core path and measured estimate fit with ample time, skill and compute margin."
+  },
+  "examples": [
+    {
+      "input": "The team has 20 hours and no GPU access for a prototype measured at 160 hours on a paid GPU.",
+      "expected": {
+        "score": 0,
+        "evidence_ids": [
+          "worked-feasibility-0#c0"
+        ]
+      }
+    },
+    {
+      "input": "A small Python-only team would need to learn mobile development and obtain unconfirmed hardware integration access.",
+      "expected": {
+        "score": 1,
+        "evidence_ids": [
+          "worked-feasibility-1#c0"
+        ]
+      }
+    },
+    {
+      "input": "A local booking screen is feasible, but identity integration alone could consume most remaining team hours.",
+      "expected": {
+        "score": 2,
+        "evidence_ids": [
+          "worked-feasibility-2#c0"
+        ]
+      }
+    },
+    {
+      "input": "A 70-hour manual-import prototype fits an 80-hour team and has a documented import fallback.",
+      "expected": {
+        "score": 3,
+        "evidence_ids": [
+          "worked-feasibility-3#c0"
+        ]
+      }
+    },
+    {
+      "input": "A 60-hour web prototype fits a 100-hour React and Python team using an available laptop.",
+      "expected": {
+        "score": 4,
+        "evidence_ids": [
+          "worked-feasibility-4#c0"
+        ]
+      }
+    },
+    {
+      "input": "The team proved the core scheduling flow, estimates 35 of 100 available hours and can run it on its existing laptop.",
+      "expected": {
+        "score": 5,
+        "evidence_ids": [
+          "worked-feasibility-5#c0"
+        ]
+      }
+    }
+  ]
+}

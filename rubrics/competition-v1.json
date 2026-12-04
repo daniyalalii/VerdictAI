@@ -1,0 +1,81 @@
+{
+  "dimension": "competition",
+  "version": "competition@v1",
+  "scale": "0–5, higher is better for the student",
+  "abstention": "Use a null score with zero confidence when the evidence does not support a level. A zero requires affirmative support for the bottom anchor.",
+  "features": [
+    "direct_competitors",
+    "default_alternatives",
+    "segment_coverage"
+  ],
+  "output_schema": [
+    "score",
+    "confidence",
+    "evidence_ids",
+    "reason"
+  ],
+  "anchors": {
+    "0": "A dominant direct competitor serves the same users and covers the core workflow.",
+    "1": "Several strong direct competitors cover most of the target workflow.",
+    "2": "A crowded segment has direct alternatives, with some adoption or switching friction.",
+    "3": "A few comparable solutions exist, with limited reach or partial coverage.",
+    "4": "Most alternatives are indirect or cover little of this workflow.",
+    "5": "Evidence supports a largely open segment, including a documented review of likely alternatives."
+  },
+  "examples": [
+    {
+      "input": "A university-mandated booking portal meets all requirements and is already used by every target lab.",
+      "expected": {
+        "score": 0,
+        "evidence_ids": [
+          "worked-competition-0#c0"
+        ]
+      }
+    },
+    {
+      "input": "Three adopted scheduling products already offer compatible single sign-on, waitlists and time-slot exchanges.",
+      "expected": {
+        "score": 1,
+        "evidence_ids": [
+          "worked-competition-1#c0"
+        ]
+      }
+    },
+    {
+      "input": "Four small scheduling systems serve the target audience; some labs lack time to migrate.",
+      "expected": {
+        "score": 2,
+        "evidence_ids": [
+          "worked-competition-2#c0"
+        ]
+      }
+    },
+    {
+      "input": "Two lab systems cover reservation and cancellation, but neither serves small departments well.",
+      "expected": {
+        "score": 3,
+        "evidence_ids": [
+          "worked-competition-3#c0"
+        ]
+      }
+    },
+    {
+      "input": "Labs rely on generic calendars and manually reconcile overlapping instrument reservations.",
+      "expected": {
+        "score": 4,
+        "evidence_ids": [
+          "worked-competition-4#c0"
+        ]
+      }
+    },
+    {
+      "input": "Published alternatives and user discussions show general equipment inventory tools and no tool for shared-access telescope blocks.",
+      "expected": {
+        "score": 5,
+        "evidence_ids": [
+          "worked-competition-5#c0"
+        ]
+      }
+    }
+  ]
+}

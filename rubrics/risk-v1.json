@@ -1,0 +1,82 @@
+{
+  "dimension": "risk",
+  "version": "risk@v1",
+  "scale": "0–5, higher is better for the student",
+  "abstention": "Use a null score with zero confidence when the evidence does not support a level. A zero requires affirmative support for the bottom anchor.",
+  "features": [
+    "blockers",
+    "sensitive_data_classes",
+    "external_dependencies",
+    "available_controls"
+  ],
+  "output_schema": [
+    "score",
+    "confidence",
+    "evidence_ids",
+    "reason"
+  ],
+  "anchors": {
+    "0": "A documented legal or safety blocker applies to the current idea.",
+    "1": "Serious privacy, safety or dependency exposure lacks a workable mitigation.",
+    "2": "Multiple material risks have incomplete controls or unresolved permissions.",
+    "3": "Known material risks have plausible controls that require verification.",
+    "4": "Risks are limited, with practical controls and a small dependency surface.",
+    "5": "Available evidence documents minimal legal, privacy, safety and dependency exposure for the scope."
+  },
+  "examples": [
+    {
+      "input": "The proposed prototype requires patient identifiers the institution explicitly prohibits the student team from accessing.",
+      "expected": {
+        "score": 0,
+        "evidence_ids": [
+          "worked-risk-0#c0"
+        ]
+      }
+    },
+    {
+      "input": "The project would publish identifiable school records with no approved consent, retention or withdrawal process.",
+      "expected": {
+        "score": 1,
+        "evidence_ids": [
+          "worked-risk-1#c0"
+        ]
+      }
+    },
+    {
+      "input": "A volunteer platform can avoid contact details in public views but still lacks a data deletion process and staff access rules.",
+      "expected": {
+        "score": 2,
+        "evidence_ids": [
+          "worked-risk-2#c0"
+        ]
+      }
+    },
+    {
+      "input": "The app can use pseudonymous donation records and scoped access; the deletion process and host still need testing.",
+      "expected": {
+        "score": 3,
+        "evidence_ids": [
+          "worked-risk-3#c0"
+        ]
+      }
+    },
+    {
+      "input": "The prototype uses public non-sensitive datasets, has bounded retention and can run with its local snapshot if the API fails.",
+      "expected": {
+        "score": 4,
+        "evidence_ids": [
+          "worked-risk-4#c0"
+        ]
+      }
+    },
+    {
+      "input": "A standalone offline prototype uses synthetic data, local storage and approved dependencies without transmitting student records.",
+      "expected": {
+        "score": 5,
+        "evidence_ids": [
+          "worked-risk-5#c0"
+        ]
+      }
+    }
+  ]
+}

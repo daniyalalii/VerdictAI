@@ -1,0 +1,81 @@
+{
+  "dimension": "differentiation",
+  "version": "differentiation@v1",
+  "scale": "0–5, higher is better for the student",
+  "abstention": "Use a null score with zero confidence when the evidence does not support a level. A zero requires affirmative support for the bottom anchor.",
+  "features": [
+    "unmet_needs",
+    "covered_core_features",
+    "supporting_origins"
+  ],
+  "output_schema": [
+    "score",
+    "confidence",
+    "evidence_ids",
+    "reason"
+  ],
+  "anchors": {
+    "0": "The same audience and core workflow are already served, with no meaningful distinction.",
+    "1": "The idea offers a cosmetic or incidental change.",
+    "2": "The idea improves one secondary task with modest support from users.",
+    "3": "A distinct, evidenced gap could influence users' adoption.",
+    "4": "A specific underserved user segment would gain a clear workflow benefit.",
+    "5": "Multiple credible observations support a consequential gap and a distinct implementation."
+  },
+  "examples": [
+    {
+      "input": "The proposed portal reproduces the exact waitlist and self-booking already in the target clinic's system.",
+      "expected": {
+        "score": 0,
+        "evidence_ids": [
+          "worked-differentiation-0#c0"
+        ]
+      }
+    },
+    {
+      "input": "The team changes appointment colours and card layout while keeping the existing clinic workflow.",
+      "expected": {
+        "score": 1,
+        "evidence_ids": [
+          "worked-differentiation-1#c0"
+        ]
+      }
+    },
+    {
+      "input": "The organizer adds optional export columns requested by one clinic administrator.",
+      "expected": {
+        "score": 2,
+        "evidence_ids": [
+          "worked-differentiation-2#c0"
+        ]
+      }
+    },
+    {
+      "input": "Several clinics need staffed callback queues when self-booking fails and current options require telephone spreadsheets.",
+      "expected": {
+        "score": 3,
+        "evidence_ids": [
+          "worked-differentiation-3#c0"
+        ]
+      }
+    },
+    {
+      "input": "Remote clinics consistently struggle with unstable connectivity, and a documented offline callback queue directly addresses it.",
+      "expected": {
+        "score": 4,
+        "evidence_ids": [
+          "worked-differentiation-4#c0"
+        ]
+      }
+    },
+    {
+      "input": "Independent remote clinics document offline callback losses and tool comparisons show a missing cross-device, consent-aware reconciliation workflow.",
+      "expected": {
+        "score": 5,
+        "evidence_ids": [
+          "worked-differentiation-5#c0"
+        ]
+      }
+    }
+  ]
+}

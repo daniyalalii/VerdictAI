@@ -22,3 +22,9 @@ Project.pdf defines product behavior and grading. Project_Guide.pdf defines mini
 - Treat profile hours as per person, multiplied by weeks and team size. Treat the effort estimate as total person-hours.
 - Apply the flowchart with hard gates in order. A passed gate does not override a prior failure. After confidence, scores below T_no are NO-GO. A GO-range score with a floor breach is PIVOT. Learning has no floor. Use the least-confident dimension for the score perturbation, with contract dimension order as the tie-break.
 - Assign Learning to the Feasibility scorer when the four-agent validation path is integrated.
+
+## Local checkpoint and Git handoff
+
+The portable VerdictAI-dev.bundle contains the bootstrap main, local dev and the task branches. It can be opened with `git clone --branch dev VerdictAI-dev.bundle <new-directory>`. The course PDFs and supplied Codex guide remain in the source workspace. The bundle contains implementation files and the authored project documentation.
+
+The local task branches were integrated into dev without remote PRs. Once GitHub is reachable, verify remote refs and access first. For an empty remote, publish the bootstrap main, protect it, then establish remote dev. Recreate reviewable task PRs from the saved task branches and record the actual teammate reviews. Preserve remote history if refs already exist.
