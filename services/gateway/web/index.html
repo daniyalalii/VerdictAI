@@ -3,84 +3,143 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VerdictAI</title>
+  <title>VerdictAI · Project workspace</title>
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.mjs"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <div class="wrap bar"><a class="brand" href="/">Verdict<span>AI</span></a><button type="button" id="sign-out" hidden>Sign out</button></div>
+    <div class="wrap bar">
+      <a class="brand" href="/" aria-label="VerdictAI home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Verdict<span>AI</span></a>
+      <button type="button" id="sign-out" class="quiet-button" hidden>Sign out <span aria-hidden="true">↗</span></button>
+    </div>
   </header>
-  <main class="wrap">
-    <section class="intro">
-      <h1>Evaluate your project idea</h1>
-      <p>See how an idea fits your skills, time and goals, and what the evidence supports.</p>
-    </section>
+  <main class="wrap main" id="main">
     <p class="status" id="status" role="status" aria-live="polite">Connecting to VerdictAI…</p>
-    <section class="panel account" id="account" hidden>
-      <h2>Your account</h2>
-      <form id="auth-form">
-        <label>Email <input name="email" type="email" autocomplete="username" maxlength="254" required></label>
-        <label>Password <input name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
-        <div class="actions"><button name="action" value="login" class="primary">Sign in</button><button name="action" value="register">Create account</button></div>
-      </form>
+    <section class="account-layout" id="account" hidden aria-labelledby="account-heading">
+      <div class="account-cover">
+        <div class="cover-content">
+          <span class="eyebrow cover-eyebrow">Student project workspace</span>
+          <h1>Find the right project.</h1>
+          <p>Discover ideas that fit your team. Test them against public evidence before you commit your time.</p>
+          <div class="sample-card">
+            <div class="sample-meta"><span>Worked example</span><span class="badge" data-tone="positive">GO</span></div>
+            <div class="sample-score"><strong>70.5</strong><span>/ 100</span></div>
+            <meter min="0" max="100" value="70.5" aria-label="Example weighted score">70.5 out of 100</meter>
+            <p>Borderline · Portfolio goal</p>
+          </div>
+        </div>
+      </div>
+      <div class="account-controls">
+        <h2 id="account-heading">Sign in to VerdictAI</h2>
+        <form id="auth-form">
+          <label>Email <input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+          <label>Password <input name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
+          <div class="actions account-actions"><button name="action" value="login" class="primary">Sign in <span aria-hidden="true">→</span></button><button name="action" value="register">Create account</button></div>
+        </form>
+      </div>
     </section>
+
     <div class="workspace" id="workspace" hidden>
-      <div class="column">
-        <section class="panel">
-          <h2>Student profile</h2>
-          <form id="profile-form">
-            <label>Goal <select name="goal"><option value="course_project">Course project</option><option value="portfolio">Portfolio</option><option value="startup">Startup</option></select></label>
-            <label>Skills <input name="skills" placeholder="Python, web development"></label>
-            <div class="fields">
-              <label>Hours per week <input type="number" name="hours_per_week" value="5" min="0" max="168" step="0.5" required></label>
-              <label>Weeks available <input type="number" name="weeks_available" value="8" min="1" max="104" required></label>
-              <label>Team size <input type="number" name="team_size" value="1" min="1" max="30" required></label>
+      <aside class="rail">
+        <nav class="view-nav" aria-label="Workspace">
+          <button type="button" data-view="evaluate" aria-current="page"><span aria-hidden="true">◈</span> Evaluate</button>
+          <button type="button" data-view="profile"><span aria-hidden="true">◉</span> Profile</button>
+          <button type="button" data-view="history"><span aria-hidden="true">◷</span> History</button>
+          <button type="button" data-view="metrics"><span aria-hidden="true">▤</span> Metrics</button>
+        </nav>
+        <div class="profile-summary" id="profile-summary" hidden>
+          <p class="eyebrow">Student profile</p>
+          <strong id="profile-goal"></strong>
+          <p id="profile-capacity"></p>
+          <button type="button" class="quiet-button" id="edit-profile">Edit profile <span aria-hidden="true">→</span></button>
+        </div>
+      </aside>
+
+      <div class="workspace-body">
+        <section id="view-evaluate" class="view" aria-labelledby="evaluate-heading">
+          <div class="view-heading">
+            <h1 id="evaluate-heading" tabindex="-1">Evaluate an idea</h1>
+            <p>Discover a project that fits your profile or validate an idea you already have.</p>
+          </div>
+          <div class="workspace-grid">
+            <section class="panel compose-panel" aria-label="Start a project run">
+              <div class="mode-switch" aria-label="Project mode">
+                <button type="button" data-mode="validate" aria-pressed="true">Validate</button>
+                <button type="button" data-mode="discover" aria-pressed="false">Discover</button>
+              </div>
+              <div id="mode-validate" class="form-panel">
+                <h2>Validate an idea</h2>
+                <form id="idea-form">
+                  <label for="idea-title">Project title</label>
+                  <input id="idea-title" name="title" placeholder="Campus accessibility map" minlength="3" maxlength="120" required>
+                  <label for="idea-description">Who it helps and how</label>
+                  <textarea id="idea-description" name="description" rows="4" minlength="10" maxlength="4000" placeholder="Describe the user, their problem and your idea." required></textarea>
+                  <label for="idea-effort">Estimated team hours <span class="optional">Optional</span></label>
+                  <input id="idea-effort" name="estimated_hours" type="number" min="0" max="100000" step="0.5" placeholder="e.g. 120">
+                  <label id="hosted-choice" class="inline-choice" hidden><input name="request_hosted" type="checkbox"> Offer hosted fallback if local scoring fails</label>
+                  <label id="deep-search-choice" class="inline-choice" hidden><input name="request_deep_search" type="checkbox"> Offer a broader public search if the evidence is thin</label>
+                  <button class="primary">Run validation <span aria-hidden="true">→</span></button>
+                </form>
+                <button type="button" id="replay-button" class="quiet-button" hidden>Try the synthetic worked example <span aria-hidden="true">↗</span></button>
+              </div>
+              <div id="mode-discover" class="form-panel" hidden>
+                <h2>Discover ideas</h2>
+                <p>Get ranked suggestions from cited gaps in the evidence.</p>
+                <form id="discover-form">
+                  <label for="discover-niche">Niche <span class="optional">Optional</span></label>
+                  <input id="discover-niche" name="niche" maxlength="80" placeholder="e.g. Education or accessibility">
+                  <button class="primary">Suggest an idea <span aria-hidden="true">→</span></button>
+                </form>
+              </div>
+            </section>
+            <div class="result-stack">
+              <section class="panel empty-panel" id="run-empty" aria-labelledby="empty-heading">
+                <div class="empty-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <h2 id="empty-heading">Your results appear here</h2>
+                <p>Start a run to see agent activity, sources and the verdict or ranked suggestions.</p>
+              </section>
+              <section class="panel" id="progress" hidden>
+                <div class="panel-heading"><h2>Run activity</h2><p class="badge" data-tone="info" id="spend"></p></div>
+                <ol id="trace" class="timeline" role="log" aria-label="Agent activity"></ol>
+              </section>
+              <section class="panel intervention" id="run-interaction" aria-live="polite" hidden></section>
+              <section class="panel verdict-panel" id="result" aria-live="polite" hidden></section>
             </div>
-            <label>Compute <select name="compute"><option value="laptop">Laptop</option><option value="free_gpu">Free GPU</option><option value="paid">Paid compute</option></select></label>
-            <label>Interests <input name="interests" placeholder="Education, accessibility"></label>
-            <button class="primary">Save profile</button>
-          </form>
+          </div>
         </section>
-        <section class="panel">
-          <h2>History</h2>
-          <div id="history"></div>
-          <p id="compare-hint" hidden>Select two runs to compare all six dimensions.</p>
-          <button id="compare-button" disabled>Compare selected runs</button>
+
+        <section id="view-profile" class="view" hidden aria-labelledby="profile-heading">
+          <div class="view-heading"><h1 id="profile-heading" tabindex="-1">Student profile</h1><p>Set the time, skills, and resources available for your project.</p></div>
+          <section class="panel settings-panel">
+            <form id="profile-form">
+              <label>Goal <select name="goal"><option value="course_project">Course project</option><option value="portfolio">Portfolio</option><option value="startup">Startup</option></select></label>
+              <label>Skills <input name="skills" placeholder="Python, web development"></label>
+              <div class="fields">
+                <label>Hours per week <input type="number" name="hours_per_week" value="5" min="0" max="168" step="0.5" required></label>
+                <label>Weeks available <input type="number" name="weeks_available" value="8" min="1" max="104" required></label>
+                <label>Team size <input type="number" name="team_size" value="1" min="1" max="30" required></label>
+              </div>
+              <label>Compute <select name="compute"><option value="laptop">Laptop</option><option value="free_gpu">Free GPU</option><option value="paid">Paid compute</option></select></label>
+              <label>Interests <input name="interests" placeholder="Education, accessibility"></label>
+              <button class="primary">Save profile <span aria-hidden="true">→</span></button>
+            </form>
+          </section>
         </section>
-        <section class="panel">
-          <h2>Run metrics</h2>
-          <button type="button" id="metrics-button">Load metrics</button>
+
+        <section id="view-history" class="view" hidden aria-labelledby="history-heading">
+          <div class="view-heading"><h1 id="history-heading" tabindex="-1">Run history</h1><p>Open a saved verdict or compare two versions across all six dimensions.</p></div>
+          <section class="panel">
+            <div id="history"></div>
+            <div class="history-actions"><p id="compare-hint" hidden>Choose two verdicts to compare.</p><button id="compare-button" disabled>Compare selected runs</button></div>
+          </section>
+        </section>
+
+        <section id="view-metrics" class="view" hidden aria-labelledby="metrics-heading">
+          <div class="view-heading metric-heading"><div><h1 id="metrics-heading" tabindex="-1">Run metrics</h1><p>Review spend, latency, approvals and evidence checks for your account.</p></div><button type="button" id="metrics-button">Load metrics</button></div>
           <div id="run-metrics" aria-live="polite"></div>
         </section>
-      </div>
-      <div class="column">
-        <section class="panel">
-          <h2>Discover ideas</h2>
-          <form id="discover-form">
-            <label>Niche (optional) <input name="niche" maxlength="80" placeholder="Education, accessibility, logistics"></label>
-            <button class="primary">Find ideas that fit</button>
-          </form>
-        </section>
-        <section class="panel">
-          <h2>Validate an idea</h2>
-          <form id="idea-form">
-            <label>Title <input name="title" minlength="3" maxlength="120" required></label>
-            <label>Who it helps and how <textarea name="description" rows="4" minlength="10" maxlength="4000" required></textarea></label>
-            <label>Estimated team person-hours (optional) <input name="estimated_hours" type="number" min="0" max="100000" step="0.5"></label>
-            <label id="hosted-choice" class="inline-choice" hidden><input name="request_hosted" type="checkbox"> Offer hosted fallback if local scoring fails</label>
-            <label id="deep-search-choice" class="inline-choice" hidden><input name="request_deep_search" type="checkbox"> Offer a broader public search if the evidence is thin</label>
-            <button class="primary">Run validation</button>
-          </form>
-          <button type="button" id="replay-button" hidden>Run synthetic worked example</button>
-        </section>
-        <section class="panel" id="progress" hidden>
-          <h2>Run activity</h2>
-          <p id="spend"></p>
-          <ol id="trace" aria-live="polite"></ol>
-        </section>
-        <section class="panel" id="run-interaction" aria-live="polite" hidden></section>
-        <section class="panel" id="result" aria-live="polite" hidden></section>
       </div>
     </div>
   </main>

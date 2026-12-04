@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { dimensionRows, dimensions, eventFromFrame, requireCompatibleApi } from "../../services/gateway/web/components.mjs";
+import {
+  dimensionRows, dimensions, eventFromFrame, formattedDimensionScore, requireCompatibleApi, statusPresentation,
+} from "../../services/gateway/web/components.mjs";
 
 const result = {
   scores: Object.keys(dimensions).map((dimension) => ({ dimension, score: null, reason: "Missing evidence" })),
@@ -29,4 +32,27 @@ test("the UI accepts a matching gateway and reports a stale backend", () => {
   assert.equal(requireCompatibleApi(config), config);
   assert.throws(() => requireCompatibleApi({ replay_enabled: true }), /different versions/);
   assert.throws(() => requireCompatibleApi({ api_revision: "unexpected" }), /different versions/);
+});
+
+test("verdict and gate states have readable labels independently of colour", () => {
+  assert.deepEqual(statusPresentation("INSUFFICIENT_EVIDENCE"), { label: "Insufficient evidence", tone: "neutral" });
+  assert.deepEqual(statusPresentation("NO-GO"), { label: "NO-GO", tone: "negative" });
+  assert.deepEqual(statusPresentation("not_checked"), { label: "Unchecked", tone: "neutral" });
+  assert.equal(formattedDimensionScore(0), "0.0 / 5");
+  assert.equal(formattedDimensionScore(null), "Abstained");
+});
+
+test("workspace navigation targets a unique view and keeps both run modes", () => {
+  const html = readFileSync(new URL("../../services/gateway/web/index.html", import.meta.url), "utf8");
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  const views = [...html.matchAll(/\bdata-view="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(views, ["evaluate", "profile", "history", "metrics"]);
+  for (const view of views) {
+    assert.ok(ids.includes("view-" + view));
+    assert.ok(ids.includes(view + "-heading"));
+  }
+  for (const id of ["mode-validate", "mode-discover", "idea-form", "discover-form", "run-interaction", "result"]) {
+    assert.ok(ids.includes(id));
+  }
 });

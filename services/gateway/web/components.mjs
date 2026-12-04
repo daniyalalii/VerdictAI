@@ -7,6 +7,27 @@ export const dimensions = {
   learning: "Learning and portfolio value",
 };
 
+export function statusPresentation(status) {
+  const known = {
+    GO: ["GO", "positive"],
+    PIVOT: ["PIVOT", "warning"],
+    "NO-GO": ["NO-GO", "negative"],
+    INSUFFICIENT_EVIDENCE: ["Insufficient evidence", "neutral"],
+    BORDERLINE: ["Borderline", "warning"],
+    STABLE: ["Stable", "positive"],
+    pass: ["Pass", "positive"],
+    fail: ["Fail", "negative"],
+    not_checked: ["Unchecked", "neutral"],
+    unknown: ["Unknown", "neutral"],
+  };
+  const [label, tone] = known[status] ?? [String(status ?? "").replaceAll("_", " "), "neutral"];
+  return { label, tone };
+}
+
+export function formattedDimensionScore(value) {
+  return value == null ? "Abstained" : value.toFixed(1) + " / 5";
+}
+
 export function requireCompatibleApi(config) {
   if (config?.api_revision !== "verdictai-ui-v2") {
     throw new Error("This page and its backend are running different versions. Open the current VerdictAI instance or restart the backend from the same checkout, then reload.");
