@@ -4,6 +4,7 @@ from pathlib import Path
 
 from services.critic.rules import safe_evidence
 from services.scoring_contracts import (
+    SCORING_PROMPT_VERSION,
     ChatMessage,
     Completion,
     Judgment,
@@ -12,13 +13,12 @@ from services.scoring_contracts import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-PROMPT_VERSION = "scoring@v1"
 CompletionProvider = Callable[[list[ChatMessage]], Completion]
 
 
 def messages_for(request: ScoringRequest, rubric: dict) -> list[ChatMessage]:
     return [
-        ChatMessage(role="system", content=(ROOT / "prompts" / "scoring-v1.txt").read_text(encoding="utf-8")),
+        ChatMessage(role="system", content=(ROOT / "prompts" / "scoring-v2.txt").read_text(encoding="utf-8")),
         ChatMessage(role="user", content=json.dumps({
             "dimension": request.dimension,
             "rubric": rubric,
@@ -39,7 +39,7 @@ class ScoringService:
     def score(self, request: ScoringRequest) -> ScoreReply:
         records, _ = safe_evidence(request.evidence)
         rubric = json.loads((ROOT / "rubrics" / f"{request.dimension}-v1.json").read_text(encoding="utf-8"))
-        reply = ScoreReply(judgment=None, rubric_version=rubric["version"], prompt_version=PROMPT_VERSION)
+        reply = ScoreReply(judgment=None, rubric_version=rubric["version"], prompt_version=SCORING_PROMPT_VERSION)
         if not records:
             return reply.model_copy(update={"error": "No admissible evidence."})
         known = {record.evidence_id for record in records}

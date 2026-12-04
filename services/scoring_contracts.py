@@ -10,6 +10,8 @@ from services.contracts import (
     Text,
 )
 
+SCORING_PROMPT_VERSION = "scoring@v2"
+
 
 class ScoringRequest(Contract):
     dimension: Dimension
@@ -25,6 +27,13 @@ class Judgment(Contract):
     confidence: Confidence
     evidence_ids: list[str] = Field(min_length=1, max_length=8)
     reason: Text
+    gate_claim: "GateClaim | None" = None
+
+
+class GateClaim(Contract):
+    name: str = Field(min_length=2, max_length=160)
+    evidence_id: Text
+    quote: str = Field(min_length=12, max_length=1000)
 
 
 class ScoreReply(Contract):

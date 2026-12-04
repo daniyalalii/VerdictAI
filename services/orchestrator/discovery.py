@@ -71,7 +71,7 @@ class Discovery:
             for idea in generated.proposals:
                 child_id, idea_id = uuid4().hex, uuid4().hex
                 self.database.create_run(child_id, idea_id, profile, idea.title, idea.idea, idea.estimated_hours,
-                                         source="generated")
+                                         source="generated", discover_parent=run_id)
                 record("validate_proposal", child_run=child_id)
                 self.validation.run(child_id)
                 child = self.database.run(profile.user_id, child_id)

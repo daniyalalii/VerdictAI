@@ -12,7 +12,7 @@ def score_client(service_url: str | None) -> ScoreOne | None:
         return None
 
     def call(request: ScoringRequest) -> ScoreReply:
-        result = post_json(service_url.rstrip("/") + "/score", request.model_dump_json(), 20)
+        result = post_json(service_url.rstrip("/") + "/score", request.model_dump_json(), 32)
         return ScoreReply.model_validate_json(result)
 
     return call

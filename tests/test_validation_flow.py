@@ -4,6 +4,16 @@ from fastapi.testclient import TestClient
 from services.contracts import Evidence
 from services.gateway import main as gateway
 from services.gateway.main import create_app
+from services.orchestrator.discovery import Discovery, analyst_client, ideation_client
+from services.orchestrator.main import create_app as create_worker
+from services.orchestrator.validation import (
+    Validation,
+    knowledge_client,
+    scoring_client,
+    verdict_client,
+    what_if_client,
+)
+from services.profile.repository import Database
 from services.scorer.service import ScoringService
 from services.scoring_contracts import Completion
 from services.validators.agents import run_agents
@@ -192,3 +202,21 @@ def test_discover_ranks_validated_proposals_and_saves_child_runs(configured_work
         assert app.get("/runs/" + row["run_id"], headers=headers).json()["result"]["score"] == 80
     history = app.get("/ideas", headers=headers).json()
     assert history and all(row["title"] != "Discover" for row in history)
+
+
+def test_standalone_worker_consumes_durable_gateway_queue(tmp_path):
+    path = str(tmp_path / "worker.sqlite3")
+    database = Database(path)
+    validation = Validation(database, verdict_client(None), knowledge_client(None), scoring_client(None),
+                            what_if_client(None))
+    discovery = Discovery(database, validation, analyst_client(None), ideation_client(None))
+    with TestClient(create_app(path, external_worker=True)) as app:
+        headers = account(app, "queue@example.test")
+        app.put("/profile", json=PROFILE, headers=headers)
+        run = app.post("/validate", json=IDEA, headers=headers).json()
+        run_path = "/runs/" + run["run_id"]
+        assert app.get(run_path, headers=headers).json()["status"] == "queued"
+        with TestClient(create_worker(database, validation, discovery)) as worker:
+            assert worker.get("/ready").status_code == 200
+            assert "event: done" in app.get(run_path + "/events", headers=headers).text
+        assert app.get(run_path, headers=headers).json()["result"]["verdict"] == "INSUFFICIENT_EVIDENCE"

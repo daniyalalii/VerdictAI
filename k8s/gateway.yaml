@@ -28,14 +28,9 @@ spec:
             - {name: http, containerPort: 8000}
           env:
             - {name: VERDICT_DATABASE, value: "postgresql://verdictai@postgres/verdictai"}
-            - {name: VERDICT_SERVICE_URL, value: "http://verdict:8000"}
-            - {name: VERDICT_KB_URL, value: "http://kb:8000"}
-            - {name: VERDICT_VALIDATORS_URL, value: "http://validators:8000"}
+            - {name: VERDICT_EXTERNAL_WORKER, value: "1"}
+            - {name: VERDICT_PROFILE_URL, value: "http://profile:8000"}
             - {name: VERDICT_CRITIC_URL, value: "http://critic:8000"}
-            - {name: VERDICT_ANALYST_URL, value: "http://analyst:8000"}
-            - {name: VERDICT_IDEATION_URL, value: "http://ideation:8000"}
-            - {name: VERDICT_REDIS_URL, value: "redis://redis:6379/0"}
-            - {name: VERDICT_AGENTOPS_URL, value: "http://agentops:8000"}
             - name: PGPASSWORD
               valueFrom:
                 secretKeyRef: {name: verdictai-postgres, key: password}

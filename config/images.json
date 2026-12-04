@@ -1,5 +1,7 @@
 [
   {"module": "gateway", "dockerfile": "services/gateway/Dockerfile", "deployment": true},
+  {"module": "profile", "dockerfile": "services/profile/Dockerfile", "deployment": true},
+  {"module": "orchestrator", "dockerfile": "services/orchestrator/Dockerfile", "deployment": true},
   {"module": "verdict", "dockerfile": "services/verdict/Dockerfile", "deployment": true},
   {"module": "kb", "dockerfile": "services/kb/Dockerfile", "deployment": true},
   {"module": "validators", "dockerfile": "services/validators/Dockerfile", "deployment": true},

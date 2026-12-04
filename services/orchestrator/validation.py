@@ -14,6 +14,7 @@ from services.contracts import (
     Change,
     Dimension,
     DimensionScore,
+    Duplicate,
     Evidence,
     TraceRecord,
     VerdictInput,
@@ -67,7 +68,7 @@ def scoring_client(service_url: str | None) -> Callable[[ScoreBatch], Iterable[A
         return lambda batch: run_agents(batch, None)
 
     def score(batch: ScoreBatch) -> Iterable[AgentRun]:
-        text = post_json(service_url.rstrip("/") + "/score-batch", batch.model_dump_json(), 45)
+        text = post_json(service_url.rstrip("/") + "/score-batch", batch.model_dump_json(), 70)
         return [AgentRun.model_validate(item) for item in json.loads(text)]
 
     return score
@@ -304,6 +305,9 @@ class Validation:
                     self.pause(run_id, step_id + 1, records, estimate=budget()["max_hosted_cost_usd"])
                     return
                 scored: dict[Dimension, DimensionScore] = {}
+                duplicate = None
+                blocker = None
+                blocker_ref = None
                 if enough and estimated_hours is not None and estimated_hours <= profile.available_hours:
                     try:
                         for agent in self.score(ScoreBatch(
@@ -311,6 +315,11 @@ class Validation:
                             allow_hosted=workflow.get("approval") == "approve",
                         )):
                             scored.update({score.dimension: score for score in agent.scores})
+                            if agent.duplicate:
+                                duplicate = Duplicate(name=agent.duplicate.name, evidence_id=agent.duplicate.evidence_id)
+                            if agent.blocker:
+                                blocker = agent.blocker.name
+                                blocker_ref = agent.blocker.evidence_id
                             step_id += 1
                             self.trace(TraceRecord(
                                 run_id=run_id, step_id=step_id, parent_step=2, agent=agent.agent,
@@ -318,7 +327,9 @@ class Validation:
                                 cost_usd=agent.cost_usd, latency_ms=agent.latency_ms, retries=agent.retries,
                                 model=next((item.model for item in agent.scores if item.model != "none"), None),
                                 error=agent.error,
-                                output={"fallback": agent.fallback, "prompt_version": "scoring@v1"},
+                                output={"fallback": agent.fallback, "prompt_version": next(
+                                    (entry.prompt_version for entry in agent.scores if entry.prompt_version), None,
+                                )},
                             ))
                     except (ValueError, OSError):
                         step_id += 1
@@ -329,6 +340,7 @@ class Validation:
                 case = VerdictInput(
                     run_id=run_id, idea_id=idea_id, version=args["version"], profile=profile, evidence=records,
                     estimated_hours=estimated_hours,
+                    duplicate=duplicate, legal_or_safety_blocker=blocker, blocker_evidence_id=blocker_ref,
                     scores=[
                         scored.get(dimension) or DimensionScore(
                             dimension=dimension, score=None, confidence=0, evidence_ids=[],
@@ -398,6 +410,8 @@ class Validation:
             profile=args["profile"], scores=scores, evidence=base.evidence,
             estimated_hours=workflow.get("estimated_hours"), run_id=run_id,
             idea_id=base.idea_id, version=args["version"],
+            duplicate=base.duplicate, legal_or_safety_blocker=base.legal_or_safety_blocker,
+            blocker_evidence_id=base.blocker_evidence_id,
         )
         self.trace(TraceRecord(
             run_id=run_id, step_id=step_id + 1, parent_step=1, agent="critic", kind="decision",

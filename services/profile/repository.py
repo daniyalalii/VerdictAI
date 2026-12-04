@@ -4,7 +4,7 @@ import json
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -108,7 +108,8 @@ class Database:
     def create_run(
         self, run_id: str, idea_id: str, profile: Profile, title: str, description: str,
         estimated_hours: float | None = None, replay: bool = False, hosted: bool = False,
-        source: str = "own", discovery: bool = False,
+        source: str = "own", discovery: bool = False, niche: str | None = None,
+        discover_parent: str | None = None,
     ) -> None:
         created = now().isoformat()
         with self.connection() as connection:
@@ -119,10 +120,11 @@ class Database:
             )
             self.execute(connection, "INSERT INTO runs VALUES (?, ?, 1, 'queued', ?)", (run_id, idea_id, created))
             self.execute(connection, """
-                INSERT INTO run_workflow(run_id, estimated_hours, replay, hosted_requested) VALUES (?, ?, ?, ?)
-                """, (run_id, estimated_hours, int(replay), int(hosted)))
+                INSERT INTO run_workflow(run_id, estimated_hours, replay, hosted_requested, discover_parent)
+                VALUES (?, ?, ?, ?, ?)
+                """, (run_id, estimated_hours, int(replay), int(hosted), discover_parent))
             if discovery:
-                self.execute(connection, "INSERT INTO discoveries(run_id) VALUES (?)", (run_id,))
+                self.execute(connection, "INSERT INTO discoveries(run_id, niche) VALUES (?, ?)", (run_id, niche))
 
     def complete_discovery(self, run_id: str, recommendations: list[Recommendation], note: str) -> None:
         with self.connection() as connection:
@@ -219,11 +221,38 @@ class Database:
 
     def claim_run(self, run_id: str) -> bool:
         with self.connection() as connection:
-            return self.execute(connection, """
+            claimed = self.execute(connection, """
                 UPDATE runs SET status = 'running' WHERE id = ? AND status = 'queued'
                 AND NOT EXISTS (SELECT 1 FROM run_workflow WHERE run_id = ? AND
                     (question IS NOT NULL OR estimate_usd IS NOT NULL))
                 """, (run_id, run_id)).rowcount == 1
+            if claimed:
+                deadline = (now() + timedelta(minutes=10)).isoformat()
+                self.execute(connection, "UPDATE run_workflow SET execution_deadline = ? WHERE run_id = ?",
+                             (deadline, run_id))
+            return claimed
+
+    def pending_runs(self, limit: int = 8) -> list[tuple[str, bool, str | None]]:
+        with self.connection() as connection:
+            self.execute(connection, """
+                UPDATE runs SET status = 'failed' WHERE status = 'running' AND id IN (
+                    SELECT run_id FROM run_workflow WHERE execution_deadline <= ?
+                )
+                """, (now().isoformat(),))
+            self.execute(connection, """
+                UPDATE runs SET status = 'failed' WHERE status = 'queued' AND id IN (
+                    SELECT w.run_id FROM run_workflow w JOIN runs parent ON parent.id = w.discover_parent
+                    WHERE parent.status = 'failed'
+                )
+                """)
+            rows = self.execute(connection, """
+                SELECT r.id, d.run_id, d.niche FROM runs r
+                JOIN run_workflow w ON w.run_id = r.id LEFT JOIN discoveries d ON d.run_id = r.id
+                WHERE r.status = 'queued' AND w.question IS NULL AND w.estimate_usd IS NULL
+                    AND w.discover_parent IS NULL
+                ORDER BY r.created_at LIMIT ?
+                """, (limit,)).fetchall()
+        return [(row[0], row[1] is not None, row[2]) for row in rows]
 
     def store_verdict(self, verdict: VerdictResult) -> None:
         with self.connection() as connection:

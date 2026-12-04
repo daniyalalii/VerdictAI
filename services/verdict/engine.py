@@ -142,6 +142,8 @@ def decide(request: VerdictInput, rules: Rules) -> VerdictResult:
             weakest_dimension=weakest,
             what_would_make_go=[], what_if_reason=None,
             sensitivity=sensitivity or Sensitivity(), versions=rules.versions,
+            duplicate=request.duplicate, legal_or_safety_blocker=request.legal_or_safety_blocker,
+            blocker_evidence_id=request.blocker_evidence_id,
         )
 
     origins, platforms = independent_origins(request.evidence)

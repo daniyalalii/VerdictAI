@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: orchestrator}
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: orchestrator}
+  template:
+    metadata:
+      labels: {app: orchestrator}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: orchestrator
+          image: verdictai/orchestrator:replace-with-sha
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          ports:
+            - {name: http, containerPort: 8000}
+          env:
+            - {name: VERDICT_DATABASE, value: 'postgresql://verdictai@postgres/verdictai'}
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: {name: verdictai-postgres, key: password}
+            - {name: VERDICT_SERVICE_URL, value: 'http://verdict:8000'}
+            - {name: VERDICT_KB_URL, value: 'http://kb:8000'}
+            - {name: VERDICT_VALIDATORS_URL, value: 'http://validators:8000'}
+            - {name: VERDICT_ANALYST_URL, value: 'http://analyst:8000'}
+            - {name: VERDICT_IDEATION_URL, value: 'http://ideation:8000'}
+            - {name: VERDICT_REDIS_URL, value: 'redis://redis:6379/0'}
+            - {name: VERDICT_AGENTOPS_URL, value: 'http://agentops:8000'}
+          envFrom:
+            - configMapRef: {name: verdict-gateway-options, optional: true}
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 384Mi}

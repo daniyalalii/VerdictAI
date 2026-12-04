@@ -4,7 +4,7 @@ from hmac import compare_digest
 from secrets import token_bytes, token_urlsafe
 from uuid import uuid4
 
-from services.contracts import now
+from services.contracts import Profile, ProfileFields, now
 from services.profile.repository import Database
 
 
@@ -34,3 +34,12 @@ class Identity:
         token = token_urlsafe(32)
         self.database.create_session(token_digest(token), record[0], now() + timedelta(hours=12))
         return token
+
+    def owner(self, token: str) -> str | None:
+        return self.database.session_owner(token_digest(token))
+
+    def profile(self, user_id: str) -> Profile | None:
+        return self.database.profile(user_id)
+
+    def update_profile(self, user_id: str, fields: ProfileFields) -> Profile:
+        return self.database.update_profile(user_id, fields)

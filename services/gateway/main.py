@@ -42,7 +42,8 @@ from services.orchestrator.validation import (
     verdict_client,
     what_if_client,
 )
-from services.profile.identity import Identity, token_digest
+from services.profile.client import IdentityAccess, IdentityClient, IdentityUnavailable
+from services.profile.identity import Identity
 from services.profile.repository import Database
 
 WEB = Path(__file__).with_name("web")
@@ -145,9 +146,11 @@ def create_app(
     scout_url: str | None = None,
     analyst_url: str | None = None, ideation_url: str | None = None,
     cache_url: str | None = None, agentops_url: str | None = None,
+    external_worker: bool = False,
+    profile_url: str | None = None,
 ) -> FastAPI:
     database = Database(location)
-    identity = Identity(database)
+    identity: IdentityAccess = IdentityClient(profile_url) if profile_url else Identity(database)
     validation = Validation(
         database, verdict_client(verdict_url), knowledge_client(kb_url), scoring_client(validators_url),
         what_if_client(verdict_url), scout_client(scout_url, kb_url),
@@ -163,6 +166,10 @@ def create_app(
         yield
 
     app = FastAPI(title="VerdictAI", lifespan=lifespan)
+
+    @app.exception_handler(IdentityUnavailable)
+    async def identity_unavailable(_: Request, __: IdentityUnavailable) -> JSONResponse:
+        return JSONResponse({"detail": "Account or profile service is unavailable."}, status_code=503)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
@@ -186,7 +193,7 @@ def create_app(
     def owner(
         credential: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     ) -> str:
-        user_id = database.session_owner(token_digest(credential.credentials)) if credential else None
+        user_id = identity.owner(credential.credentials) if credential else None
         if not user_id:
             raise HTTPException(401, "Sign in first", headers={"WWW-Authenticate": "Bearer"})
         return user_id
@@ -196,6 +203,10 @@ def create_app(
         if row is None:
             raise HTTPException(404, "Run unavailable")
         return RunStatus.model_validate(row)
+
+    def enqueue(tasks: BackgroundTasks, run_id: str) -> None:
+        if not external_worker:
+            tasks.add_task(validation.run, run_id)
 
     def base_version(user_id: str, idea_id: str, version: int) -> SavedVersion:
         rows = database.versions(user_id, idea_id)
@@ -232,15 +243,15 @@ def create_app(
 
     @app.get("/profile")
     def profile(user_id: Annotated[str, Depends(owner)]) -> Profile | None:
-        return database.profile(user_id)
+        return identity.profile(user_id)
 
     @app.put("/profile")
     def update_profile(fields: ProfileFields, user_id: Annotated[str, Depends(owner)]) -> Profile:
-        return database.update_profile(user_id, fields)
+        return identity.update_profile(user_id, fields)
 
     def queue_run(idea: IdeaInput, tasks: BackgroundTasks, user_id: str, recorded: bool = False) -> RunStatus:
         limiter.check(f"validate:{user_id}", 8)
-        saved = database.profile(user_id)
+        saved = identity.profile(user_id)
         if saved is None:
             raise HTTPException(409, "Save a profile before validating an idea")
         run_id, idea_id = uuid4().hex, uuid4().hex
@@ -250,7 +261,7 @@ def create_app(
             run_id, idea_id, saved, idea.title.strip(), idea.description.strip(),
             idea.estimated_hours, replay=recorded, hosted=idea.request_hosted,
         )
-        tasks.add_task(validation.run, run_id)
+        enqueue(tasks, run_id)
         return RunStatus(run_id=run_id, idea_id=idea_id, version=1, status="queued")
 
     @app.get("/app-config")
@@ -272,14 +283,15 @@ def create_app(
         request: DiscoverInput, tasks: BackgroundTasks, user_id: Annotated[str, Depends(owner)],
     ) -> RunStatus:
         limiter.check(f"discover:{user_id}", 3)
-        profile = database.profile(user_id)
+        profile = identity.profile(user_id)
         if profile is None:
             raise HTTPException(409, "Save a profile before discovering an idea")
         run_id, idea_id = uuid4().hex, uuid4().hex
         niche = request.niche.strip() if request.niche else None
         database.create_run(run_id, idea_id, profile, "Discover", niche or "General discovery",
-                            source="generated", discovery=True)
-        tasks.add_task(discovery.run, run_id, niche)
+                            source="generated", discovery=True, niche=niche)
+        if not external_worker:
+            tasks.add_task(discovery.run, run_id, niche)
         return require_run(user_id, run_id)
 
     @app.get("/runs/{run_id}")
@@ -302,7 +314,7 @@ def create_app(
         run = require_run(user_id, run_id)
         if run.status != "awaiting_answer" or not database.answer(run_id, answer.estimated_hours):
             raise HTTPException(409, "No clarification is awaiting an answer")
-        tasks.add_task(validation.run, run_id)
+        enqueue(tasks, run_id)
         return require_run(user_id, run_id)
 
     @app.post("/runs/{run_id}/approve", status_code=202)
@@ -312,7 +324,7 @@ def create_app(
         run = require_run(user_id, run_id)
         if run.status != "awaiting_approval" or not database.approve(run_id, approval.decision):
             raise HTTPException(409, "No hosted action is awaiting approval")
-        tasks.add_task(validation.run, run_id)
+        enqueue(tasks, run_id)
         return require_run(user_id, run_id)
 
     @app.get("/runs/{run_id}/events")
@@ -381,7 +393,7 @@ def create_app(
                                      review={"dimension": challenge.dimension.value})
         if revision is None:
             raise HTTPException(409, "The idea already has a newer version")
-        tasks.add_task(validation.run, run_id)
+        enqueue(tasks, run_id)
         return ChallengeResult(
             supported=False, reason="The critic could not verify the claim against the cited quotes.",
             evidence_ids=entry.evidence_ids, revision=require_run(user_id, run_id),
@@ -408,7 +420,7 @@ def create_app(
         run_id = uuid4().hex
         if database.revision(user_id, idea_id, base.version, run_id, revised_text, estimated) is None:
             raise HTTPException(409, "The idea already has a newer version")
-        tasks.add_task(validation.run, run_id)
+        enqueue(tasks, run_id)
         return require_run(user_id, run_id)
 
     @app.get("/compare")
@@ -435,4 +447,6 @@ app = create_app(
     os.environ.get("VERDICT_IDEATION_URL"),
     os.environ.get("VERDICT_REDIS_URL"),
     os.environ.get("VERDICT_AGENTOPS_URL"),
+    os.environ.get("VERDICT_EXTERNAL_WORKER") == "1",
+    os.environ.get("VERDICT_PROFILE_URL"),
 )

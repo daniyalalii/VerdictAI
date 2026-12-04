@@ -118,6 +118,7 @@ class DimensionScore(Contract):
     reason: Text
     rubric_version: Text
     model: Text
+    prompt_version: str | None = None
 
     @model_validator(mode="after")
     def require_support(self) -> Self:
@@ -160,6 +161,7 @@ class VerdictInput(Contract):
     scores: list[DimensionScore] = Field(min_length=6, max_length=6)
     estimated_hours: Nonnegative | None
     legal_or_safety_blocker: str | None = None
+    blocker_evidence_id: str | None = None
     duplicate: Duplicate | None = None
 
     @model_validator(mode="after")
@@ -172,6 +174,8 @@ class VerdictInput(Contract):
         cited = {ref for item in self.scores for ref in item.evidence_ids}
         if self.duplicate:
             cited.add(self.duplicate.evidence_id)
+        if self.blocker_evidence_id:
+            cited.add(self.blocker_evidence_id)
         if not cited <= retrieved:
             raise ValueError("Every cited evidence ID must have been retrieved")
         return self
@@ -240,6 +244,9 @@ class VerdictResult(Contract):
     what_if_reason: str | None
     sensitivity: Sensitivity
     versions: Versions
+    duplicate: Duplicate | None = None
+    legal_or_safety_blocker: str | None = None
+    blocker_evidence_id: str | None = None
 
 
 class TraceRecord(Contract):

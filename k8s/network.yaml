@@ -11,7 +11,7 @@ metadata: {name: dns}
 spec:
   podSelector:
     matchExpressions:
-      - {key: app, operator: In, values: [gateway, evaluation, validators, scorer, scouts, tools, ingestion]}
+      - {key: app, operator: In, values: [gateway, profile, orchestrator, evaluation, validators, scorer, scouts, tools, ingestion]}
   policyTypes: [Egress]
   egress:
     - to:
@@ -50,7 +50,7 @@ spec:
     - to:
         - podSelector:
             matchExpressions:
-              - {key: app, operator: In, values: [validators, critic, scouts, analyst, ideation, agentops]}
+              - {key: app, operator: In, values: [profile, critic]}
       ports:
         - {protocol: TCP, port: 8000}
     - to:
@@ -75,7 +75,7 @@ spec:
     - from:
         - podSelector:
             matchExpressions:
-              - {key: app, operator: In, values: [gateway, evaluation]}
+              - {key: app, operator: In, values: [orchestrator, evaluation]}
       ports:
         - {protocol: TCP, port: 8000}
 ---
@@ -103,7 +103,7 @@ spec:
   ingress:
     - from:
         - podSelector:
-            matchLabels: {app: gateway}
+            matchLabels: {app: orchestrator}
       ports:
         - {protocol: TCP, port: 8000}
 ---
@@ -117,7 +117,8 @@ spec:
   ingress:
     - from:
         - podSelector:
-            matchLabels: {app: gateway}
+            matchExpressions:
+              - {key: app, operator: In, values: [gateway, profile, orchestrator]}
       ports:
         - {protocol: TCP, port: 5432}
 ---
@@ -131,7 +132,7 @@ spec:
   ingress:
     - from:
         - podSelector:
-            matchLabels: {app: gateway}
+            matchLabels: {app: orchestrator}
       ports:
         - {protocol: TCP, port: 8000}
   egress:
@@ -191,7 +192,7 @@ spec:
     - from:
         - podSelector:
             matchExpressions:
-              - {key: app, operator: In, values: [ingestion, gateway]}
+              - {key: app, operator: In, values: [ingestion, orchestrator]}
       ports:
         - {protocol: TCP, port: 8000}
   egress:
@@ -249,7 +250,7 @@ spec:
   ingress:
     - from:
         - podSelector:
-            matchLabels: {app: gateway}
+            matchLabels: {app: orchestrator}
       ports:
         - {protocol: TCP, port: 8000}
 ---
@@ -264,7 +265,7 @@ spec:
     - from:
         - podSelector:
             matchExpressions:
-              - {key: app, operator: In, values: [gateway, ingestion]}
+              - {key: app, operator: In, values: [orchestrator, ingestion]}
       ports:
         - {protocol: TCP, port: 8000}
 ---
@@ -278,6 +279,65 @@ spec:
   ingress:
     - from:
         - podSelector:
-            matchLabels: {app: gateway}
+            matchLabels: {app: orchestrator}
       ports:
         - {protocol: TCP, port: 6379}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: profile}
+spec:
+  podSelector:
+    matchLabels: {app: profile}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: gateway}
+      ports:
+        - {protocol: TCP, port: 8000}
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: {app: postgres}
+      ports:
+        - {protocol: TCP, port: 5432}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: orchestrator}
+spec:
+  podSelector:
+    matchLabels: {app: orchestrator}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [verdict, kb, validators, scouts, analyst, ideation, agentops]}
+      ports:
+        - {protocol: TCP, port: 8000}
+    - to:
+        - podSelector:
+            matchLabels: {app: postgres}
+      ports:
+        - {protocol: TCP, port: 5432}
+    - to:
+        - podSelector:
+            matchLabels: {app: redis}
+      ports:
+        - {protocol: TCP, port: 6379}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: model-runtime}
+spec:
+  podSelector:
+    matchLabels: {app: model-runtime}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: scorer}
+      ports:
+        - {protocol: TCP, port: 8080}

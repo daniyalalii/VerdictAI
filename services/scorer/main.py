@@ -21,7 +21,7 @@ def configured_service() -> ScoringService:
     if endpoint and model:
         def local_backend(messages):
             return Completion.model_validate(chat_completion(
-                endpoint, model, [item.model_dump() for item in messages], timeout=6,
+                endpoint, model, [item.model_dump() for item in messages], timeout=12,
             ))
 
         local = local_backend

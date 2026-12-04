@@ -10,14 +10,14 @@ from uuid import uuid4
 def check(base: str) -> None:
     base = base.rstrip("/")
 
-    def request(path: str, body: dict | None = None, method: str = "GET", token: str = "") -> bytes:
+    def request(path: str, body: dict | None = None, method: str = "GET", token: str = "", timeout: int = 15) -> bytes:
         headers = {"Accept": "application/json"}
         if token:
             headers["Authorization"] = "Bearer " + token
         if body is not None:
             headers["Content-Type"] = "application/json"
         data = json.dumps(body).encode() if body is not None else None
-        with urlopen(Request(base + path, data=data, headers=headers, method=method), timeout=15) as response:
+        with urlopen(Request(base + path, data=data, headers=headers, method=method), timeout=timeout) as response:
             return response.read()
 
     assert json.loads(request("/ready"))["status"] == "ok"
@@ -43,7 +43,7 @@ def check(base: str) -> None:
         "estimated_hours": 10,
     }, "POST", token))
     run_path = f"/runs/{started['run_id']}"
-    stream = request(run_path + "/events", token=token)
+    stream = request(run_path + "/events", token=token, timeout=115)
     assert b"event: trace" in stream and b"event: done" in stream
     run = json.loads(request(run_path, token=token))
     assert run["status"] == "completed", run["status"]

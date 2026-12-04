@@ -4,6 +4,8 @@ namespace: idea-validator
 resources:
   - namespace.yaml
   - gateway.yaml
+  - profile.yaml
+  - orchestrator.yaml
   - verdict.yaml
   - kb.yaml
   - validators.yaml
