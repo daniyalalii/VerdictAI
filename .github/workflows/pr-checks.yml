@@ -1,0 +1,50 @@
+name: PR checks
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Tests, lint and type checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m ruff check .
+      - run: python -m mypy services
+      - run: python -m pytest -q
+      - run: node --test tests/ui/components.test.mjs
+  images:
+    name: Build and scan (${{ matrix.module }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [gateway, verdict]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --file "services/${{ matrix.module }}/Dockerfile" --tag "verdictai/${{ matrix.module }}:${{ github.sha }}" .
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: "verdictai/${{ matrix.module }}:${{ github.sha }}"
+          severity: CRITICAL
+          exit-code: "1"
+  manifests:
+    name: Kubernetes manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+        with:
+          version: v1.34.1
+      - run: |
+          kubectl kustomize k8s | docker run --rm -i ghcr.io/yannh/kubeconform:v0.6.7 -strict -summary
