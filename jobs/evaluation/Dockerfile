@@ -8,7 +8,9 @@ RUN useradd --uid 10001 --create-home app
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY --from=build /install /usr/local
-COPY config/verdict-v1.json config/verdict-v1.json
+COPY config config
+COPY rubrics rubrics
+COPY prompts prompts
 COPY services services
 COPY eval eval
 COPY jobs/__init__.py jobs/__init__.py

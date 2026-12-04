@@ -1,0 +1,12 @@
+{
+  "version": "budgets@v1",
+  "scorer_dimensions": 6,
+  "max_estimated_input_tokens_per_attempt": 16000,
+  "max_output_tokens_per_attempt": 320,
+  "max_local_attempts": 2,
+  "max_hosted_attempts": 1,
+  "max_total_scoring_tokens": 300000,
+  "max_hosted_cost_usd": 0.50,
+  "max_searches": 2,
+  "max_evidence_items": 8
+}

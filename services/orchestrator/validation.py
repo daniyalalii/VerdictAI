@@ -2,7 +2,7 @@
 
 import json
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from time import monotonic
 from urllib.request import Request, urlopen
 
@@ -16,12 +16,26 @@ from services.contracts import (
     VerdictRequest,
     VerdictResult,
 )
+from services.critic.rules import safe_evidence
+from services.http_client import post_json
 from services.kb.index import SearchHit, SearchQuery
 from services.orchestrator.replay import replay_case
 from services.profile.repository import Database
+from services.validators.agents import AgentRun, ScoreBatch, run_agents
 from services.verdict.engine import decide, load_rules
 
 logger = logging.getLogger(__name__)
+
+
+def scoring_client(service_url: str | None) -> Callable[[ScoreBatch], Iterable[AgentRun]]:
+    if not service_url:
+        return lambda batch: run_agents(batch, None)
+
+    def score(batch: ScoreBatch) -> Iterable[AgentRun]:
+        text = post_json(service_url.rstrip("/") + "/score-batch", batch.model_dump_json(), 45)
+        return [AgentRun.model_validate(item) for item in json.loads(text)]
+
+    return score
 
 
 def knowledge_client(service_url: str | None) -> Callable[[str], list[Evidence]]:
@@ -61,10 +75,12 @@ class Validation:
     def __init__(
         self, database: Database, verdict: Callable[[VerdictInput], VerdictResult],
         search: Callable[[str], list[Evidence]],
+        score: Callable[[ScoreBatch], Iterable[AgentRun]],
     ):
         self.database = database
         self.verdict = verdict
         self.search = search
+        self.score = score
 
     def trace(self, record: TraceRecord) -> None:
         self.database.add_trace(record)
@@ -77,6 +93,7 @@ class Validation:
         if not self.database.claim_run(run_id):
             return
         start = monotonic()
+        step_id = 1
         try:
             self.trace(TraceRecord(run_id=run_id, step_id=1, agent="intake", kind="decision",
                                    output={"profile_version": profile.version}))
@@ -88,29 +105,59 @@ class Validation:
                     public_evidence = self.search(query)
                 except (OSError, ValueError):
                     retrieval_error = "Evidence service unavailable."
-            case = replay_case(run_id, idea_id, profile) if replay else VerdictInput(
-                run_id=run_id, idea_id=idea_id, version=1, profile=profile, evidence=public_evidence,
-                estimated_hours=estimated_hours,
-                scores=[
-                    DimensionScore(
-                        dimension=dimension, score=None, confidence=0, evidence_ids=[],
-                        features={"n_sources": len(public_evidence)},
-                        reason=("No scorer has evaluated the retrieved evidence." if public_evidence
-                                else "No public evidence was retrieved."),
-                        rubric_version=f"{dimension}@v1", model="none",
-                    )
-                    for dimension in Dimension
-                ],
-            )
+            recorded = replay_case(run_id, idea_id, profile) if replay else None
+            records, blocked = safe_evidence(public_evidence)
+            step_id += 1
             self.trace(TraceRecord(
-                run_id=run_id, step_id=2, parent_step=1, agent="evidence", kind="tool_call",
+                run_id=run_id, step_id=step_id, parent_step=1, agent="evidence", kind="tool_call",
                 tool="recorded_example" if replay else "search_kb",
-                output={"retrieved": len(case.evidence), "synthetic": replay},
+                output={"retrieved": len(recorded.evidence if recorded else records), "synthetic": replay,
+                        "blocked_injections": blocked},
                 latency_ms=(monotonic() - started_search) * 1000, error=retrieval_error,
             ))
+            if recorded is None:
+                scored: dict[Dimension, DimensionScore] = {}
+                if records:
+                    try:
+                        for agent in self.score(ScoreBatch(
+                            idea=query[:4000], profile=profile, evidence=records, estimated_hours=estimated_hours,
+                        )):
+                            scored.update({score.dimension: score for score in agent.scores})
+                            step_id += 1
+                            self.trace(TraceRecord(
+                                run_id=run_id, step_id=step_id, parent_step=2, agent=agent.agent,
+                                kind="llm_call", tool="score", tokens_in=agent.tokens_in, tokens_out=agent.tokens_out,
+                                cost_usd=agent.cost_usd, latency_ms=agent.latency_ms, retries=agent.retries,
+                                model=next((item.model for item in agent.scores if item.model != "none"), None),
+                                error=agent.error,
+                                output={"fallback": agent.fallback, "prompt_version": "scoring@v1"},
+                            ))
+                    except (ValueError, OSError):
+                        step_id += 1
+                        self.trace(TraceRecord(
+                            run_id=run_id, step_id=step_id, parent_step=2, agent="validators",
+                            kind="tool_call", tool="score_batch", error="Validation agents unavailable.",
+                        ))
+                case = VerdictInput(
+                    run_id=run_id, idea_id=idea_id, version=1, profile=profile, evidence=records,
+                    estimated_hours=estimated_hours,
+                    scores=[
+                        scored.get(dimension) or DimensionScore(
+                            dimension=dimension, score=None, confidence=0, evidence_ids=[],
+                            features={"n_sources": len(records)},
+                            reason=("No score was available for this dimension." if records
+                                    else "No public evidence was retrieved."),
+                            rubric_version=f"{dimension}@v1", model="none",
+                        )
+                        for dimension in Dimension
+                    ],
+                )
+            else:
+                case = recorded
             verdict = self.verdict(case)
+            step_id += 1
             self.trace(TraceRecord(
-                run_id=run_id, step_id=3, parent_step=2, agent="verdict_engine", kind="decision",
+                run_id=run_id, step_id=step_id, parent_step=2, agent="verdict_engine", kind="decision",
                 input={"evidence_count": len(case.evidence)}, output={"verdict": verdict.verdict.value},
                 latency_ms=(monotonic() - start) * 1000,
             ))
@@ -119,7 +166,7 @@ class Validation:
             logger.error("Validation run %s failed (%s)", run_id, type(error).__name__)
             try:
                 self.trace(TraceRecord(
-                    run_id=run_id, step_id=4, agent="orchestrator", kind="decision",
+                    run_id=run_id, step_id=step_id + 1, agent="orchestrator", kind="decision",
                     error="Validation could not complete.", latency_ms=(monotonic() - start) * 1000,
                 ))
             finally:

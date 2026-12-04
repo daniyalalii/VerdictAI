@@ -1,3 +1,9 @@
+x-http-health: &http-health
+  test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=2)"]
+  interval: 5s
+  timeout: 3s
+  retries: 5
+
 services:
   gateway:
     build:
@@ -10,6 +16,7 @@ services:
       PGPASSWORD: "${POSTGRES_PASSWORD:?Set a local Postgres password in .env}"
       VERDICT_SERVICE_URL: "http://verdict:8000"
       VERDICT_KB_URL: "http://kb:8000"
+      VERDICT_VALIDATORS_URL: "http://validators:8000"
       VERDICT_REPLAY_ENABLED: "${VERDICT_REPLAY_ENABLED:-0}"
     depends_on:
       postgres:
@@ -17,6 +24,8 @@ services:
       verdict:
         condition: service_healthy
       kb:
+        condition: service_healthy
+      validators:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=2)"]
@@ -43,6 +52,29 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+  validators:
+    build:
+      context: .
+      dockerfile: services/validators/Dockerfile
+    environment:
+      VERDICT_SCORER_URL: "http://scorer:8000"
+    depends_on:
+      scorer:
+        condition: service_healthy
+    healthcheck: *http-health
+  scorer:
+    build:
+      context: .
+      dockerfile: services/scorer/Dockerfile
+    environment:
+      VERDICT_MODEL_ENDPOINT: "${VERDICT_MODEL_ENDPOINT:-}"
+      VERDICT_MODEL_ID: "${VERDICT_MODEL_ID:-}"
+    healthcheck: *http-health
+  critic:
+    build:
+      context: .
+      dockerfile: services/critic/Dockerfile
+    healthcheck: *http-health
   postgres:
     image: postgres:16.10-bookworm
     environment:

@@ -11,7 +11,7 @@ metadata: {name: dns}
 spec:
   podSelector:
     matchExpressions:
-      - {key: app, operator: In, values: [gateway, evaluation]}
+      - {key: app, operator: In, values: [gateway, evaluation, validators, scorer]}
   policyTypes: [Egress]
   egress:
     - to:
@@ -45,6 +45,12 @@ spec:
     - to:
         - podSelector:
             matchLabels: {app: kb}
+      ports:
+        - {protocol: TCP, port: 8000}
+    - to:
+        - podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [validators, critic]}
       ports:
         - {protocol: TCP, port: 8000}
     - to:
@@ -109,3 +115,57 @@ spec:
             matchLabels: {app: gateway}
       ports:
         - {protocol: TCP, port: 5432}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: validators}
+spec:
+  podSelector:
+    matchLabels: {app: validators}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: gateway}
+      ports:
+        - {protocol: TCP, port: 8000}
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: {app: scorer}
+      ports:
+        - {protocol: TCP, port: 8000}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: scorer}
+spec:
+  podSelector:
+    matchLabels: {app: scorer}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: validators}
+      ports:
+        - {protocol: TCP, port: 8000}
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: {app: model-runtime}
+      ports:
+        - {protocol: TCP, port: 8080}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: critic}
+spec:
+  podSelector:
+    matchLabels: {app: critic}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: gateway}
+      ports:
+        - {protocol: TCP, port: 8000}

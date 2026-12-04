@@ -6,5 +6,8 @@ resources:
   - gateway.yaml
   - verdict.yaml
   - kb.yaml
+  - validators.yaml
+  - scorer.yaml
+  - critic.yaml
   - postgres.yaml
   - network.yaml
