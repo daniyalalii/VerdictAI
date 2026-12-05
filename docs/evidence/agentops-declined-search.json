@@ -1,0 +1,277 @@
+{
+  "captured_utc": "2026-12-05T14:47:17.664689+00:00",
+  "sample": "synthetic inputs on the deployed Kubernetes release",
+  "run_ids": [
+    "d447ded3e28e4299aee0fa6f903a7dca",
+    "18c4559f04414925896ec3b028cb820a"
+  ],
+  "declined_approvals": [
+    {
+      "run_id": "d447ded3e28e4299aee0fa6f903a7dca",
+      "estimated_requests": 11,
+      "estimated_usd": 0.0
+    },
+    {
+      "run_id": "18c4559f04414925896ec3b028cb820a",
+      "estimated_requests": 11,
+      "estimated_usd": 0.0
+    }
+  ],
+  "identity_retries": [],
+  "traces": {
+    "d447ded3e28e4299aee0fa6f903a7dca": [
+      {
+        "run_id": "d447ded3e28e4299aee0fa6f903a7dca",
+        "step_id": 1,
+        "parent_step": null,
+        "agent": "intake",
+        "kind": "decision",
+        "tool": null,
+        "input": {},
+        "output": {
+          "profile_version": 1
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 0.0,
+        "retries": 0,
+        "model": null,
+        "cache_hit": false,
+        "error": null,
+        "ts": "2026-12-05T14:47:04.789356Z"
+      },
+      {
+        "run_id": "d447ded3e28e4299aee0fa6f903a7dca",
+        "step_id": 2,
+        "parent_step": 1,
+        "agent": "evidence",
+        "kind": "tool_call",
+        "tool": "search_kb",
+        "input": {},
+        "output": {
+          "retrieved": 0,
+          "synthetic": false,
+          "blocked_injections": 0
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 513.0176720012969,
+        "retries": 0,
+        "model": null,
+        "cache_hit": false,
+        "error": null,
+        "ts": "2026-12-05T14:47:05.706786Z"
+      },
+      {
+        "run_id": "d447ded3e28e4299aee0fa6f903a7dca",
+        "step_id": 3,
+        "parent_step": 2,
+        "agent": "orchestrator",
+        "kind": "decision",
+        "tool": null,
+        "input": {},
+        "output": {
+          "paused": true,
+          "question": null,
+          "estimate_usd": 0,
+          "approval_action": "deep_search",
+          "estimate_requests": 11
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 0.0,
+        "retries": 0,
+        "model": null,
+        "cache_hit": false,
+        "error": null,
+        "ts": "2026-12-05T14:47:05.955813Z"
+      },
+      {
+        "run_id": "d447ded3e28e4299aee0fa6f903a7dca",
+        "step_id": 4,
+        "parent_step": 1,
+        "agent": "evidence",
+        "kind": "tool_call",
+        "tool": "reuse_search",
+        "input": {},
+        "output": {
+          "retrieved": 0,
+          "synthetic": false,
+          "blocked_injections": 0
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 6.812223000451922,
+        "retries": 0,
+        "model": null,
+        "cache_hit": true,
+        "error": null,
+        "ts": "2026-12-05T14:47:08.632883Z"
+      },
+      {
+        "run_id": "d447ded3e28e4299aee0fa6f903a7dca",
+        "step_id": 5,
+        "parent_step": 4,
+        "agent": "verdict_engine",
+        "kind": "decision",
+        "tool": null,
+        "input": {
+          "evidence_count": 0
+        },
+        "output": {
+          "verdict": "INSUFFICIENT_EVIDENCE"
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 1102.355285998783,
+        "retries": 0,
+        "model": null,
+        "cache_hit": false,
+        "error": null,
+        "ts": "2026-12-05T14:47:09.373177Z"
+      }
+    ],
+    "18c4559f04414925896ec3b028cb820a": [
+      {
+        "run_id": "18c4559f04414925896ec3b028cb820a",
+        "step_id": 1,
+        "parent_step": null,
+        "agent": "intake",
+        "kind": "decision",
+        "tool": null,
+        "input": {},
+        "output": {
+          "profile_version": 1
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 0.0,
+        "retries": 0,
+        "model": null,
+        "cache_hit": false,
+        "error": null,
+        "ts": "2026-12-05T14:47:12.872108Z"
+      },
+      {
+        "run_id": "18c4559f04414925896ec3b028cb820a",
+        "step_id": 2,
+        "parent_step": 1,
+        "agent": "evidence",
+        "kind": "tool_call",
+        "tool": "search_kb",
+        "input": {},
+        "output": {
+          "retrieved": 0,
+          "synthetic": false,
+          "blocked_injections": 0
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 212.07775099901482,
+        "retries": 0,
+        "model": null,
+        "cache_hit": true,
+        "error": null,
+        "ts": "2026-12-05T14:47:13.536749Z"
+      },
+      {
+        "run_id": "18c4559f04414925896ec3b028cb820a",
+        "step_id": 3,
+        "parent_step": 2,
+        "agent": "orchestrator",
+        "kind": "decision",
+        "tool": null,
+        "input": {},
+        "output": {
+          "paused": true,
+          "question": null,
+          "estimate_usd": 0,
+          "approval_action": "deep_search",
+          "estimate_requests": 11
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 0.0,
+        "retries": 0,
+        "model": null,
+        "cache_hit": false,
+        "error": null,
+        "ts": "2026-12-05T14:47:13.736590Z"
+      },
+      {
+        "run_id": "18c4559f04414925896ec3b028cb820a",
+        "step_id": 4,
+        "parent_step": 1,
+        "agent": "evidence",
+        "kind": "tool_call",
+        "tool": "reuse_search",
+        "input": {},
+        "output": {
+          "retrieved": 0,
+          "synthetic": false,
+          "blocked_injections": 0
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 0.732549000531435,
+        "retries": 0,
+        "model": null,
+        "cache_hit": true,
+        "error": null,
+        "ts": "2026-12-05T14:47:15.321900Z"
+      },
+      {
+        "run_id": "18c4559f04414925896ec3b028cb820a",
+        "step_id": 5,
+        "parent_step": 4,
+        "agent": "verdict_engine",
+        "kind": "decision",
+        "tool": null,
+        "input": {
+          "evidence_count": 0
+        },
+        "output": {
+          "verdict": "INSUFFICIENT_EVIDENCE"
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 717.028693001339,
+        "retries": 0,
+        "model": null,
+        "cache_hit": true,
+        "error": null,
+        "ts": "2026-12-05T14:47:15.722347Z"
+      }
+    ]
+  },
+  "dashboard": {
+    "sample_size": 10,
+    "spend_usd": 0.0,
+    "cost_per_verdict_usd": 0.0,
+    "verdicts": {
+      "INSUFFICIENT_EVIDENCE": 2
+    },
+    "average_latency_ms": {
+      "verdict_engine": 909.691989500061,
+      "evidence": 183.16004875032377,
+      "orchestrator": 0.0,
+      "intake": 0.0
+    },
+    "cache_hit_rate": 0.6666666666666666,
+    "fallbacks": 0,
+    "blocked_injections": 0,
+    "approvals": {
+      "decline": 2
+    }
+  }
+}

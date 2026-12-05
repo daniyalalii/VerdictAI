@@ -11,7 +11,9 @@ python -m pip install -r requirements.txt
 python -m uvicorn services.gateway.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000`. Register, save a profile and submit an idea. The local database is `var/verdictai.sqlite3`. To enable the synthetic worked example, set `VERDICT_REPLAY_ENABLED=1` before launching the server. For the 70.5 Portfolio example, use 10 hours per week, 10 weeks and a team of two. Reducing the team to one yields NO-GO for the same 160-hour idea.
+Open `http://127.0.0.1:8000`. Register, save a profile and submit an idea. The local database is `var/verdictai.sqlite3`.
+
+To try the synthetic worked example, set `VERDICT_REPLAY_ENABLED=1` before launching the server. Save a **Portfolio** profile with **10 hours per week**, **10 weeks** and a **team of two**. Select **Try the synthetic worked example** under Validate. The Practice project feedback queue returns **GO**, **Borderline** stability and **70.5 / 100**, with six dimension scores. Save the same profile with a team of one and replay it to get **NO-GO** for the same 160-hour idea. The replay uses recorded scores and mock citations.
 
 ## Compose
 
@@ -43,4 +45,4 @@ kubectl kustomize k8s
 
 Public APIs include `/auth/register`, `/auth/login`, `/profile`, `/discover`, `/validate`, `/runs/{id}`, `/runs/{id}/events`, `/runs/{id}/answer`, `/runs/{id}/approve`, `/ideas`, `/ideas/{id}/versions`, `/ideas/{id}/challenge`, `/ideas/{id}/whatif`, `/compare` and `/metrics`. Compare takes two run IDs as `left` and `right`. OpenAPI is available at `/openapi.json`. M11 exposes `/verdict` and `/whatif` internally.
 
-See [the implementation plan](docs/implementation-plan.md), [the requirements checklist](docs/requirements-checklist.md), [test-cluster and pipeline setup](docs/test-cluster.md), and [model training instructions](docs/model-training.md).
+Start with the [teammate handoff](REMAINING_WORK.md) to complete the remaining grading work. See the [implementation plan](docs/implementation-plan.md), [requirements checklist](docs/requirements-checklist.md), [test-cluster and pipeline setup](docs/test-cluster.md), and [model training instructions](docs/model-training.md) for details.

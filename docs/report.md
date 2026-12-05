@@ -44,7 +44,7 @@ The separate calibration command computes before/after holdout confusion matrice
 
 The official-API adapters target Hacker News, GitHub and Product Hunt. Activation requires verified source policies and any applicable public API token. Cards link back to their public sources. Hybrid search combines BM25 and hashed word/trigram vectors with a reranker, independent origins and source, date and niche filters.
 
-The 21-query synthetic fixture measured Recall@3 and MRR@5 of 1.0. The public exporter writes cards, a citation-preserving index and checksummed coverage. A separate evaluator checks human-authored queries, relevance labels and the stored baseline. The live card counts, 1,500-card public snapshot and human relevance judgments are pending.
+The 21-query synthetic fixture measured Recall@3 and MRR@5 of 1.0. A GitHub metadata pilot indexed 579 cards, added zero on repeat import and returned citations for six smoke queries. The checksummed export records coverage. The 1,500-card snapshot and human relevance judgments are pending.
 
 ## Scoring and LoRA
 
@@ -54,7 +54,7 @@ Training tooling targets Qwen2.5-1.5B-Instruct with LoRA rank 16, alpha 32, lear
 
 ## AgenticOps evidence
 
-The application stores structured events, latency, costs, cache hits, fallbacks, approvals and blocked instructions. It mirrors redacted records to a trace volume and records replay inputs for M11. The ingestion job reports coverage, freshness and verdict distribution change. The 11 synthetic checks cover the worked example, thin evidence, malformed JSON, poisoned or empty sources, timeout, and rejection of a Discover proposal when an independent source confirms the feature already exists.
+Trace events record latency, cost, caching, fallbacks, approvals and blocked instructions. The ingestion job reports coverage, freshness and drift. The 11 synthetic checks include malformed JSON, poisoned and empty evidence, and timeouts. Two deployed runs declined up to 11 search requests each, reused evidence and completed with zero spend.
 
 <!-- page -->
 
@@ -62,18 +62,18 @@ The application stores structured events, latency, costs, cache hits, fallbacks,
 
 ## CI/CD
 
-The GitHub Actions PR gate requires lint, types, tests, synthetic regressions, image scans, schema checks and a Compose smoke test. The public retrieval gate rebuilds the index and checks the baseline when approved cards and labels are available.
+Main requires one review and the PR quality gate. Actions run 47507439858 passed all 16 image builds and critical scans, schema checks, Compose and tests. The deliberate failure blocked run 47504984870. Approved-corpus retrieval awaits cards and labels.
 
-Jenkins builds and tags images by commit SHA, verifies the evaluation image, pushes to the registry, deploys the test release, then runs a gateway smoke test and an evaluation Job. The ingestion schedule updates after both checks pass. Local script tests verify rollback to preceding deployment revisions on failure and scaling to zero when there is no preceding release. The nightly job evaluates the deployed SHA and archives its JSON.
+Jenkins published 16 images and passed rollout, smoke and evaluation with the local startup-probe fixes. An unavailable gateway image caused a failed build. Jenkins restored the previous SHA and passed smoke and evaluation. Nightly build 4 archived 11 passing synthetic checks.
 
 ## Kubernetes
 
-A single ingress routes traffic to M1 in idea-validator. Internal services use scoped policies and non-root containers. PostgreSQL, corpus vectors and traces use persistent volumes. The gateway uses an HPA. Serving deployments specify maxUnavailable zero. Only M5 has public HTTPS egress. The offline model import verifies the released GGUF checksum before handing it to the internal runtime.
+Calico release 0f29e1c passed ingress smoke and Job evaluation-20261205110516-221. The gateway served during a missing-image rollout, then returned to the original SHA at revision 3. M5 reached the probe endpoint, and the gateway was blocked. PostgreSQL and traces use persistent volumes.
 
 ## Local checks and limits
 
-Local Python and JavaScript tests, lint, type checking, loopback smoke, Kubernetes rendering and Compose configuration passed. Docker daemon, Jenkins, registry, Kubernetes credentials and live GitHub access were unavailable from the implementation session. Resource requests and limits are starting estimates. Measure them with kubectl top under representative load before reporting production values.
+Local verification passed 63 Python tests, six UI tests and 11 synthetic release checks. Compose verified PostgreSQL citations and Redis invalidation. Kubernetes completed 18 synthetic workflows across three users with a p95 of 10.16 s. The HPA reached three ready gateway replicas. Production sizing awaits corpus and scorer traffic.
 
 ## Submission evidence still needed
 
-Obtain the two students' verified contributions and signatures, linked issues and PR reviews, intentional conflict evidence, live source and model evaluations, protected-branch screenshots, green and failing Actions and Jenkins runs, rollout and rollback evidence, and product and observability screenshots. See the project requirements checklist for the tracking record.
+Collect student reviews and signatures, conflict evidence, public corpus and model results, and delivery evidence from the reviewed Git revision. Capture CI, cluster, product and trace screenshots. The evidence register links completed checks.

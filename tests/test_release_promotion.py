@@ -119,6 +119,8 @@ def test_ingestion_schedule_only_changes_after_successful_release(tmp_path, mode
     assert "schedule-dry-run" in events
     if mode == "success":
         assert result.returncode == 0, result.stderr
+        assert events.index("ready statefulset/postgres") < events.index("ready deployment/gateway")
+        assert events.index("ready deployment/redis") < events.index("ready deployment/gateway")
         assert events.index("schedule-promoted") > events.index("evaluated") > events.index("smoke-passed")
         schedule = (tmp_path / "published-schedule.yaml").read_text(encoding="utf-8")
         assert "suspend: false" in schedule and f"image: {REGISTRY}/ingestion:{SHA}" in schedule

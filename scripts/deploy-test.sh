@@ -58,8 +58,10 @@ tr -d '\r' < k8s/jobs/ingestion.yaml | sed \
 kubectl apply --dry-run=server -f "$scheduled"
 
 rollout() {
+    kubectl -n "$namespace" rollout status statefulset/postgres --timeout=240s || return 1
+    kubectl -n "$namespace" rollout status deployment/redis --timeout=240s || return 1
     for module in $modules; do
-        kubectl -n "$namespace" rollout status "deployment/$module" --timeout=120s || return 1
+        kubectl -n "$namespace" rollout status "deployment/$module" --timeout=240s || return 1
     done
 }
 

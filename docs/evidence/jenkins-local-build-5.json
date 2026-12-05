@@ -1,0 +1,41 @@
+{
+  "controller": "local isolated Jenkins 2.580.3",
+  "build": 5,
+  "sha": "0f29e1c0ba4ad8a1084c19698679623b82830824",
+  "result": "FAILURE",
+  "images_built": 16,
+  "images_sent_to_registry": 0,
+  "events": [
+    "[2026-12-05T12:56:22.881Z] Error response from daemon: Get \"https://localhost:15001/v2/\": net/http: request canceled while waiting for connection (Client.Timeout exceeded while awaiting headers)",
+    "Stage \"Deploy and smoke test\" skipped due to earlier failure(s)",
+    "Finished: FAILURE"
+  ],
+  "artifacts": {
+    "delivery-evaluation.json": {
+      "engine": "m11@v1",
+      "data": "synthetic",
+      "checks": {
+        "worked_verdict": true,
+        "worked_total": true,
+        "worked_borderline": true,
+        "fit_changes_verdict": true,
+        "thin_abstains": true,
+        "retrieval_gate": true,
+        "invalid_json_retried_and_abstained": true,
+        "poisoned_quote_blocked": true,
+        "empty_source_handled": true,
+        "timeout_retried_and_abstained": true,
+        "discover_rejects_proved_duplicate": true
+      },
+      "passed": true,
+      "retrieval": {
+        "queries": 21,
+        "data": "synthetic",
+        "index_version": "hashed-word-trigram@v1",
+        "recall_at_3": 1.0,
+        "mrr_at_5": 1.0,
+        "missed_at_5": []
+      }
+    }
+  }
+}

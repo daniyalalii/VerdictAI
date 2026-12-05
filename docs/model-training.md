@@ -16,11 +16,12 @@ The draft step invokes the authorised M5 hosted provider and can incur charges. 
 
 ## GPU run and evaluation
 
-The baseline is the 1.5B instruction checkpoint. Use its exact upstream revision and archive the generated training.json with measurements and settings. The script applies rank-16 LoRA to the attention projections, masks prompt tokens in the loss and merges the fitted adapter after selecting by validation loss. [Qwen checkpoint](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) [PEFT LoRA and merging](https://huggingface.co/docs/peft/main/en/conceptual_guides/lora)
+The baseline is `Qwen/Qwen2.5-1.5B-Instruct` at revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`. Use the same revision when serving the base model for comparison. Archive the generated `training.json` with measured loss and settings. The script applies rank-16 LoRA to the attention projections, masks prompt tokens in the loss and merges the fitted adapter after selecting by validation loss. [Pinned Qwen checkpoint](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306) · [PEFT LoRA and merging](https://huggingface.co/docs/peft/main/en/conceptual_guides/lora)
 
 ```sh
 python -m pip install -r requirements.txt -r jobs/finetune/requirements-train.txt
-python -m jobs.finetune.train scorer-dataset.jsonl --verdict-labels verdict-labels.json --revision MODEL_COMMIT_SHA --output var/trained-scorer
+python -m jobs.finetune.train scorer-dataset.jsonl --verdict-labels verdict-labels.json \
+  --revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306 --output var/trained-scorer
 python -m jobs.finetune.compare scorer-dataset.jsonl --verdict-labels verdict-labels.json \
   --base-endpoint http://127.0.0.1:8100/v1/chat/completions --base-model BASE_MODEL_ID \
   --tuned-endpoint http://127.0.0.1:8101/v1/chat/completions --tuned-model TUNED_MODEL_ID \

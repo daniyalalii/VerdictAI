@@ -1,0 +1,166 @@
+{
+  "captured_utc": "2026-12-05T11:24:30.360257+00:00",
+  "sample": "synthetic inputs on the deployed Kubernetes release",
+  "run_ids": [
+    "ffc0e519e0254da9bb83cbd04f94bab5",
+    "b97ef761a8e0447da2aee73a4c993db1"
+  ],
+  "declined_approvals": [],
+  "traces": {
+    "ffc0e519e0254da9bb83cbd04f94bab5": [
+      {
+        "run_id": "ffc0e519e0254da9bb83cbd04f94bab5",
+        "step_id": 1,
+        "parent_step": null,
+        "agent": "intake",
+        "kind": "decision",
+        "tool": null,
+        "input": {},
+        "output": {
+          "profile_version": 1
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 0.0,
+        "retries": 0,
+        "model": null,
+        "cache_hit": false,
+        "error": null,
+        "ts": "2026-12-05T11:24:18.455197Z"
+      },
+      {
+        "run_id": "ffc0e519e0254da9bb83cbd04f94bab5",
+        "step_id": 2,
+        "parent_step": 1,
+        "agent": "evidence",
+        "kind": "tool_call",
+        "tool": "search_kb",
+        "input": {},
+        "output": {
+          "retrieved": 0,
+          "synthetic": false,
+          "blocked_injections": 0
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 1103.1781840010808,
+        "retries": 0,
+        "model": null,
+        "cache_hit": false,
+        "error": null,
+        "ts": "2026-12-05T11:24:19.840805Z"
+      },
+      {
+        "run_id": "ffc0e519e0254da9bb83cbd04f94bab5",
+        "step_id": 3,
+        "parent_step": 2,
+        "agent": "verdict_engine",
+        "kind": "decision",
+        "tool": null,
+        "input": {
+          "evidence_count": 0
+        },
+        "output": {
+          "verdict": "INSUFFICIENT_EVIDENCE"
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 3976.9576090002374,
+        "retries": 0,
+        "model": null,
+        "cache_hit": false,
+        "error": null,
+        "ts": "2026-12-05T11:24:21.485009Z"
+      }
+    ],
+    "b97ef761a8e0447da2aee73a4c993db1": [
+      {
+        "run_id": "b97ef761a8e0447da2aee73a4c993db1",
+        "step_id": 1,
+        "parent_step": null,
+        "agent": "intake",
+        "kind": "decision",
+        "tool": null,
+        "input": {},
+        "output": {
+          "profile_version": 1
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 0.0,
+        "retries": 0,
+        "model": null,
+        "cache_hit": false,
+        "error": null,
+        "ts": "2026-12-05T11:24:25.860037Z"
+      },
+      {
+        "run_id": "b97ef761a8e0447da2aee73a4c993db1",
+        "step_id": 2,
+        "parent_step": 1,
+        "agent": "evidence",
+        "kind": "tool_call",
+        "tool": "search_kb",
+        "input": {},
+        "output": {
+          "retrieved": 0,
+          "synthetic": false,
+          "blocked_injections": 0
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 377.2879269999976,
+        "retries": 0,
+        "model": null,
+        "cache_hit": true,
+        "error": null,
+        "ts": "2026-12-05T11:24:26.668158Z"
+      },
+      {
+        "run_id": "b97ef761a8e0447da2aee73a4c993db1",
+        "step_id": 3,
+        "parent_step": 2,
+        "agent": "verdict_engine",
+        "kind": "decision",
+        "tool": null,
+        "input": {
+          "evidence_count": 0
+        },
+        "output": {
+          "verdict": "INSUFFICIENT_EVIDENCE"
+        },
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 2221.231945999534,
+        "retries": 0,
+        "model": null,
+        "cache_hit": true,
+        "error": null,
+        "ts": "2026-12-05T11:24:27.640826Z"
+      }
+    ]
+  },
+  "dashboard": {
+    "sample_size": 6,
+    "spend_usd": 0.0,
+    "cost_per_verdict_usd": 0.0,
+    "verdicts": {
+      "INSUFFICIENT_EVIDENCE": 2
+    },
+    "average_latency_ms": {
+      "verdict_engine": 3099.094777499886,
+      "evidence": 740.2330555005392,
+      "intake": 0.0
+    },
+    "cache_hit_rate": 0.5,
+    "fallbacks": 0,
+    "blocked_injections": 0,
+    "approvals": {}
+  }
+}
