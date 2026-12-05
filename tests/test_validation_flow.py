@@ -13,6 +13,7 @@ from services.orchestrator.validation import (
     verdict_client,
     what_if_client,
 )
+from services.profile import client as profile_client
 from services.profile.repository import Database
 from services.scorer.service import ScoringService
 from services.scoring_contracts import Completion
@@ -40,6 +41,27 @@ def account(client, email):
     reply = client.post("/auth/login", json=credentials)
     assert reply.status_code == 200
     return {"Authorization": "Bearer " + reply.json()["access_token"]}
+
+
+def test_gateway_allows_time_for_password_checks_without_retrying(tmp_path, monkeypatch):
+    attempts = []
+
+    def profile_response(url, body, timeout):
+        path = url.removeprefix("http://profile")
+        attempts.append(path)
+        if path == "/session":
+            assert timeout == 3
+            return '{"user_id":null}'
+        if timeout < 4:
+            raise TimeoutError
+        return {"/register": '{"registered":true}', "/login": '{"token":"test-token"}'}[path]
+
+    monkeypatch.setattr(profile_client, "post_json", profile_response)
+    with TestClient(create_app(str(tmp_path / "state.sqlite3"), profile_url="http://profile")) as client:
+        headers = account(client, "student@example.com")
+        assert headers == {"Authorization": "Bearer test-token"}
+        assert client.get("/profile", headers=headers).status_code == 401
+    assert attempts == ["/register", "/login", "/session"]
 
 
 def test_profile_to_verdict_history_and_comparison(client):
