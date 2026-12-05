@@ -4,11 +4,11 @@ Record the actual commit SHA, PR, Jenkins build or Kubernetes Job with each capt
 
 | Evidence | Capture point and caption | Status |
 | --- | --- | --- |
-| Branch protection | Main requires a pull request, teammate approval and the PR quality gate. | GitHub reports main protected and its required-check list empty. Final rules and screenshot pending. |
+| Branch protection | Main requires a pull request, teammate approval and the PR quality gate. | API readback confirms one approval, the GitHub Actions gate, enforcement for admins, and disabled force pushes and deletion. Screenshot pending. |
 | Reviewed PR | Linked issue and reviewed task branch with all required Actions checks. | [Collector PR 2](https://github.com/daniyalalii/VerdictAI/pull/2) links [issue 1](https://github.com/daniyalalii/VerdictAI/issues/1). Teammate review pending. |
 | Intentional conflict | Task PR shows the two conflicting edits and the resolved result. | Awaiting team exercise |
-| Actions green | A PR passes unit, UI, retrieval, image, schema and integration checks. | [First run](https://github.com/daniyalalii/VerdictAI/actions/runs/47500170326) passed tests, schema and Compose. Image scans await a rerun with the pinned action. |
-| Actions failure | A PR check fails and blocks the quality gate. | [Disposable PR run](https://github.com/daniyalalii/VerdictAI/actions/runs/47504984870) failed. Screenshot pending. |
+| Actions green | A PR passes unit, UI, retrieval, image, schema and integration checks. | [Pinned-scanner run](https://github.com/daniyalalii/VerdictAI/actions/runs/47505323172) passed tests, schema, Compose and all image builds. The critical-image scans failed. |
+| Actions failure | A PR check fails and blocks the quality gate. | [Disposable PR run](https://github.com/daniyalalii/VerdictAI/actions/runs/47504984870) shows the deliberate pytest assertion failure and failed gate. Screenshot pending. |
 | Jenkins green | Full SHA builds, publishes, rolls out, passes smoke and archives evaluation. | Awaiting test registry and cluster |
 | Jenkins failure | A controlled rehearsal fails and Jenkins blocks promotion or restores the preceding release. | Awaiting Jenkins rehearsal |
 | Cluster workloads | Pods, Jobs and services are shown under idea-validator. | Awaiting cluster |
