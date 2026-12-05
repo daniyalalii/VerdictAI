@@ -43,11 +43,17 @@ spec:
                 secretKeyRef: {name: verdictai-postgres, key: password}
           volumeMounts:
             - {name: data, mountPath: /var/lib/postgresql/data}
+          startupProbe:
+            exec: {command: ["pg_isready", "-h", "127.0.0.1", "-U", "verdictai", "-d", "verdictai"]}
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 24
           readinessProbe:
             exec: {command: ["pg_isready", "-U", "verdictai", "-d", "verdictai"]}
+            timeoutSeconds: 5
           livenessProbe:
             exec: {command: ["pg_isready", "-U", "verdictai", "-d", "verdictai"]}
-            initialDelaySeconds: 20
+            timeoutSeconds: 5
           resources:
             requests: {cpu: 100m, memory: 128Mi}
             limits: {cpu: 500m, memory: 512Mi}

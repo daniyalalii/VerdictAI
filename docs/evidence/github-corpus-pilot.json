@@ -1,0 +1,95 @@
+{
+  "collected_utc": "2026-12-05T15:09:48.030247+00:00",
+  "source": "github",
+  "topics": [
+    {
+      "topic": "accessibility",
+      "returned": 50,
+      "new_cards": 50
+    },
+    {
+      "topic": "education",
+      "returned": 50,
+      "new_cards": 50
+    },
+    {
+      "topic": "civic-tech",
+      "returned": 50,
+      "new_cards": 50
+    },
+    {
+      "topic": "developer-tools",
+      "returned": 50,
+      "new_cards": 50
+    },
+    {
+      "topic": "personal-finance",
+      "returned": 50,
+      "new_cards": 50
+    },
+    {
+      "topic": "healthcare",
+      "returned": 50,
+      "new_cards": 50
+    },
+    {
+      "topic": "open-data",
+      "returned": 50,
+      "new_cards": 44
+    },
+    {
+      "topic": "sustainability",
+      "returned": 50,
+      "new_cards": 48
+    },
+    {
+      "topic": "productivity",
+      "returned": 50,
+      "new_cards": 43
+    },
+    {
+      "topic": "time-tracking",
+      "returned": 50,
+      "new_cards": 48
+    },
+    {
+      "topic": "data-visualization",
+      "returned": 50,
+      "new_cards": 48
+    },
+    {
+      "topic": "privacy",
+      "returned": 50,
+      "new_cards": 48
+    }
+  ],
+  "metadata_only": true,
+  "github_reported_license": "MIT",
+  "records": 579,
+  "indexed": 579,
+  "repeat_added": 0,
+  "snapshot": {
+    "source_revision": "hashed-word-trigram@v1:sqlite:2",
+    "coverage": {
+      "cards": 579,
+      "sources": {
+        "github": 579
+      },
+      "last_fetched": "2026-12-05",
+      "index_version": "hashed-word-trigram@v1"
+    },
+    "records": {
+      "cards": 579,
+      "card_sources": 579,
+      "chunks": 579
+    },
+    "meets_course_coverage": false,
+    "sha256": {
+      "evidence.sqlite3": "a663c6b2b7b3970aee3dc2bcafda7bd7eaacef90fa80717eb9af38151ee567c4",
+      "cards.jsonl": "a591176e1b76b4cf0b7ae76a003ad3551b8bd12138ddf338e58be13c63b4f8e2"
+    }
+  },
+  "search_smoke_queries_returning_citations": 6,
+  "checksums_verified": true,
+  "course_export_rejected": true
+}

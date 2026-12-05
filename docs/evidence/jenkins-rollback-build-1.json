@@ -1,0 +1,23 @@
+{
+  "job": "verdictai-rollback-rehearsal",
+  "build": 1,
+  "result": "FAILURE",
+  "injected_gateway_image": "localhost:15000/verdictai/gateway:0000000000000000000000000000000000000000",
+  "previous_gateway_image": "localhost:15000/verdictai/gateway:0f29e1c0ba4ad8a1084c19698679623b82830824",
+  "restored_gateway_image": "localhost:15000/verdictai/gateway:0f29e1c0ba4ad8a1084c19698679623b82830824",
+  "rollback_evaluation_job": "evaluation-20261205144531-8822",
+  "rollback_evaluation_passed": true,
+  "verified_restored_smoke": true,
+  "events": [
+    "[2026-12-05T14:40:29.348Z] Serving image before challenge localhost:15000/verdictai/gateway:0f29e1c0ba4ad8a1084c19698679623b82830824",
+    "[2026-12-05T14:45:10.738Z] error: timed out waiting for the condition",
+    "[2026-12-05T14:45:10.738Z] Test deployment failed; restoring the preceding serving release if present.",
+    "[2026-12-05T14:45:10.738Z] deployment.apps/gateway rolled back",
+    "[2026-12-05T14:45:33.016Z] Verified browser API contract, account, profile, metrics, Validate 02e005a1872e4d89a3d376caab74c0d7 and Discover dce79b0c4ec44676a25ac580d173f587.",
+    "[2026-12-05T14:45:33.016Z] job.batch/evaluation-20261205144531-8822 created",
+    "[2026-12-05T14:45:47.819Z] job.batch/evaluation-20261205144531-8822 condition met",
+    "[2026-12-05T14:45:47.819Z]   \"passed\": true,",
+    "[2026-12-05T14:45:48.329Z] Restored serving image localhost:15000/verdictai/gateway:0f29e1c0ba4ad8a1084c19698679623b82830824",
+    "Finished: FAILURE"
+  ]
+}
