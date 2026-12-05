@@ -36,7 +36,7 @@ Start with one verified release and test environment. Product hardening and sour
 
 ### P0 · Establish a repeatable release
 
-- [ ] **Verify GitHub and branch rules (M14).** Confirm the intended dev SHA is on GitHub and main requires a PR, teammate approval and the PR quality gate. Record the PR and rule evidence. This requires GitHub access and the repository owner's permissions.
+- [x] **Verify GitHub and branch rules (M14).** GitHub dev matches the bundle at `04183e3c06db558abcf76050927c976f0205ee9a`. Main requires one approving review and the PR quality gate from GitHub Actions, including for admins. Force pushes and deletion are disabled. The settings screenshot is tracked in the evidence register.
 - [ ] **Run the PR and Compose gates (M2, M14).** Run Actions against the reviewed commit. Verify a passing run and a controlled failing run. The passing run must build and scan all catalogued images, validate manifests and complete the PostgreSQL-backed smoke flow. Confirm Redis cache hits and invalidation using a changed corpus revision or rule configuration.
 - [x] **Wire CI cache checks (M2, M14).** The disposable Compose job now checks Redis retrieval cache hits, invalidation after a corpus revision, verdict-cache reuse and invalidation after a profile version change. A real Actions run remains open above.
 - [x] **Rehearse release promotion and rollback locally (M14).** Script tests cover successful promotion, failed smoke and evaluation checks, and a failed initial release. The ingestion schedule changes only after verification, with its existing suspension setting preserved.

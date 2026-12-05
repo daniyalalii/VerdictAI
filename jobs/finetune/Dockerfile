@@ -1,9 +1,10 @@
-FROM python:3.12.13-slim-bookworm AS build
+FROM python:3.12.13-slim-trixie AS build
 WORKDIR /build
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
-FROM python:3.12.13-slim-bookworm AS tooling
+FROM python:3.12.13-slim-trixie AS tooling
+RUN apt-get update && apt-get upgrade -y && apt-get dist-clean
 RUN useradd --uid 10001 --create-home app
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1

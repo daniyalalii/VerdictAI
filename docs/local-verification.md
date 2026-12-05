@@ -38,3 +38,21 @@
 - All 58 Python tests and six UI component tests passed, along with Ruff, mypy, 11 synthetic release checks and the authenticated HTTP smoke on port 8000. Recorded collection tests verify partial success, total failure, rejection of a mismatched response and stable card IDs on repeat ingestion.
 - The public-corpus workflow step was run locally with a temporary synthetic set of 1,500 cards and 20 relevance queries. It passed against the measured baseline and rejected a stricter threshold. It also failed when the files were required but missing and allowed a checkout without files while the requirement was disabled.
 - GitHub and the three source API hosts are unreachable over HTTPS from this workspace. The Docker service is stopped, the Kubernetes configuration is unreadable, CUDA is unavailable and the in-app Browser found no session. The corpus, hosted pipeline runs and screenshots remain pending.
+
+## 5 December 2026 source policy checkpoint
+
+- The GitHub dev ref resolved to `04183e3c06db558abcf76050927c976f0205ee9a`. The public branch endpoint reported main as protected with an empty required-check list. The Actions and PR endpoints initially returned zero runs and zero PRs.
+- Live robots responses allowed the configured API paths. The existing Python parser denied Hacker News's allowed JSON feed. The updated collector matches those wildcard rules, enforces GitHub's public and authenticated search intervals and honors longer robots crawl delays.
+- Ruff, mypy, 62 Python tests, six UI component tests, 11 synthetic release checks and the authenticated smoke against a clean local SQLite database passed. The synthetic 21-query retrieval regression measured Recall@3 and MRR@5 of 1.0. Kustomize rendered 53 resources.
+- The Docker daemon was unavailable and the in-app Browser returned an empty session list. Live API collection, deployed browser checks and cluster runtime evidence remain open.
+
+### Hosted delivery follow-up
+
+- The collector task is tracked in [issue 1](https://github.com/daniyalalii/VerdictAI/issues/1) and [PR 2 into dev](https://github.com/daniyalalii/VerdictAI/pull/2). At head `3f4bd831ea3943bee784b7c8ded4e99ad3dec3b3`, the hosted test, manifest schema and Compose jobs passed. Compose exercised PostgreSQL ingestion, Redis worker cache behavior and the authenticated gateway smoke.
+- The [image matrix and overall gate failed](https://github.com/daniyalalii/VerdictAI/actions/runs/47500170326) during job setup because GitHub could not resolve the old Trivy action reference. The local workflow now pins the signed [v0.36.0 release commit](https://github.com/aquasecurity/trivy-action/releases/tag/v0.36.0). Hosted verification of that update is pending.
+- The [disposable draft PR](https://github.com/daniyalalii/VerdictAI/pull/3) adds one deliberate failing test in an isolated branch. Its [hosted run failed](https://github.com/daniyalalii/VerdictAI/actions/runs/47504984870). Keep the draft unmerged.
+- Docker Desktop became reachable after startup. The existing Minikube profile reported its host and API server stopped.
+- GitHub readback confirms that main requires one approval and the PR quality gate, including for admins. The check is bound to GitHub Actions. Force pushes and deletion are disabled.
+- The [pinned-scanner run](https://github.com/daniyalalii/VerdictAI/actions/runs/47505323172) passed all 16 image builds. Trivy reported five critical Debian Bookworm findings per sampled image in SQLite, Perl and zlib. The scanner and overall gate failed as configured. The disposable test log separately confirms the deliberate pytest assertion fired.
+- All 16 catalogued Python Dockerfiles move to Debian Trixie and apply current Debian package updates during runtime-image builds. The rebuilt tools image imports the application as UID 10001 and passed Trivy 0.70.0's local critical vulnerability scan. The full matrix remains a hosted check.
+- The default Minikube profile has Kindnet, which does not enforce NetworkPolicy. A separate Kubernetes 1.34.1 profile named `verdictai-test` now responds. Its Calico, ingress and Metrics Server pods were still initializing at the first readiness check.

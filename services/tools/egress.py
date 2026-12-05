@@ -5,13 +5,15 @@ from time import monotonic, sleep, time
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener
-from urllib.robotparser import RobotFileParser
+
+from protego import Protego
 
 from services.http_client import NoRedirects
 from services.scout_contracts import FetchRequest, FetchResult, Source
 from services.tools.sources import API_HOSTS, get_source
 
-USER_AGENT = "VerdictAI-CS4032/1.0 (public educational project metadata)"
+ROBOTS_AGENT = "VerdictAI-CS4032"
+USER_AGENT = f"{ROBOTS_AGENT}/1.0 (public educational project metadata)"
 
 
 class Egress:
@@ -20,7 +22,7 @@ class Egress:
         self.tokens = tokens
         self.locks = {source: Lock() for source in API_HOSTS}
         self.next_call: dict[str, float] = {}
-        self.robots: dict[str, tuple[float, RobotFileParser]] = {}
+        self.robots: dict[str, tuple[float, Protego]] = {}
         self.cache: OrderedDict[str, tuple[float, FetchResult]] = OrderedDict()
         self.cache_lock = Lock()
 
@@ -76,16 +78,19 @@ class Egress:
             try:
                 policy_entry = self.robots.get(source)
                 if not policy_entry or policy_entry[0] < monotonic():
-                    robots = RobotFileParser(f"https://{API_HOSTS[source]}/robots.txt")
-                    robots.parse(self.open(source, "/robots.txt", None, 1, robots=True).splitlines())
+                    robots = Protego.parse(self.open(source, "/robots.txt", None, 1, robots=True))
                     self.robots[source] = (monotonic() + 3600, robots)
                 else:
                     robots = policy_entry[1]
-                crawl_delay = float(robots.crawl_delay(USER_AGENT) or 0)
-                interval = max(0.75 if source == "hackernews" else 1.5, crawl_delay)
+                minimum_intervals = {
+                    "hackernews": 0.75,
+                    "github": 2.0 if self.tokens.get(source) else 6.0,
+                    "producthunt": 1.5,
+                }
+                interval = max(minimum_intervals[source], robots.crawl_delay(ROBOTS_AGENT) or 0)
 
                 def load(path: str, body: str | None) -> object:
-                    if not robots.can_fetch(USER_AGENT, f"https://{API_HOSTS[source]}{path}"):
+                    if not robots.can_fetch(f"https://{API_HOSTS[source]}{path}", ROBOTS_AGENT):
                         raise PermissionError("robots policy")
                     return json.loads(self.open(source, path, body, interval))
 

@@ -63,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build --file "${{ matrix.dockerfile }}" --tag "verdictai/${{ matrix.module }}:${{ github.sha }}" .
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: "verdictai/${{ matrix.module }}:${{ github.sha }}"
           severity: CRITICAL
