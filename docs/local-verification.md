@@ -38,3 +38,10 @@
 - All 58 Python tests and six UI component tests passed, along with Ruff, mypy, 11 synthetic release checks and the authenticated HTTP smoke on port 8000. Recorded collection tests verify partial success, total failure, rejection of a mismatched response and stable card IDs on repeat ingestion.
 - The public-corpus workflow step was run locally with a temporary synthetic set of 1,500 cards and 20 relevance queries. It passed against the measured baseline and rejected a stricter threshold. It also failed when the files were required but missing and allowed a checkout without files while the requirement was disabled.
 - GitHub and the three source API hosts are unreachable over HTTPS from this workspace. The Docker service is stopped, the Kubernetes configuration is unreadable, CUDA is unavailable and the in-app Browser found no session. The corpus, hosted pipeline runs and screenshots remain pending.
+
+## 5 December 2026 source policy checkpoint
+
+- The GitHub dev ref resolved to `04183e3c06db558abcf76050927c976f0205ee9a`. The public branch endpoint reported main as protected with an empty required-check list. The Actions and PR endpoints initially returned zero runs and zero PRs.
+- Live robots responses allowed the configured API paths. The existing Python parser denied Hacker News's allowed JSON feed. The updated collector matches those wildcard rules, enforces GitHub's public and authenticated search intervals and honors longer robots crawl delays.
+- Ruff, mypy, 62 Python tests, six UI component tests, 11 synthetic release checks and the authenticated smoke against a clean local SQLite database passed. The synthetic 21-query retrieval regression measured Recall@3 and MRR@5 of 1.0. Kustomize rendered 53 resources.
+- The Docker daemon was unavailable and the in-app Browser returned an empty session list. Live API collection, deployed browser checks and cluster runtime evidence remain open.

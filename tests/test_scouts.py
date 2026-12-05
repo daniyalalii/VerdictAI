@@ -72,6 +72,46 @@ def test_robots_checked_before_source_fetch_and_failures_are_contained(monkeypat
     assert calls == ["/robots.txt"]
 
 
+def test_hacker_news_robots_wildcard_allows_json_feed_and_items(monkeypatch):
+    layer = Egress({"hackernews"}, {})
+    calls = []
+    responses = {
+        "/robots.txt": "User-agent: *\nAllow: /*.json$\nAllow: /*.json?*$\nDisallow: /",
+        "/v0/showstories.json": "[11]",
+        "/v0/item/11.json": '{"time":1761000000,"title":"Show HN: Campus calendar"}',
+    }
+
+    def opened(source, path, body, interval, *, robots=False):
+        calls.append(path)
+        return responses[path]
+
+    monkeypatch.setattr(layer, "open", opened)
+    reply = layer.fetch(FetchRequest(source="hackernews", limit=1))
+    assert reply.error is None
+    assert [card.name for card in reply.cards] == ["Campus calendar"]
+    assert calls == list(responses)
+
+
+@pytest.mark.parametrize(("token", "crawl_delay", "expected_interval"), [
+    (None, None, 6.0),
+    ("public-token", None, 2.0),
+    ("public-token", 8, 8.0),
+])
+def test_github_search_respects_source_rate_and_robots_delay(monkeypatch, token, crawl_delay, expected_interval):
+    layer = Egress({"github"}, {"github": token})
+    search_intervals = []
+
+    def opened(source, path, body, interval, *, robots=False):
+        if robots:
+            return f"User-agent: VerdictAI-CS4032\nCrawl-delay: {crawl_delay}" if crawl_delay else ""
+        search_intervals.append(interval)
+        return '{"items":[],"total_count":0}'
+
+    monkeypatch.setattr(layer, "open", opened)
+    assert layer.fetch(FetchRequest(source="github")).error is None
+    assert search_intervals == [expected_interval]
+
+
 def test_scheduled_collection_preserves_failed_cursor_and_deduplicates_retry(tmp_path, monkeypatch):
     database = tmp_path / "index.sqlite3"
     cursors = tmp_path / "cursors.json"
