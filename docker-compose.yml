@@ -1,7 +1,8 @@
 x-http-health: &http-health
-  test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=2)"]
+  test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=5)"]
+  start_period: 45s
   interval: 5s
-  timeout: 3s
+  timeout: 10s
   retries: 5
 
 x-database: &database

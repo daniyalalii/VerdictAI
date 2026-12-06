@@ -1,5 +1,7 @@
 # VerdictAI teammate handoff
 
+For a fresh agent session, use the [teammate verification prompt](docs/teammate-verification-prompt.md).
+
 The development branch includes the collector, Debian Trixie image changes, and authentication timeout fix. The `handoff/project-completion` branch adds Kubernetes startup probes, database-aware rollout checks, and verification evidence. Review the handoff branch into `dev` first. The main grading dependency is the approved corpus. The corpus and release work can proceed in parallel.
 
 ## 1. Check out and verify the handoff
