@@ -1,0 +1,580 @@
+﻿id,name,draft,matched_categories,reason
+931888694,Handy,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+295992065,headlessui,DRAFT_NO,,no relevance keyword match
+26682105,darkreader,DRAFT_NO,,no relevance keyword match
+273499522,primitives,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+70342215,bootstrap-vue,DRAFT_NO,,no relevance keyword match
+427439360,hyperui,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+762289766,base-ui,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1326531152,anti-slop,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+654115547,themes,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+7379964,hint.css,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+657119460,reka-ui,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+462808010,skeleton,DRAFT_NO,,no relevance keyword match
+2808651,noUiSlider,DRAFT_NO,,no relevance keyword match
+1342930695,scroll-craft,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+304483342,Android-Touch-Helper,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+383777434,zag,DRAFT_NO,,no relevance keyword match
+1211361116,design-extract,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+534208492,astro-paper,DRAFT_NO,,no relevance keyword match
+200370313,vuestic-ui,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+332906349,player,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+99948385,Micromodal,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+51954402,eslint-plugin-jsx-a11y,DRAFT_NO,,no relevance keyword match
+1183286798,ux-ui-agent-skills,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1136782037,web-quality-skills,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1213220459,open-computer-use,DRAFT_NO,,no relevance keyword match
+1451803034,unslop-anything,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+624431943,spartan,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1381783784,lcu,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+51509291,a11y-dialog,DRAFT_NO,,no relevance keyword match
+245391245,FGA,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+46743486,react-md,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+197829646,Reactime,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+892884163,diceui,DRAFT_NO,,no relevance keyword match
+98002088,osmnx-examples,DRAFT_NO,,no relevance keyword match
+1105984666,voxtype,DRAFT_NO,,no relevance keyword match
+70820054,read-aloud,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+641603,stylebot,DRAFT_NO,,no relevance keyword match
+1161394125,ghost-os,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+25609578,ally.js,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+88668998,microtip,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+792741661,compose-unstyled,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+187759179,Spearmint,DRAFT_NO,,no relevance keyword match
+31815980,Frontend-Cheat-Sheets,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+149445959,Sizes,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+290411914,react-menu,DRAFT_NO,,no relevance keyword match
+391560145,accessible-astro-starter,DRAFT_NO,,no relevance keyword match
+264747340,react-modal-sheet,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+31263366,lity,DRAFT_NO,,no relevance keyword match
+316012819,website,DRAFT_NO,,no relevance keyword match
+49402470,cypress-documentation,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+63476337,Python,DRAFT_NO,,no relevance keyword match
+311525798,Web-Dev-For-Beginners,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+343965132,ML-For-Beginners,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+94498635,carbon,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+31168578,functional-programming-jargon,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+95133665,raspberry-pi-os,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1201947430,zhangxuefeng-skill,DRAFT_NO,,no relevance keyword match
+1100973251,server-survival,DRAFT_NO,,no relevance keyword match
+55358122,udacity-nanodegrees,DRAFT_NO,,no relevance keyword match
+326441188,OpenCat-Quadruped-Robot,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+242439725,Pluto.jl,DRAFT_NO,,no relevance keyword match
+118009182,awesome-computer-science-opportunities,DRAFT_NO,,no relevance keyword match
+46341736,Blog,DRAFT_NO,,no relevance keyword match
+91423194,rust-algorithms,DRAFT_NO,,no relevance keyword match
+283999274,OpenBot,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+108505982,Ripes,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+186043715,coding-problems,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+228136184,infect,DRAFT_NO,,no relevance keyword match
+1402525166,Papermorph,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1343441436,breakscale,DRAFT_NO,,no relevance keyword match
+1066243512,Code2Video,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+430732065,OSINT-Cheat-sheet,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1183845721,ELI5,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+509475567,AutonomousVehicleControlBeginnersGuide,DRAFT_NO,,no relevance keyword match
+1083330204,ai-infra-engineer-learning,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+9459712,golang-examples,DRAFT_NO,,no relevance keyword match
+1045681332,vimmaster,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1374986657,Study-Mate,DRAFT_NO,,no relevance keyword match
+231656051,futurecoder,DRAFT_NO,,no relevance keyword match
+1361079582,learn-from-materials,DRAFT_NO,,no relevance keyword match
+1289868346,engram,DRAFT_NO,,no relevance keyword match
+1469678325,ohmwork,DRAFT_NO,,no relevance keyword match
+241164474,List-of-all-Research-Internship-Program-for-IIT-and-NITs,DRAFT_NO,,no relevance keyword match
+150001366,R,DRAFT_NO,,no relevance keyword match
+342909317,machine-learning-and-simulation,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+66341161,awesome-educational-games,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+215006945,lav_sms,DRAFT_NO,,no relevance keyword match
+49976939,kolibri,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+102958914,pointfreeco,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1428439343,esp-labs-web,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1207231932,antivibe,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+63477629,Scala,DRAFT_NO,,no relevance keyword match
+121683086,genki-study-resources,DRAFT_NO,,no relevance keyword match
+34880201,algorithms-and-data-structures,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1012367690,Auto_courseGrabber,DRAFT_NO,,no relevance keyword match
+289133838,kindle2notion,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+51261172,elm-cheat-sheet,DRAFT_NO,,no relevance keyword match
+273429955,zig.guide,DRAFT_NO,,no relevance keyword match
+1471546451,inkworks-skill,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+69562331,Artemis,DRAFT_NO,,no relevance keyword match
+62087567,serenata-de-amor,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+127598755,querido-diario,DRAFT_NO,,no relevance keyword match
+1194456408,forthepeople,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+51324046,studentinsights,DRAFT_NO,,no relevance keyword match
+457996591,amplify,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+104132849,terremoto-cdmx,DRAFT_NO,,no relevance keyword match
+856318438,bunge-bits,DRAFT_NO,,no relevance keyword match
+1129756504,ckan-mcp-server,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1353431819,italia-mcp-servers,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+245887435,covid19italia,DRAFT_NO,,no relevance keyword match
+1317749372,Govwatch,DRAFT_NO,,no relevance keyword match
+33565573,HarvardOpenData.github.io,DRAFT_NO,,no relevance keyword match
+152712960,recordexpungPDX,DRAFT_NO,,no relevance keyword match
+1095138721,civic-ai-tools,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+545217482,clean-and-green-philly,DRAFT_NO,,no relevance keyword match
+203868890,embaixadoras,DRAFT_NO,,no relevance keyword match
+391995235,Safer-Streets-Priority-Finder,DRAFT_NO,,no relevance keyword match
+608162494,capitalens,DRAFT_NO,,no relevance keyword match
+1469763652,aiwatchdogs.in,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1017976109,cidadao.ai-backend,DRAFT_NO,,no relevance keyword match
+856491512,datakit-housing-fall-2024,DRAFT_NO,,no relevance keyword match
+249841338,CampaignFinance,DRAFT_NO,,no relevance keyword match
+241519642,CTI-website-frontend,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1317883706,protidhwani,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+72879182,civic-tech-taxonomy,DRAFT_NO,,no relevance keyword match
+97175357,assessor-scraper,DRAFT_NO,,no relevance keyword match
+1405004638,ventanilla,DRAFT_NO,,no relevance keyword match
+881453766,civic-dashboard-web,DRAFT_NO,,no relevance keyword match
+1139170409,ChronOS,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1069089960,gsoc,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1266878926,canquery,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+327183099,nyc-311-street-flooding,DRAFT_NO,,no relevance keyword match
+1266436077,hackathon-problem-statements,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+430029092,shikuchoson-hazardmap-template,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1226376821,nationforge-community,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+6669597,CodeForAfrica.org,DRAFT_NO,,no relevance keyword match
+830985301,missingpersons,DRAFT_NO,,no relevance keyword match
+331669530,sodapy-tutorial-nyc-opendata,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+936669638,sunrise-cms,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+79175824,nyc-crash-mapper,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+22449167,wicit,DRAFT_NO,,no relevance keyword match
+1409838786,Safai_OS,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1319555747,civicmapper,DRAFT_NO,,no relevance keyword match
+1225822166,Influence-Registry,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1398918684,ask-canada,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1162204339,DataUrnas-BR,DRAFT_NO,,no relevance keyword match
+214315594,impeachment-timeline,DRAFT_NO,,no relevance keyword match
+1428217461,italian-laws-history,DRAFT_NO,,no relevance keyword match
+1180741131,indonesia-civic-stack,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+379006126,manifeste,DRAFT_NO,,no relevance keyword match
+1136590548,ECC,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1266797999,ponytail,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+771302083,OpenHands,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+203587744,hoppscotch,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1238120057,i-have-adhd,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1134426800,agentic-awesome-skills,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1166102148,codebase-memory-mcp,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+542284380,bruno,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+164140756,Files,DRAFT_NO,,no relevance keyword match
+663900193,yazi,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1137711311,Codewhale,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1180745961,ai-website-cloner-template,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+331293626,refine,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+411493648,DevToys,DRAFT_NO,,no relevance keyword match
+762304524,composio,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1079084637,claude-skills,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+828119367,repomix,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+929121414,Archon,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1202599845,khazix-skills,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+53256950,eruda,DRAFT_NO,,no relevance keyword match
+780737106,SWE-agent,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+903700733,gitdiagram,DRAFT_NO,,no relevance keyword match
+1273824907,opencodex,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1080370450,Paradev,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+231972503,public-api-lists,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+709538270,plandex,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1008304614,semantica,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1034425196,ccstatusline,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1207091162,fireworks-tech-graph,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1209889782,codeburn,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1288325627,Trail-Code,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+814882742,omni-tools,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1153013870,pixel-agents,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+59522149,terragrunt,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1168900408,gentle-ai,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+55584626,http-prompt,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+81226206,karate,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1138200460,App-Store-Connect-CLI,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1416442720,TokenEconomizer,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+294521053,xh,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1435672472,floorplan,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1337920628,DeepSeek-Balance-Whale-Widget,DRAFT_NO,,no relevance keyword match
+112321084,majestic,DRAFT_NO,,no relevance keyword match
+1051789550,tuios,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1327214801,phone-harness,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+10353211,jscpd,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1156797572,mission-control,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1133901637,ouroboros,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+88450703,yalc,DRAFT_NO,,no relevance keyword match
+5739134,powerline-shell,DRAFT_NO,,no relevance keyword match
+486815039,actual,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+304836585,ezbookkeeping,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+177860947,personal-management-system,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+167737827,mintable,DRAFT_NO,,no relevance keyword match
+887597422,ExpenseOwl,DRAFT_NO,,no relevance keyword match
+532977861,sossoldi,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+97858693,budget,DRAFT_NO,,no relevance keyword match
+1312554298,itr-wala,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+300529232,beancount-io,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1411226515,how-to-survive-unemployment,DRAFT_NO,,no relevance keyword match
+473710288,ocular,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+448400171,hisabi,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1360002825,bankmcp,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1407873347,aurelio-finance,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1279781850,all-set-tw,DRAFT_NO,,no relevance keyword match
+1177542053,ray-finance,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+217877584,vue-expenses,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+978490308,rent-or-buy.homes,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+217144833,avanza,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1428285772,calends,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+49279189,pynYNAB,DRAFT_NO,,no relevance keyword match
+937633690,foliofox,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+526642746,budget-tracker,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1357826583,lifeos,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1268241706,my-cfo-agent,DRAFT_NO,,no relevance keyword match
+95963787,plaid2qif,DRAFT_NO,,no relevance keyword match
+1151264901,moneyhelper,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1155957646,xiaoyaoprivatebill,DRAFT_NO,,no relevance keyword match
+1132721695,BudgetBudy,DRAFT_NO,,no relevance keyword match
+1285157991,beancount_tgbot,DRAFT_NO,,no relevance keyword match
+537961852,portfolio_rs,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1132413140,copilot-money-mcp,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1068618916,actual-mcp-server,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+568543028,dcapal,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+301104936,suivi-bourse,DRAFT_NO,,no relevance keyword match
+973575951,Inpenso,DRAFT_NO,,no relevance keyword match
+1298006238,XPENC,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1181650039,canadian-finance-planner-skill,DRAFT_NO,,no relevance keyword match
+1381162334,Tally-android,DRAFT_NO,,no relevance keyword match
+1078933481,ai-expense-tracker-n8n,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+500584232,obsidian_hledger,DRAFT_NO,,no relevance keyword match
+271135821,plaid-cli,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1395133253,personal-finance-tracker,DRAFT_NO,,no relevance keyword match
+1035505569,Wally,DRAFT_NO,,no relevance keyword match
+1170865823,finance-assistant,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1170150926,wilson,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1172840618,ynab-mcp-server,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+127779406,beancount-dkb,DRAFT_NO,,no relevance keyword match
+958212823,beanquery-mcp,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1406084909,Leftovers,DRAFT_NO,,no relevance keyword match
+188919037,awesome-multimodal-ml,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1086572146,open-wearables,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+284780206,PyHealth,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+340089798,imbalanced-regression,DRAFT_NO,,no relevance keyword match
+249027166,care_fe,DRAFT_NO,,no relevance keyword match
+344649485,MultiBench,DRAFT_NO,,no relevance keyword match
+92981622,EyesGuard,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+185262586,DocProduct,DRAFT_NO,,no relevance keyword match
+260009758,flutter_healthcare_app,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+187111872,dicom-server,DRAFT_NO,,no relevance keyword match
+336295638,Health-Care-Chatbot,DRAFT_NO,,no relevance keyword match
+247995671,care,DRAFT_NO,,no relevance keyword match
+116430213,node-fhir-server-core,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+44340425,eicu-code,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1386234556,emias-slot-hunter,DRAFT_NO,,no relevance keyword match
+806734460,ecg-fm,DRAFT_NO,,no relevance keyword match
+1012613563,apple-health-mcp-server,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+713718413,Awesome-LLM-Healthcare,DRAFT_NO,,no relevance keyword match
+669276610,finetuned-qlora-falcon7b-medical,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+132515649,simple-android,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+463146427,FLamby,DRAFT_NO,,no relevance keyword match
+1104352527,OpenScribe,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1170412263,american-healthcare-conundrum,DRAFT_NO,,no relevance keyword match
+301871887,MTTS-CAN,DRAFT_NO,,no relevance keyword match
+1458770822,mdexa-ai-native-database,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+289679933,nafas,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+590251023,MMPD_rPPG_dataset,DRAFT_NO,,no relevance keyword match
+118391572,ICIAR2018,DRAFT_NO,,no relevance keyword match
+664281515,ScreenFilter,DRAFT_NO,,no relevance keyword match
+1121723741,Taiwan-Health-MCP,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1179432000,simrs-api,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+953682405,healthcare-mcp-public,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+954445,ruby-hl7,DRAFT_NO,,no relevance keyword match
+156085163,HealthCare-Insurance-Ethereum,DRAFT_NO,,no relevance keyword match
+142302922,Cardea,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+277850703,aarogya_seva,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+814102333,doctor-dok,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+247606001,parse-hipaa,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1000426260,SyncCycle,DRAFT_NO,,no relevance keyword match
+1448345653,fabric-mlv-agent-healthcare-starter,DRAFT_NO,,no relevance keyword match
+621808955,OrganEase,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+153630540,Patient2Vec,DRAFT_NO,,no relevance keyword match
+135288671,Pneumonia-Diagnosis-using-XRays-96-percent-Recall,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+685646501,medalign,DRAFT_NO,,no relevance keyword match
+121152109,virtual-clinic,DRAFT_NO,,no relevance keyword match
+1011699385,fhir-mcp-server,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+254956500,ePillID-benchmark,DRAFT_NO,,no relevance keyword match
+1152048694,React-Advanced-Odontogram,DRAFT_NO,,no relevance keyword match
+446439000,rap-community-of-practice,DRAFT_NO,,no relevance keyword match
+195073143,icd10-cm,DRAFT_NO,,no relevance keyword match
+1208852221,awesome-osint-arsenal,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+148951571,killedbygoogle,DRAFT_NO,,no relevance keyword match
+75407467,fma,DRAFT_NO,,no relevance keyword match
+2579069,portaljs,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1103742564,datagouv-mcp,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+157295949,faster-than-requests,DRAFT_NO,,no relevance keyword match
+46127574,bible,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1182098521,trump-code,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+275214142,Herbie,DRAFT_NO,,no relevance keyword match
+1367446577,Trader-Archives,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+285335799,meteostat,DRAFT_NO,,no relevance keyword match
+80646423,pudl,DRAFT_NO,,no relevance keyword match
+3364155,wptools,DRAFT_NO,,no relevance keyword match
+502458912,github-statuses,DRAFT_NO,,no relevance keyword match
+160953150,wetterdienst,DRAFT_NO,,no relevance keyword match
+294702369,sdk,DRAFT_NO,,no relevance keyword match
+247023533,brightsky,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+97890025,city-scrapers,DRAFT_NO,,no relevance keyword match
+73342672,trumptracker.github.io,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+470527516,datadex,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+579552122,aws-open-data-geo,DRAFT_NO,,no relevance keyword match
+239354111,data-analysis-using-python,DRAFT_NO,,no relevance keyword match
+97307058,data-curator,DRAFT_NO,,no relevance keyword match
+39256926,catalogos-dados-brasil,DRAFT_NO,,no relevance keyword match
+296737878,goes2go,DRAFT_NO,,no relevance keyword match
+1357737026,OnCo,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1439763691,algeria-geo,DRAFT_NO,,no relevance keyword match
+1084628725,ats-scrapers,DRAFT_NO,,no relevance keyword match
+156016734,graphql-camara-deputados,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+58021880,the-building-data-genome-project,DRAFT_NO,,no relevance keyword match
+1143280063,FirstData,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1345167055,china-travel-kit,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1175534542,indonesia-gov-apis,DRAFT_NO,,no relevance keyword match
+132149199,oldp,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+896568806,OpenDataMCP,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1394627404,hk-traffic-intelligence,DRAFT_NO,,no relevance keyword match
+1450485331,paradero,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+798137773,deutsche-bahn-data,DRAFT_NO,,no relevance keyword match
+8065965,osd-bike-routes,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1254613303,chile-hub,DRAFT_NO,,no relevance keyword match
+1199524388,sf-parking-heatmap,DRAFT_NO,,no relevance keyword match
+256862627,DadosAbertosBrasil,DRAFT_NO,,no relevance keyword match
+658649959,open-australian-legal-corpus-creator,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+248248599,BIMCV-COVID-19,DRAFT_NO,,no relevance keyword match
+50683765,opencollective,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+263364731,codecarbon,DRAFT_NO,,no relevance keyword match
+373845609,homeassistant-powercalc,DRAFT_NO,,no relevance keyword match
+857124827,GreenSoftwareDirectory,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+533452400,farmvibes-ai,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+416584454,Lazytainer,DRAFT_NO,,no relevance keyword match
+78134122,augur,DRAFT_NO,,no relevance keyword match
+1202295583,claude-carbon,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+102077823,Sustainable-Earth,DRAFT_NO,,no relevance keyword match
+340110123,continuous-reforestation,DRAFT_NO,,no relevance keyword match
+1177753671,EverShelf,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+647901908,dc-rl,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+589524014,eco-ci-energy-estimation,DRAFT_NO,,no relevance keyword match
+400761386,sustainbench,DRAFT_NO,,description empty
+48690370,sustainable-green-plants,DRAFT_NO,,no relevance keyword match
+807745427,sustain-cluster,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1329596957,city-sustainability-scorecard,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1333913099,dsh-green-meter,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+112749050,urbansprawl,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+543790110,slashpackaging,DRAFT_NO,,no relevance keyword match
+427635408,nordpool_diff,DRAFT_NO,,no relevance keyword match
+434638547,supply-chain-sustainability,DRAFT_NO,,no relevance keyword match
+724757562,climate-triage,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1102241534,Chefini,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+955622512,sustain-lc,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1152846160,arboric,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+832224328,AIEnergyScore,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1183282396,ecotrace,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+592112421,SponsorLink,DRAFT_NO,,no relevance keyword match
+504820182,taxonomy4good,DRAFT_NO,,no relevance keyword match
+216024713,sustainable-mobility-api,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+76406635,sustainers.github.io,DRAFT_NO,,no relevance keyword match
+893612332,SandBox,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+554025544,camunda-carbon-reductor,DRAFT_NO,,no relevance keyword match
+1153608376,WasteZero-Smart-Waste-Pickup-Recycling-Platform,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+805297890,platform,DRAFT_NO,,no relevance keyword match
+1130267833,if-carmen,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+92527962,data-flow-graph,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1182590206,greenbelt,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+697575926,academic-map,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+413888402,AwesomeCure,DRAFT_NO,,no relevance keyword match
+1166022658,clocksimulator,DRAFT_NO,,no relevance keyword match
+22297332,sustainable-energy-transitions,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1112235868,oss-sustain-guard,DRAFT_NO,,no relevance keyword match
+1034459923,sustainable_ai,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+527514774,IndustrySolutions-WindFarm,DRAFT_NO,,no relevance keyword match
+79699328,openaq,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+757918663,SusGen,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+291137,ohmyzsh,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+231283452,excalidraw,DRAFT_NO,,no relevance keyword match
+343078060,dashy,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+33702544,dash,DRAFT_NO,,no relevance keyword match
+78243781,super-productivity,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1052845083,LifeOS,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+65411043,Kap,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+257526212,Flow.Launcher,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1110782890,claudian,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+957012,bash-it,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+810364325,drawnix,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+590604203,shell_gpt,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+47524979,Mac-CLI,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+606031950,ChatGPT-Shortcut,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+446601008,omni,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+85459264,oh-my-bash,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+610217037,opencommit,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1062234789,Dayflow,DRAFT_NO,,no relevance keyword match
+375653778,linearmouse,DRAFT_NO,,no relevance keyword match
+1180917769,autoresearch,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1124920990,awesome-agent-skills,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1223387690,mattpocock-skills-zh-CN,DRAFT_NO,,no relevance keyword match
+1349328247,Jantt,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+314995099,jira-cli,DRAFT_NO,,no relevance keyword match
+119006816,pomotroid,DRAFT_NO,,no relevance keyword match
+1166160145,Mouser,DRAFT_NO,,no relevance keyword match
+15479087,OctoLinker,DRAFT_NO,,no relevance keyword match
+37319088,finicky,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+242956320,notion-enhancer,DRAFT_NO,,no relevance keyword match
+206254792,pomatez,DRAFT_NO,,no relevance keyword match
+307192103,SwiftBar,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+342030057,xplr,DRAFT_NO,,no relevance keyword match
+1329272295,unlazy,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+320469278,zsh-vi-mode,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+187916430,wakapi,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1164376059,awesome-openclaw-usecases-zh,DRAFT_NO,,no relevance keyword match
+1150496175,awesome-openclaw-agents,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1010561139,GithubStarsManager,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+700879222,moodist,DRAFT_NO,,no relevance keyword match
+1449695486,rustyfiles,DRAFT_NO,,no relevance keyword match
+131987490,TomatoBar,DRAFT_NO,,no relevance keyword match
+19825320,git-town,DRAFT_NO,,no relevance keyword match
+269419089,archivy,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1177941774,Work-Review,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+120080436,timewarrior,DRAFT_NO,,no relevance keyword match
+343756919,time-tracker-4-browser,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1067001687,travels,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+318172685,klog,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1198465931,patina,DRAFT_NO,,no relevance keyword match
+83698159,moro,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+812644610,hours,DRAFT_NO,,no relevance keyword match
+1174548820,devglobe-extension,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+287471828,stethoscope,DRAFT_NO,,no relevance keyword match
+589182846,aw-watcher-obsidian,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+117710300,thyme,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+762934438,tmus,DRAFT_NO,,no relevance keyword match
+119270898,wakatime-zsh-plugin,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+989857106,redmine-mcp-server,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+310915625,Profile-Readme-WakaTime,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+42503174,dribdat,DRAFT_NO,,no relevance keyword match
+1455167038,worklog,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+370378309,bujo,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1152631800,crona,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+124817861,godot-wakatime,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+316935942,timer-5,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1336879678,vibebar,DRAFT_NO,,no relevance keyword match
+1126199055,Focusd,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1050540990,SimplyTrack,DRAFT_NO,,no relevance keyword match
+1466645847,Aero-Flight-V1.1,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1048155658,mcp-toggl,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+84758337,Log,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+542967482,rapid-time-tracker,DRAFT_NO,,no relevance keyword match
+1242355413,timeprism,DRAFT_NO,,no relevance keyword match
+1062703743,lapse,DRAFT_NO,,no relevance keyword match
+98986079,mite-cli,DRAFT_NO,,no relevance keyword match
+502399354,timeular-reader,DRAFT_NO,,description empty
+452565511,TimeCase,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+100868454,TimeTracker,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1325114371,timetrace,DRAFT_NO,,no relevance keyword match
+713894255,duedate_reminders,DRAFT_NO,,no relevance keyword match
+469606188,testaustime-frontend,DRAFT_NO,,no relevance keyword match
+1230754449,commonplace,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1195900462,timelines,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1224583112,day-monitor,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+154284378,PyTM,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1266482854,Hayloft,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1294972697,Snoop,DRAFT_NO,,no relevance keyword match
+999105193,tempo,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1403504699,vibe-receipts,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1445768524,tally,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+618670555,git-spend,DRAFT_NO,,no relevance keyword match
+1212769188,diagram-design,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+7741856,pixijs,DRAFT_NO,,no relevance keyword match
+344191198,Data-Science-For-Beginners,DRAFT_NO,,no relevance keyword match
+21515044,awesome-datascience,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+85095608,visx,DRAFT_NO,,no relevance keyword match
+45646037,plotly.js,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+48030204,deck.gl,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+21500692,awesome-bigdata,DRAFT_NO,,no relevance keyword match
+81810486,G6,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+3687489,sigma.js,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+123345344,kepler.gl,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+211381955,uPlot,DRAFT_NO,,no relevance keyword match
+11496279,c3,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+52304362,react-vis,DRAFT_NO,,no relevance keyword match
+66817370,F2,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+495942174,FriendsDontLetFriends,DRAFT_NO,,no relevance keyword match
+209381919,roughViz,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+371239231,evidence,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+156293506,SandDance,DRAFT_NO,,no relevance keyword match
+58237167,react-chartjs-2,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+116210568,ScottPlot,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+96525128,sourcerer-app,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+83266972,3d-force-graph,DRAFT_NO,,no relevance keyword match
+298809259,charts.css,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1647876,heatmap.js,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+410249461,machine_learning_complete,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+291173540,matplotplusplus,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1074218324,DeepAnalyze,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+380501914,go-recipes,DRAFT_NO,,no relevance keyword match
+1237164513,flint-chart,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1221623764,CoDiver,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+296233312,running_page,DRAFT_NO,,no relevance keyword match
+386575694,python-mini-project,DRAFT_NO,,no relevance keyword match
+482533450,Data-Science-Roadmap,DRAFT_NO,,no relevance keyword match
+169556401,radzen-blazor,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+54834492,missingno,DRAFT_NO,,no relevance keyword match
+158575679,L7,DRAFT_NO,,no relevance keyword match
+62237945,awesome-single-cell,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1078317722,echotrace,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+147537593,XCharts,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+649609017,VTable,DRAFT_NO,,no relevance keyword match
+83827894,react-simple-maps,DRAFT_NO,,no relevance keyword match
+1136039994,ChartGPU,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+170811695,globe.gl,DRAFT_NO,,no relevance keyword match
+262600128,sweetviz,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+114833639,react-native-chart-kit,DRAFT_NO,,no relevance keyword match
+1276940779,motion-skills,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+268608991,Linear-Algebra-With-Python,DRAFT_NO,,no relevance keyword match
+307843105,Win11Debloat,DRAFT_NO,,no relevance keyword match
+640079149,quivr,DRAFT_NO,,no relevance keyword match
+658364446,web-check,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+4008931,hosts,DRAFT_NO,,no relevance keyword match
+41654081,macOS-Security-and-Privacy-Guide,DRAFT_NO,,no relevance keyword match
+11397939,goaccess,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+169975410,leon,DRAFT_NO,,no relevance keyword match
+74272018,openvpn-install,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+998732712,LEANN,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+50806714,YubiKey-Guide,DRAFT_NO,,no relevance keyword match
+82208127,user.js,DRAFT_NO,,no relevance keyword match
+132129752,presidio,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+185017902,wireguard-install,DRAFT_NO,,no relevance keyword match
+249480042,Betterfox,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+926252103,Zero,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+900550981,anarlog,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1204908370,PureMac,DRAFT_NO,,no relevance keyword match
+74236755,fathom,DRAFT_NO,,no relevance keyword match
+1394989252,RemoveMacAI,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+125381318,adversarial-robustness-toolbox,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+197432758,dsvpn,DRAFT_NO,,no relevance keyword match
+114829503,remark42,DRAFT_NO,,no relevance keyword match
+18831920,Ackee,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1473500322,f-ck_data_brokers,DRAFT_NO,,no relevance keyword match
+1296638590,FormFilla,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1181839727,kudu,DRAFT_NO,,no relevance keyword match
+646089579,zen-desktop,DRAFT_NO,,no relevance keyword match
+778427389,ai.robots.txt,DRAFT_YES,ai,license_ok + non-empty description + keyword match: ai
+1453132706,yogurt,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+1221609392,Darkument,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+494305627,wireguard-install,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+1441272552,NOIR,DRAFT_NO,,no relevance keyword match
+939308212,OxiCloud,DRAFT_NO,,no relevance keyword match
+268367789,privatezilla,DRAFT_NO,,no relevance keyword match
+1197782606,cc-gateway,DRAFT_YES,"software,ai","license_ok + non-empty description + keyword match: software, ai"
+215154276,Trail-Sense,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+7913195,onetimesecret,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+226020742,exifcleaner,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+628549096,portainer-templates,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+720381676,altcha,DRAFT_NO,,no relevance keyword match
+657204276,grimoire,DRAFT_NO,,no relevance keyword match
+28270310,user.js,DRAFT_NO,,no relevance keyword match
+1090271647,NoteDiscovery,DRAFT_NO,,no relevance keyword match
+176174380,email2phonenumber,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+141151511,block,DRAFT_NO,,no relevance keyword match
+55341469,WalletWasabi,DRAFT_NO,,no relevance keyword match
+188504618,userbase,DRAFT_YES,software,license_ok + non-empty description + keyword match: software
+384274635,privacy-settings,DRAFT_YES,software,license_ok + non-empty description + keyword match: software

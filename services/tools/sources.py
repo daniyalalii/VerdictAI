@@ -10,7 +10,7 @@ from services.critic.rules import INSTRUCTIONS, normalized
 from services.scout_contracts import FetchRequest, FetchResult
 
 API_HOSTS = {
-    "hackernews": "hacker-news.firebaseio.com",
+    "hackernews": "hn.algolia.com",
     "github": "api.github.com",
     "producthunt": "api.producthunt.com",
 }
@@ -74,32 +74,47 @@ def get_source(request: FetchRequest, load: Load) -> FetchResult:
     blocked = 0
     next_cursor: str | None = None
     if request.source == "hackernews":
-        identifiers = load("/v0/showstories.json", None)
-        if not isinstance(identifiers, list):
-            raise ValueError("Invalid Hacker News feed")
-        offset = int(request.cursor or "0")
-        if not 0 <= offset <= 1000:
-            raise ValueError("Invalid Hacker News cursor")
-        for identifier in identifiers[offset:offset + request.limit]:
-            if type(identifier) is not int or identifier < 1:
-                continue
-            record = load(f"/v0/item/{identifier}.json", None)
-            if not isinstance(record, dict) or record.get("dead") or record.get("deleted"):
-                continue
+        if request.cursor:
             try:
-                published = datetime.fromtimestamp(record["time"], UTC).date()
-            except (KeyError, TypeError, ValueError, OverflowError):
+                year_text, page_text = request.cursor.split(":", maxsplit=1)
+                year, page = int(year_text), int(page_text)
+            except ValueError:
+                raise ValueError("Invalid Hacker News cursor") from None
+        else:
+            year, page = datetime.now(UTC).year, 0
+        if not 2007 <= year <= datetime.now(UTC).year or not 0 <= page < 500:
+            raise ValueError("Invalid Hacker News cursor")
+        year_start = int(datetime(year, 1, 1, tzinfo=UTC).timestamp())
+        next_year_start = int(datetime(year + 1, 1, 1, tzinfo=UTC).timestamp())
+        params = urlencode({
+            "tags": "show_hn",
+            "query": request.niche.replace("-", " "),
+            "numericFilters": f"created_at_i>={year_start},created_at_i<{next_year_start}",
+            "hitsPerPage": request.limit,
+            "page": page,
+        })
+        result = load(f"/api/v1/search_by_date?{params}", None)
+        if not isinstance(result, dict) or not isinstance(result.get("hits"), list):
+            raise ValueError("Invalid Hacker News Search API result")
+        for record in result["hits"][:request.limit]:
+            if not isinstance(record, dict) or record.get("objectID") is None:
                 continue
             title = str(record.get("title") or "").removeprefix("Show HN: ").strip()
-            converted = card(request, title, record.get("text") or title,
-                             f"https://news.ycombinator.com/item?id={identifier}", published,
-                             record.get("url"))
+            published = str(record.get("created_at") or "")[:10]
+            converted = card(
+                request, title, record.get("story_text") or title,
+                f"https://news.ycombinator.com/item?id={record['objectID']}",
+                published, record.get("url"),
+            )
             if converted:
                 cards.append(converted)
             else:
                 blocked += 1
-        advanced = offset + request.limit
-        next_cursor = str(advanced) if advanced < len(identifiers) and advanced <= 1000 else None
+        page_count = result.get("nbPages")
+        if type(page_count) is int and page + 1 < page_count:
+            next_cursor = f"{year}:{page + 1}"
+        elif year > 2007:
+            next_cursor = f"{year - 1}:0"
     elif request.source == "github":
         page = int(request.cursor or "1")
         if not 1 <= page <= 80:
