@@ -7,8 +7,8 @@ The students' fill-in signature page is [contribution-signatures.md](contributio
 | Field | Student 1 | Student 2 |
 | --- | --- | --- |
 | Git identity | `mibrahimshoaib56` / Muhammad Ibrahim Shoaib (24i-3046) | `daniyalalii` / Daniyal Ali (24i-3123) |
-| Verified non-merge commits in reachable history | 3: `7b04897`, `b83846e`, and `fedb151` (source permission review, clearance record and completion evidence) | 33, spanning implementation, tests, CI, deployment and handoff; ownership confirmed |
-| Pull requests authored | No authored PR appears in the current GitHub PR readback | PRs #2, #3, #5 and #6 (verified from GitHub PR readback) |
+| Verified non-merge commits in reachable history | 6+: `7b04897`, `b83846e`, `fedb151`, `8bc57ee`, `50734d4`, `c0dede6` (source review, clearance, finalized contributions/signatures, corpus snapshot, report PDF, and KB timeout fix) | 34+, spanning implementation, tests, CI, Kubernetes delivery, handoff, and verification fixes (`#14`) |
+| Pull requests authored | PR #15 (`fix/kb-timeout-verification` → `main`) and handoff commits merged via PR #12 (`handoff/project-completion` → `dev`) | PRs #2, #3, #5, #6, #12, #13 (`dev` → `main`), and #14 (`verify/main-2026-12-06` → `main`) |
 | Pull requests reviewed | Cross-reviews completed locally on 2026-12-06 | Cross-reviews completed locally on 2026-12-06 |
 | Modules/tasks visible in commit history (confirmed) | Source permission review, public corpus clearance & compliance evidence, dataset/label verification, and final report/documentation (`docs/evidence/public-corpus-clearance.md`, commits `7b04897`, `b83846e`, `fedb151`) | App architecture, contracts, retrieval & source adapters (GitHub/HN/PH), UI workflows, tests, CI/Kubernetes deployment, and scorer training pipeline (33 non-merge commits) |
 | Work share percentage | 40% | 60% |

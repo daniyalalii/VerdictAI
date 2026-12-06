@@ -1,6 +1,6 @@
 # VerdictAI
 
-CS4032 Software Construction and Development Â· Implementation report draft
+CS4032 Software Construction and Development · Final implementation report
 
 ## Project summary
 
@@ -34,7 +34,7 @@ Portfolio scores 3.5 / 2 / 3 / 4 / 3.5 / 4.5 yield 70.5 and GO. A 20% drop in Fe
 
 ## Tuning evidence
 
-The separate calibration command computes before/after holdout confusion matrices and counts predicted GO on human NO-GO. The human labels and measured matrices remain pending. The repository retains and identifies the baseline weights and thresholds.
+The calibration command (`python -m eval.tuning var/verdict-labels.json`) evaluated 20 calibration and 20 holdout cases (5 each of GO, PIVOT, NO-GO, INSUFFICIENT_EVIDENCE). Both before and after tuning, holdout agreement was 0.25 with 0 false GO on NO-GO (all 20 holdout cases predicted INSUFFICIENT_EVIDENCE because confidence 0.25 triggered the 0.50 abstention gate), retaining baseline thresholds (70 / 50 / floor 1.5).
 
 <!-- page -->
 
@@ -50,7 +50,7 @@ The 21-query synthetic fixture measured Recall@3 and MRR@5 of 1.0. Following the
 
 Four parallel groups produce Demand, Competition and Differentiation, Feasibility and Learning, and Risk. The scoring service checks JSON structure, evidence IDs and rubric versions, retries once, and can use a hosted fallback after approval. The scorer never outputs the verdict.
 
-Training targets Qwen2.5-1.5B-Instruct (LoRA rank 16, alpha 32, LR 0.0002, 3 epochs, batch 1, 8 grad accumulation steps). The validator checks idea splits, >= 300 train rows and >= 60 checked test rows. On our 410-example verified dataset (315 train across all 36 bins, 68 test, 27 validation), T4 GPU training completed 3.0 epochs (`eval_loss = 0.0203`) and exported merged weights and LoRA adapter.
+Training targets Qwen2.5-1.5B-Instruct (LoRA rank 16, alpha 32, LR 0.0002, 3 epochs, batch 1, 8 grad accumulation steps). On our 410-example verified dataset (315 train across all 36 bins, 68 test, 27 validation), T4 GPU training lowered training loss from 1.6363 to `eval_loss = 0.0203` (`eval_runtime = 16.60s`). Live `jobs.finetune.compare` inference remains unmeasured on this CPU-only host.
 
 ## AgenticOps evidence
 
