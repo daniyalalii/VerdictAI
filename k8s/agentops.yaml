@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: agentops-traces}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: agentops}
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: agentops}
+  template:
+    metadata:
+      labels: {app: agentops}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: agentops
+          image: verdictai/agentops:replace-with-sha
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          ports:
+            - {name: http, containerPort: 8000}
+          volumeMounts:
+            - {name: traces, mountPath: /app/var/traces}
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+          resources:
+            requests: {cpu: 75m, memory: 96Mi}
+            limits: {cpu: 350m, memory: 256Mi}
+      volumes:
+        - name: traces
+          persistentVolumeClaim: {claimName: agentops-traces}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: agentops}
+spec:
+  selector: {app: agentops}
+  ports:
+    - {name: http, port: 8000, targetPort: http}

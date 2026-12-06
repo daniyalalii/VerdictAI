@@ -1,0 +1,182 @@
+x-http-health: &http-health
+  test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=2)"]
+  interval: 5s
+  timeout: 3s
+  retries: 5
+
+x-database: &database
+  VERDICT_DATABASE: "postgresql://verdictai@postgres/verdictai"
+  PGPASSWORD: "${POSTGRES_PASSWORD:?Set a local Postgres password in .env}"
+
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      <<: *database
+      VERDICT_EXTERNAL_WORKER: "1"
+      VERDICT_PROFILE_URL: "http://profile:8000"
+      VERDICT_CRITIC_URL: "http://critic:8000"
+      VERDICT_HOSTED_ENABLED: "${VERDICT_HOSTED_ENABLED:-0}"
+      VERDICT_DEEP_SEARCH_ENABLED: "${VERDICT_DEEP_SEARCH_ENABLED:-0}"
+      VERDICT_REPLAY_ENABLED: "${VERDICT_REPLAY_ENABLED:-0}"
+    depends_on:
+      profile:
+        condition: service_healthy
+      orchestrator:
+        condition: service_healthy
+      critic:
+        condition: service_healthy
+    healthcheck: *http-health
+  profile:
+    build:
+      context: .
+      dockerfile: services/profile/Dockerfile
+    environment: *database
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck: *http-health
+  orchestrator:
+    build:
+      context: .
+      dockerfile: services/orchestrator/Dockerfile
+    environment:
+      <<: *database
+      VERDICT_SERVICE_URL: "http://verdict:8000"
+      VERDICT_KB_URL: "http://kb:8000"
+      VERDICT_VALIDATORS_URL: "http://validators:8000"
+      VERDICT_SCOUT_URL: "${VERDICT_SCOUT_URL:-}"
+      VERDICT_ANALYST_URL: "http://analyst:8000"
+      VERDICT_IDEATION_URL: "http://ideation:8000"
+      VERDICT_REDIS_URL: "redis://redis:6379/0"
+      VERDICT_AGENTOPS_URL: "http://agentops:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      verdict:
+        condition: service_healthy
+      kb:
+        condition: service_healthy
+      validators:
+        condition: service_healthy
+      analyst:
+        condition: service_healthy
+      ideation:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      agentops:
+        condition: service_healthy
+    healthcheck: *http-health
+  verdict:
+    build:
+      context: .
+      dockerfile: services/verdict/Dockerfile
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  kb:
+    build:
+      context: .
+      dockerfile: services/kb/Dockerfile
+    environment:
+      VERDICT_KB_DATABASE: "postgresql://verdictai@postgres/verdictai"
+      PGPASSWORD: "${POSTGRES_PASSWORD:?Set a local Postgres password in .env}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  validators:
+    build:
+      context: .
+      dockerfile: services/validators/Dockerfile
+    environment:
+      VERDICT_SCORER_URL: "http://scorer:8000"
+    depends_on:
+      scorer:
+        condition: service_healthy
+    healthcheck: *http-health
+  scorer:
+    build:
+      context: .
+      dockerfile: services/scorer/Dockerfile
+    environment:
+      VERDICT_MODEL_ENDPOINT: "${VERDICT_MODEL_ENDPOINT:-}"
+      VERDICT_MODEL_ID: "${VERDICT_MODEL_ID:-}"
+      VERDICT_TOOL_URL: "http://tools:8000"
+    healthcheck: *http-health
+  critic:
+    build:
+      context: .
+      dockerfile: services/critic/Dockerfile
+    healthcheck: *http-health
+  scouts:
+    build:
+      context: .
+      dockerfile: services/scouts/Dockerfile
+    healthcheck: *http-health
+  tools:
+    build:
+      context: .
+      dockerfile: services/tools/Dockerfile
+    environment:
+      VERDICT_SCOUT_SOURCES: "${VERDICT_SCOUT_SOURCES:-}"
+      VERDICT_HOSTED_ENDPOINT: "${VERDICT_HOSTED_ENDPOINT:-}"
+      VERDICT_HOSTED_MODEL: "${VERDICT_HOSTED_MODEL:-}"
+      VERDICT_HOSTED_TOKEN: "${VERDICT_HOSTED_TOKEN:-}"
+      VERDICT_HOSTED_INPUT_PRICE: "${VERDICT_HOSTED_INPUT_PRICE:-0}"
+      VERDICT_HOSTED_OUTPUT_PRICE: "${VERDICT_HOSTED_OUTPUT_PRICE:-0}"
+      GITHUB_PUBLIC_API_TOKEN: "${GITHUB_PUBLIC_API_TOKEN:-}"
+      PRODUCTHUNT_PUBLIC_TOKEN: "${PRODUCTHUNT_PUBLIC_TOKEN:-}"
+    healthcheck: *http-health
+  analyst:
+    build:
+      context: .
+      dockerfile: services/analyst/Dockerfile
+    healthcheck: *http-health
+  ideation:
+    build:
+      context: .
+      dockerfile: services/ideation/Dockerfile
+    healthcheck: *http-health
+  agentops:
+    build:
+      context: .
+      dockerfile: services/agentops/Dockerfile
+    volumes:
+      - trace-data:/app/var/traces
+    healthcheck: *http-health
+  redis:
+    image: redis:7.4.5-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  postgres:
+    image: postgres:16.10-bookworm
+    environment:
+      POSTGRES_USER: verdictai
+      POSTGRES_DB: verdictai
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set a local Postgres password in .env}"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "verdictai", "-d", "verdictai"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  postgres-data:
+  trace-data:

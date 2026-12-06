@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-06",
+  "source": "Hacker News Show HN via Algolia HN Search API",
+  "job": "hackernews-algolia-batch-20261206",
+  "niche": "developer-tools",
+  "query": "developer tools",
+  "result_pages": 100,
+  "records_returned": 994,
+  "cards_added_by_batch": 970,
+  "duplicates": 23,
+  "blocked": 6,
+  "index_cards_after_batch": 1096,
+  "ending_cursor": null,
+  "status": "complete",
+  "api_page_cap_reached": true,
+  "limitations": [
+    "Private academic/prototype collection only per user attestation.",
+    "One source only; this does not meet three-source approval or distribution requirements.",
+    "Algolia page cap reached for this query; date partitioning is used to continue the same niche."
+  ]
+}

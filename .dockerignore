@@ -1,0 +1,11 @@
+.git
+.github
+.venv
+.env
+var
+node_modules
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+*.pdf
+*.bundle

@@ -1,0 +1,75 @@
+{
+  "run_id": "local-release-20261205-01",
+  "captured_at_utc": "2026-12-05T18:09:32Z",
+  "cluster": {
+    "profile": "verdictai-test",
+    "kubernetes": "v1.34.1",
+    "network_plugin": "Calico 3.32.2",
+    "namespace": "idea-validator"
+  },
+  "source": {
+    "deployed_sha": "2b788219dad0166059b3ce609f1e0ac0ccf34e63",
+    "dev_merge_sha": "626d8d2aeb9ea74e65b69889734e817a5bf51702",
+    "source_tree_sha256_git": "74df336cdbd9bfc25257d3938717cfd02b8538d2",
+    "dev_tree_matches_deployed_source": true,
+    "image_registry": "localhost:59191/verdictai",
+    "image_delivery": "16 locally built images loaded directly into Minikube; no registry push or publication"
+  },
+  "deployment": {
+    "attempts": 2,
+    "first_attempt": "Timed out waiting for the pinned postgres:16.10-bookworm image; the release script scaled the initial application deployments back to zero.",
+    "recovery": "Pulled postgres:16.10-bookworm through the local Docker daemon and loaded it into Minikube.",
+    "second_attempt": "Passed server-side manifest validation, rollout, authenticated gateway smoke, and in-cluster evaluation.",
+    "ready_runtime_pods_at_capture": 15,
+    "expected_runtime_pods": 15,
+    "completed_evaluation_job_pods": 1,
+    "evaluation_job": "evaluation-20261205180825-2115",
+    "public_corpus_cronjob_suspended": true
+  },
+  "smoke": {
+    "result": "passed",
+    "validate_run_id": "bfafd2f4f17e4536991a788f870142a4",
+    "discover_run_id": "c6dcf5e54b604357b75980e7fe5d5fb0"
+  },
+  "evaluation": {
+    "result": "passed",
+    "data": "synthetic",
+    "engine": "m11@v1",
+    "checks_passed": 11,
+    "checks_failed": 0,
+    "retrieval_queries": 21,
+    "recall_at_3": 1.0,
+    "mrr_at_5": 1.0,
+    "misses_at_5": []
+  },
+  "post_ui_restoration_verification": {
+    "replay_enabled": false,
+    "gateway_rollout": "passed",
+    "smoke_validate_run_id": "1303f862525047798d2d54d241943628",
+    "smoke_discover_run_id": "0aa6b53c6d2d4a1d9d263efdacba9c74",
+    "evaluation_job": "evaluation-20261205182915-1068",
+    "evaluation_passed": true,
+    "synthetic_checks_passed": 11
+  },
+  "metrics_sample": {
+    "captured_at_utc": "2026-12-05T18:09:32Z",
+    "node_cpu_millicores": 1935,
+    "node_cpu_percent": 24,
+    "node_memory_mib": 2388,
+    "node_memory_percent": 30,
+    "gateway_hpa": {
+      "min_replicas": 1,
+      "max_replicas": 4,
+      "current_replicas": 1,
+      "cpu_target_percent": 70,
+      "observed_cpu_target": "unknown"
+    },
+    "scope": "Point-in-time local synthetic release sample after rollout; not a representative corpus or scorer load test."
+  },
+  "limitations": [
+    "No approved public corpus was collected or used.",
+    "No scorer model artifact was trained or deployed.",
+    "No Jenkins job or registry publication was exercised in this rehearsal.",
+    "Product screenshots and sustained p95/load measurements remain pending."
+  ]
+}

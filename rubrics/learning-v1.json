@@ -1,0 +1,81 @@
+{
+  "dimension": "learning",
+  "version": "learning@v1",
+  "scale": "0–5, higher is better for the student",
+  "abstention": "Use a null score with zero confidence when the evidence does not support a level. A zero requires affirmative support for the bottom anchor.",
+  "features": [
+    "target_skills",
+    "practice_opportunities",
+    "demonstrable_outputs"
+  ],
+  "output_schema": [
+    "score",
+    "confidence",
+    "evidence_ids",
+    "reason"
+  ],
+  "anchors": {
+    "0": "The scope provides no documented practice in desired skills or useful demonstration artifact.",
+    "1": "The project practices a small existing skill with little room to demonstrate growth.",
+    "2": "The project adds one modest skill or a narrow demonstration output.",
+    "3": "The scope teaches relevant skills and yields a demonstrable coherent result.",
+    "4": "The work targets several desired skills and produces a substantial documented artifact.",
+    "5": "The scope provides repeated practice and strong evidence of transferable skills through a complete, reviewable artifact."
+  },
+  "examples": [
+    {
+      "input": "The student would copy an unchanged form and the specification has no demonstration or targeted learning goal.",
+      "expected": {
+        "score": 0,
+        "evidence_ids": [
+          "worked-learning-0#c0"
+        ]
+      }
+    },
+    {
+      "input": "The student already maintains spreadsheet formulas and the requested result adds a second copy of a known template.",
+      "expected": {
+        "score": 1,
+        "evidence_ids": [
+          "worked-learning-1#c0"
+        ]
+      }
+    },
+    {
+      "input": "A student learns basic API requests and demonstrates one standalone import command.",
+      "expected": {
+        "score": 2,
+        "evidence_ids": [
+          "worked-learning-2#c0"
+        ]
+      }
+    },
+    {
+      "input": "A student interested in databases implements and explains schema design and queries in a functional inventory app.",
+      "expected": {
+        "score": 3,
+        "evidence_ids": [
+          "worked-learning-3#c0"
+        ]
+      }
+    },
+    {
+      "input": "A student practices accessible UI, search and deployment and can demonstrate each through the delivered application.",
+      "expected": {
+        "score": 4,
+        "evidence_ids": [
+          "worked-learning-4#c0"
+        ]
+      }
+    },
+    {
+      "input": "A team builds, tests and deploys search and observability features and presents reproducible evaluation results with the implementation.",
+      "expected": {
+        "score": 5,
+        "evidence_ids": [
+          "worked-learning-5#c0"
+        ]
+      }
+    }
+  ]
+}

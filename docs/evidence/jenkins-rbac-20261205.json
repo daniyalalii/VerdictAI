@@ -1,0 +1,26 @@
+{
+  "run_id": "jenkins-rbac-20261205-local-01",
+  "captured_at_utc": "2026-12-05T18:47:36Z",
+  "cluster": "verdictai-test",
+  "namespace": "idea-validator",
+  "service_account": "verdictai-jenkins",
+  "role_manifest": "k8s/jenkins-release-access.yaml",
+  "role_manifest_sha256": "0549dd63f0a1d7585320bc6b862ab8ad4a3180daf4c266f8e38df74b23d93250",
+  "checks": {
+    "get_idea_validator_deployments": true,
+    "patch_idea_validator_deployments": true,
+    "create_idea_validator_pods_exec": true,
+    "get_only_postgres_secret": true,
+    "get_other_secret": false,
+    "list_secrets": false,
+    "patch_kube_system_deployments": false,
+    "get_kube_system_secrets": false,
+    "server_dry_run_kustomized_application_release": true,
+    "server_dry_run_evaluation_job": true,
+    "gateway_exec_smoke_prerequisite": "python 3.12.13"
+  },
+  "not_created": [
+    "Long-lived service-account token or kubeconfig credential; no Jenkins credential store/controller is running.",
+    "Registry username/password; local registry publication remains unverified."
+  ]
+}

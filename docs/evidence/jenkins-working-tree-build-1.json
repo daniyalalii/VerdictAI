@@ -1,0 +1,51 @@
+{
+  "controller": "local isolated Jenkins 2.580.3",
+  "build": 1,
+  "sha": "0f29e1c0ba4ad8a1084c19698679623b82830824",
+  "result": "SUCCESS",
+  "images_built": 16,
+  "images_sent_to_registry": 16,
+  "events": [
+    "[2026-12-05T13:02:42.388Z] Login Succeeded",
+    "[2026-12-05T13:04:01.309Z] cronjob.batch/public-corpus configured (server dry run)",
+    "[2026-12-05T13:05:52.765Z] deployment \"gateway\" successfully rolled out",
+    "[2026-12-05T13:06:51.171Z] Verified browser API contract, account, profile, metrics, Validate 4a0ee682601d4ee6ae1e3f17e9fb5202 and Discover 17efe1ba9587492ba9a940610c76061e.",
+    "[2026-12-05T13:06:51.171Z] job.batch/evaluation-20261205130648-6718 created",
+    "[2026-12-05T13:07:13.042Z] job.batch/evaluation-20261205130648-6718 condition met",
+    "[2026-12-05T13:07:13.042Z] cronjob.batch/public-corpus configured",
+    "Finished: SUCCESS"
+  ],
+  "artifacts": {
+    "delivery-evaluation.json": {
+      "engine": "m11@v1",
+      "data": "synthetic",
+      "checks": {
+        "worked_verdict": true,
+        "worked_total": true,
+        "worked_borderline": true,
+        "fit_changes_verdict": true,
+        "thin_abstains": true,
+        "retrieval_gate": true,
+        "invalid_json_retried_and_abstained": true,
+        "poisoned_quote_blocked": true,
+        "empty_source_handled": true,
+        "timeout_retried_and_abstained": true,
+        "discover_rejects_proved_duplicate": true
+      },
+      "passed": true,
+      "retrieval": {
+        "queries": 21,
+        "data": "synthetic",
+        "index_version": "hashed-word-trigram@v1",
+        "recall_at_3": 1.0,
+        "mrr_at_5": 1.0,
+        "missed_at_5": []
+      }
+    }
+  },
+  "working_tree_overlay_sha256": {
+    "k8s/kustomization.yaml": "0bd99bbc92ba273a9e232b129f9b115cd623fa51986ae3c1a5d06bdff0222bbb",
+    "k8s/postgres.yaml": "244514b8e73623cf1b79649e2595fadba8a4f812e4e5bf6b8a9ec3772dbf52a4",
+    "scripts/deploy-test.sh": "8fe53563a78ab48eb2b6f6a9ac901508d4fdb94fa4320598cbc06ccda7274457"
+  }
+}

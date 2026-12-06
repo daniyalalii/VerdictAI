@@ -1,0 +1,157 @@
+{
+  "captured_utc": "2026-12-05T19:20:12Z",
+  "account": "mibrahimshoaib56",
+  "repository": "daniyalalii/VerdictAI",
+  "pull_requests": [
+    {
+      "author": {
+        "id": "U_kgDOBX-K-g",
+        "is_bot": false,
+        "login": "daniyalalii",
+        "name": "Daniyal Ali"
+      },
+      "baseRefName": "dev",
+      "headRefName": "handoff/project-completion",
+      "number": 6,
+      "state": "MERGED",
+      "title": "Complete rollout hardening and add the teammate handoff",
+      "url": "https://github.com/daniyalalii/VerdictAI/pull/6",
+      "review_count": 0,
+      "reviewers": [],
+      "head_sha": "2b788219dad0166059b3ce609f1e0ac0ccf34e63",
+      "merge_sha": "626d8d2aeb9ea74e65b69889734e817a5bf51702",
+      "checks_total": 21,
+      "checks_all_success": true
+    },
+    {
+      "author": {
+        "id": "U_kgDOBX-K-g",
+        "is_bot": false,
+        "login": "daniyalalii",
+        "name": "Daniyal Ali"
+      },
+      "baseRefName": "dev",
+      "headRefName": "fix/live-scout-source-policy",
+      "number": 5,
+      "state": "MERGED",
+      "title": "Allow bounded time for delegated password checks",
+      "url": "https://github.com/daniyalalii/VerdictAI/pull/5",
+      "review_count": 0,
+      "reviewers": [],
+      "head_sha": "5ccf59704d641ad7674f4f746782b3c3c44335f4",
+      "merge_sha": "da4bb59741cb970927ff8209f34660e2fb987b39",
+      "checks_total": 21,
+      "checks_all_success": true
+    },
+    {
+      "author": {
+        "id": "U_kgDOBX-K-g",
+        "is_bot": false,
+        "login": "daniyalalii",
+        "name": "Daniyal Ali"
+      },
+      "baseRefName": "dev",
+      "headRefName": "ci/controlled-gate-failure",
+      "number": 3,
+      "state": "CLOSED",
+      "title": "CI rehearsal: deliberate test failure",
+      "url": "https://github.com/daniyalalii/VerdictAI/pull/3",
+      "review_count": 0,
+      "reviewers": [],
+      "head_sha": "db96523a5eebe97be652c8012cb1d0490f98ff6b",
+      "merge_sha": null,
+      "checks_total": 21,
+      "checks_all_success": false
+    },
+    {
+      "author": {
+        "id": "U_kgDOBX-K-g",
+        "is_bot": false,
+        "login": "daniyalalii",
+        "name": "Daniyal Ali"
+      },
+      "baseRefName": "dev",
+      "headRefName": "fix/live-scout-source-policy",
+      "number": 2,
+      "state": "MERGED",
+      "title": "Honor live robots rules and GitHub search limits",
+      "url": "https://github.com/daniyalalii/VerdictAI/pull/2",
+      "review_count": 0,
+      "reviewers": [],
+      "head_sha": "0f29e1c0ba4ad8a1084c19698679623b82830824",
+      "merge_sha": "39c097f80b6badfc98b3e5d50c92cc107adbb465",
+      "checks_total": 21,
+      "checks_all_success": true
+    }
+  ],
+  "main_branch_protection": {
+    "http_status": 404,
+    "readable_by_connected_account": false,
+    "response": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/branches/branch-protection#get-branch-protection\",\"status\":\"404\"}"
+  },
+  "open_issues": [],
+  "open_prs_targeting_main": [],
+  "note": "Read-only GitHub readback. A 404 means the connected account cannot inspect the protection rules; it does not prove that the branch is unprotected. Five Section 2-6 issues were created/assigned and then closed; their public records remain visible. No code branches or commits were pushed.",
+  "branch_summary": {
+    "main_protected": true,
+    "dev_protected": false,
+    "source": "GitHub branch endpoint readback"
+  },
+  "repository_rulesets": [],
+  "graphql_branch_protection_rules": {
+    "visible_rules": 0,
+    "note": "The connected account returns no visible rules in this query; detailed main protection endpoint still returns 404."
+  },
+  "recently_closed_issues": [
+    {
+      "number": 7,
+      "title": "Section 2: authorize sources and freeze the public corpus",
+      "url": "https://github.com/daniyalalii/VerdictAI/issues/7",
+      "closed_at": "2026-12-05T19:19:52Z",
+      "assignees": [
+        "mibrahimshoaib56",
+        "daniyalalii"
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Section 3: label retrieval queries and capture source-backed product evidence",
+      "url": "https://github.com/daniyalalii/VerdictAI/issues/8",
+      "closed_at": "2026-12-05T19:19:54Z",
+      "assignees": [
+        "mibrahimshoaib56",
+        "daniyalalii"
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Section 4: prepare scorer and calibration data, train and compare models",
+      "url": "https://github.com/daniyalalii/VerdictAI/issues/9",
+      "closed_at": "2026-12-05T19:19:56Z",
+      "assignees": [
+        "mibrahimshoaib56",
+        "daniyalalii"
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Section 5: rehearse credentialed release and measure representative operations",
+      "url": "https://github.com/daniyalalii/VerdictAI/issues/10",
+      "closed_at": "2026-12-05T19:19:58Z",
+      "assignees": [
+        "mibrahimshoaib56",
+        "daniyalalii"
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Section 6: reconcile contributions and assemble the final submission",
+      "url": "https://github.com/daniyalalii/VerdictAI/issues/11",
+      "closed_at": "2026-12-05T19:20:00Z",
+      "assignees": [
+        "mibrahimshoaib56",
+        "daniyalalii"
+      ]
+    }
+  ]
+}

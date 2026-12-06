@@ -1,0 +1,82 @@
+{
+  "dimension": "demand_pain",
+  "version": "demand_pain@v1",
+  "scale": "0–5, higher is better for the student",
+  "abstention": "Use a null score with zero confidence when the evidence does not support a level. A zero requires affirmative support for the bottom anchor.",
+  "features": [
+    "n_sources",
+    "n_platforms",
+    "complaint_count",
+    "trend_growth"
+  ],
+  "output_schema": [
+    "score",
+    "confidence",
+    "evidence_ids",
+    "reason"
+  ],
+  "anchors": {
+    "0": "Evidence shows the target pain is absent or already resolved for this audience.",
+    "1": "One narrow or infrequent occurrence with little impact on the audience.",
+    "2": "Some direct evidence of recurrence, with low urgency or a weak link to the audience.",
+    "3": "Two or three independent observations document the same material pain.",
+    "4": "Several independent observations support frequent or expensive pain across platforms.",
+    "5": "At least five independent observations on two or more platforms support severe recurring pain, with a recent increase."
+  },
+  "examples": [
+    {
+      "input": "Three independent follow-ups report that the university's existing deadline system resolved every documented timing issue.",
+      "expected": {
+        "score": 0,
+        "evidence_ids": [
+          "worked-demand_pain-0#c0"
+        ]
+      }
+    },
+    {
+      "input": "Several campus clubs discuss assignment tracking, and one reports a missed due date once last year.",
+      "expected": {
+        "score": 1,
+        "evidence_ids": [
+          "worked-demand_pain-1#c0"
+        ]
+      }
+    },
+    {
+      "input": "Two course discussions mention awkward scheduling, but students have a workable semester calendar.",
+      "expected": {
+        "score": 2,
+        "evidence_ids": [
+          "worked-demand_pain-2#c0"
+        ]
+      }
+    },
+    {
+      "input": "Three independent course groups describe losing work when shared lab booking reminders arrive late.",
+      "expected": {
+        "score": 3,
+        "evidence_ids": [
+          "worked-demand_pain-3#c0"
+        ]
+      }
+    },
+    {
+      "input": "Four distinct groups on two platforms report repeatedly missing lab slots and spending hours rearranging work.",
+      "expected": {
+        "score": 4,
+        "evidence_ids": [
+          "worked-demand_pain-4#c0"
+        ]
+      }
+    },
+    {
+      "input": "Six independent teams on two services report repeated lab slot failures, with a measurable increase in the last six months.",
+      "expected": {
+        "score": 5,
+        "evidence_ids": [
+          "worked-demand_pain-5#c0"
+        ]
+      }
+    }
+  ]
+}

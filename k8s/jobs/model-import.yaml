@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: model-import
+  namespace: idea-validator
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels: {app: model-import}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: model-import
+          image: verdictai/model-artifact:replace-with-release
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              cd /artifact
+              sha256sum -c scorer.gguf.sha256
+              cp scorer.gguf /models/scorer.gguf.stage
+              mv /models/scorer.gguf.stage /models/scorer.gguf
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: weights, mountPath: /models}
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+      volumes:
+        - name: weights
+          persistentVolumeClaim: {claimName: scorer-weights}
