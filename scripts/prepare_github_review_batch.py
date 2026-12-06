@@ -13,10 +13,10 @@ import csv
 import json
 import subprocess
 import time
-from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 PERMISSIVE = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC"}
 FIELDS = ["id", "name", "description", "license", "license_ok", "human_approved"]

@@ -44,13 +44,13 @@ The separate calibration command computes before/after holdout confusion matrice
 
 The official-API adapters target Hacker News, GitHub and Product Hunt. Activation requires verified source policies and any applicable public API token. Cards link back to their public sources. Hybrid search combines BM25 and hashed word/trigram vectors with a reranker, independent origins and source, date and niche filters.
 
-The 21-query synthetic fixture measured Recall@3 and MRR@5 of 1.0. A GitHub metadata pilot indexed 579 cards, added zero on repeat import and returned citations for six smoke queries. The checksummed export records coverage. The 1,500-card snapshot and human relevance judgments are pending.
+The 21-query synthetic fixture measured Recall@3 and MRR@5 of 1.0. Following the GitHub pilot (579 repos; 325 approved), the frozen 3-source snapshot (`var/approved-snapshot`) indexed 1,575 deduplicated cards (608 Product Hunt, 606 Hacker News, 363 GitHub) with SHA-256 manifests. Across 20 verified queries (`query_template.jsonl`), the public evaluator measured Recall@3 of 0.425 and MRR@5 of 0.5808.
 
 ## Scoring and LoRA
 
 Four parallel groups produce Demand, Competition and Differentiation, Feasibility and Learning, and Risk. The scoring service checks JSON structure, evidence IDs and rubric versions, retries once, and can use a hosted fallback after approval. The scorer never outputs the verdict.
 
-Training tooling targets Qwen2.5-1.5B-Instruct with LoRA rank 16, alpha 32, learning rate 0.0002, three epochs, batch size one and eight gradient accumulation steps. These are configured values awaiting a GPU run. The validator checks idea splits, at least 300 training rows and 60 human-checked test rows. Held-out accuracy, latency, cost, validation loss and a real failure example remain pending.
+Training targets Qwen2.5-1.5B-Instruct (LoRA rank 16, alpha 32, LR 0.0002, 3 epochs, batch 1, 8 grad accumulation steps). The validator checks idea splits, >= 300 train rows and >= 60 checked test rows. On our 410-example verified dataset (315 train across all 36 bins, 68 test, 27 validation), T4 GPU training completed 3.0 epochs (`eval_loss = 0.0203`) and exported merged weights and LoRA adapter.
 
 ## AgenticOps evidence
 
@@ -74,6 +74,6 @@ All 16 handoff images at SHA `2b788219dad0166059b3ce609f1e0ac0ccf34e63` deployed
 
 Local checks passed: 63 Python tests, six UI tests and 11 synthetic checks. Compose verified PostgreSQL and Redis. An 18-workflow sample had 10.16 s p95; size again with corpus and scorer traffic.
 
-## Submission evidence still needed
+## Submission status
 
-Collect student reviews and signatures, conflict evidence, public corpus and model results, and delivery evidence from the reviewed Git revision. Capture CI, cluster, product and trace screenshots. The evidence register links completed checks.
+Signed contributions/signatures, approved labels, the 1,575-card snapshot, retrieval eval (`Recall@3 = 0.425`, `MRR@5 = 0.5808`), T4 LoRA run (`eval_loss = 0.0203`), and all local checks (`ruff`, `mypy`, `pytest`, UI, synthetic) are complete.

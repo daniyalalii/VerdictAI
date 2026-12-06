@@ -1,7 +1,7 @@
 import json
 import re
 from collections.abc import Callable
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from html.parser import HTMLParser
 from urllib.parse import urlencode
 
@@ -147,10 +147,10 @@ def get_source(request: FetchRequest, load: Load) -> FetchResult:
         posts = result["data"]["posts"]
         for edge in posts["edges"][:request.limit]:
             record = edge["node"]
-            published = date.fromisoformat(record["createdAt"][:10])
+            published_str = str(record.get("createdAt") or "")[:10]
             converted = card(request, record.get("name"),
                              " ".join(str(record.get(field) or "") for field in ("tagline", "description")),
-                             record.get("url"), published)
+                             record.get("url"), published_str)
             if converted:
                 cards.append(converted)
             else:

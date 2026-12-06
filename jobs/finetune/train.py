@@ -37,7 +37,11 @@ def main() -> None:
     def encode(row):
         messages = [entry.model_dump() for entry in row.messages]
         prompt = tokenizer.apply_chat_template(messages[:-1], tokenize=True, add_generation_prompt=True)
+        if hasattr(prompt, "input_ids"):
+            prompt = prompt["input_ids"]
         full = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=False)
+        if hasattr(full, "input_ids"):
+            full = full["input_ids"]
         if full[:len(prompt)] != prompt or not len(prompt) < len(full) <= SETTINGS["max_length"]:
             raise ValueError(f"Invalid tokenized prompt boundary or max length for {row.id}")
         return {

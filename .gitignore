@@ -11,3 +11,6 @@ var/
 node_modules/
 *.egg-info/
 /VerdictAI-dev.bundle
+/colab_training_bundle.zip
+/colab_training_bundle/
+/verdictai-trained-scorer*

@@ -9,7 +9,14 @@ from pathlib import Path
 from eval.retrieval.public import QueryLabel
 from eval.tuning import Label
 from jobs.finetune.data import Example
-from services.contracts import Dimension, Evidence, Goal, Profile, Verdict, VerdictInput, DimensionScore
+from services.contracts import (
+    Dimension,
+    DimensionScore,
+    Goal,
+    Profile,
+    Verdict,
+    VerdictInput,
+)
 from services.kb.index import Index, SearchQuery
 from services.scoring_contracts import Judgment
 
