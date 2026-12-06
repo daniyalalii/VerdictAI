@@ -74,15 +74,17 @@ def get_source(request: FetchRequest, load: Load) -> FetchResult:
     blocked = 0
     next_cursor: str | None = None
     if request.source == "hackernews":
-        if request.cursor:
+        current_year = datetime.now(UTC).year
+        year, page = current_year, 0
+        # Existing cursor files contain numeric Firebase feed offsets. Resume at
+        # the start of the Algolia feed because its pages have a different order.
+        if request.cursor and not re.fullmatch(r"[0-9]{1,3}|1000", request.cursor):
             try:
                 year_text, page_text = request.cursor.split(":", maxsplit=1)
                 year, page = int(year_text), int(page_text)
             except ValueError:
                 raise ValueError("Invalid Hacker News cursor") from None
-        else:
-            year, page = datetime.now(UTC).year, 0
-        if not 2007 <= year <= datetime.now(UTC).year or not 0 <= page < 500:
+        if not 2007 <= year <= current_year or not 0 <= page < 500:
             raise ValueError("Invalid Hacker News cursor")
         year_start = int(datetime(year, 1, 1, tzinfo=UTC).timestamp())
         next_year_start = int(datetime(year + 1, 1, 1, tzinfo=UTC).timestamp())
@@ -111,7 +113,7 @@ def get_source(request: FetchRequest, load: Load) -> FetchResult:
             else:
                 blocked += 1
         page_count = result.get("nbPages")
-        if type(page_count) is int and page + 1 < page_count:
+        if type(page_count) is int and page + 1 < min(page_count, 500):
             next_cursor = f"{year}:{page + 1}"
         elif year > 2007:
             next_cursor = f"{year - 1}:0"

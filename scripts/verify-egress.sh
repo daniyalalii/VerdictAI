@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -eu
 
-target="https://hacker-news.firebaseio.com/robots.txt"
+target="https://hn.algolia.com/robots.txt"
 probe='
 import sys
 from urllib.error import HTTPError, URLError

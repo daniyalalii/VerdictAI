@@ -1,4 +1,6 @@
 import json
+from datetime import UTC, datetime
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -54,6 +56,28 @@ def test_github_only_keeps_selected_public_repository_fields():
     assert len(reply.cards) == 1 and reply.next_cursor == "2"
     assert reply.cards[0].niche_tags == ["developer-tools"]
     assert "owner" not in reply.cards[0].model_dump()
+
+
+def test_hacker_news_migrates_the_saved_firebase_cursor(tmp_path, monkeypatch):
+    cursors = tmp_path / "cursors.json"
+    cursors.write_text('{"hackernews:education":"110"}', encoding="utf-8")
+
+    def load(path, _body):
+        assert parse_qs(urlsplit(path).query)["page"] == ["0"]
+        return {"hits": [], "nbPages": 2}
+
+    def post(_url, body, _timeout):
+        (request,) = json.loads(body)["requests"]
+        result = get_source(FetchRequest.model_validate(request), load)
+        return "[" + result.model_dump_json() + "]"
+
+    monkeypatch.setattr(scout, "post_json", post)
+    report = scout.collect("http://scouts:8000", tmp_path / "index.sqlite3", cursors, "education",
+                           sources=("hackernews",))
+    assert report["status"] == "complete"
+    assert json.loads(cursors.read_text(encoding="utf-8")) == {
+        "hackernews:education": f"{datetime.now(UTC).year}:1",
+    }
 
 
 def test_product_hunt_read_only_query_maps_cursor_and_source():
