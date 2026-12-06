@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-06",
+  "source": "GitHub official unauthenticated REST repository search API",
+  "query": "topic:<topic> is:public fork:false archived:false license:mit; sort=stars; order=desc; per_page=50",
+  "topics": [
+    {"topic":"accessibility","returned":50,"new_unique":50},
+    {"topic":"education","returned":50,"new_unique":50},
+    {"topic":"civic-tech","returned":50,"new_unique":50},
+    {"topic":"developer-tools","returned":50,"new_unique":50},
+    {"topic":"personal-finance","returned":50,"new_unique":50},
+    {"topic":"healthcare","returned":50,"new_unique":50},
+    {"topic":"open-data","returned":50,"new_unique":44},
+    {"topic":"sustainability","returned":50,"new_unique":48},
+    {"topic":"productivity","returned":50,"new_unique":43},
+    {"topic":"time-tracking","returned":50,"new_unique":48},
+    {"topic":"data-visualization","returned":50,"new_unique":48},
+    {"topic":"privacy","returned":50,"new_unique":48}
+  ],
+  "returned_records": 600,
+  "deduplicated_candidate_records": 579,
+  "retained_fields": ["repository id", "full name", "name", "HTML URL", "created timestamp", "topics", "GitHub-reported SPDX license", "stars", "matched query topics"],
+  "excluded_fields": ["repository description", "README", "file contents", "user profile data"],
+  "review_status": {"relevance":"pending human review","retention":"pending item/field review","redistribution":"pending item/field review","training":"pending item/field review"},
+  "approved_corpus_count": 0,
+  "may_count_toward_approved_corpus": false,
+  "local_snapshot": "var/github-corpus-pilot-recheck-20261206/ (gitignored; do not redistribute)",
+  "sha256": {
+    "candidates.jsonl": "48e2e8a1e456cfeb6c8ef99937ffdfe2d49bcb786144472f8a113512aeb4b584",
+    "review.csv": "fbdb064b242688f22f2fd1fc13ba6ffc7fa2feb9b98b23ae486590ad7eebc2b0"
+  },
+  "limitations": [
+    "Search results are a dated sample and can change.",
+    "GitHub's reported MIT identifier does not by itself verify current license text or downstream rights.",
+    "No descriptions, README, source files, contributor profiles, or other sources were collected.",
+    "No provider approval, human relevance review, redistribution approval, or training approval is represented by this candidate snapshot."
+  ]
+}

@@ -5,6 +5,9 @@ __pycache__/
 .venv/
 .env
 var/
+# Candidate metadata review exports remain local until distribution is cleared.
+/github_review_batch.csv
+/github_review_batch_errors.json
 node_modules/
 *.egg-info/
 /VerdictAI-dev.bundle

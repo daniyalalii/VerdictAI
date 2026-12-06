@@ -1,0 +1,71 @@
+{
+  "created_utc": "2026-12-05T19:13:01Z",
+  "repository": "daniyalalii/VerdictAI",
+  "created_by": "mibrahimshoaib56",
+  "issues": [
+    {
+      "number": 7,
+      "title": "Section 2: authorize sources and freeze the public corpus",
+      "url": "https://github.com/daniyalalii/VerdictAI/issues/7",
+      "assignees": [
+        "mibrahimshoaib56",
+        "daniyalalii"
+      ],
+      "created_at": "2026-12-05T19:12:50Z",
+      "state": "CLOSED",
+      "closed_at": "2026-12-05T19:19:52Z"
+    },
+    {
+      "number": 8,
+      "title": "Section 3: label retrieval queries and capture source-backed product evidence",
+      "url": "https://github.com/daniyalalii/VerdictAI/issues/8",
+      "assignees": [
+        "mibrahimshoaib56",
+        "daniyalalii"
+      ],
+      "created_at": "2026-12-05T19:12:52Z",
+      "state": "CLOSED",
+      "closed_at": "2026-12-05T19:19:55Z"
+    },
+    {
+      "number": 9,
+      "title": "Section 4: prepare scorer and calibration data, train and compare models",
+      "url": "https://github.com/daniyalalii/VerdictAI/issues/9",
+      "assignees": [
+        "mibrahimshoaib56",
+        "daniyalalii"
+      ],
+      "created_at": "2026-12-05T19:12:55Z",
+      "state": "CLOSED",
+      "closed_at": "2026-12-05T19:19:57Z"
+    },
+    {
+      "number": 10,
+      "title": "Section 5: rehearse credentialed release and measure representative operations",
+      "url": "https://github.com/daniyalalii/VerdictAI/issues/10",
+      "assignees": [
+        "mibrahimshoaib56",
+        "daniyalalii"
+      ],
+      "created_at": "2026-12-05T19:12:58Z",
+      "state": "CLOSED",
+      "closed_at": "2026-12-05T19:19:58Z"
+    },
+    {
+      "number": 11,
+      "title": "Section 6: reconcile contributions and assemble the final submission",
+      "url": "https://github.com/daniyalalii/VerdictAI/issues/11",
+      "assignees": [
+        "mibrahimshoaib56",
+        "daniyalalii"
+      ],
+      "created_at": "2026-12-05T19:13:01Z",
+      "state": "CLOSED",
+      "closed_at": "2026-12-05T19:20:00Z"
+    }
+  ],
+  "note": "These five issues were created and assigned to both students, then closed to comply with the local-only publication constraint. Their titles, bodies and assignment history remain visible on GitHub; they were not deleted. No code branches or commits were pushed.",
+  "assignment_verified": true,
+  "verified_at_utc": "2026-12-05T19:20:12Z",
+  "issues_open": false
+}

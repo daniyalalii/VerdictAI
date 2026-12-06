@@ -2,11 +2,21 @@
 
 Use one record per provider and retain the provider's written response with this evidence. API credentials grant access only; do not infer content reuse rights from a successful API request or a public token.
 
+## Current official-terms review (6 December 2026)
+
+This is a terms review, not provider permission or legal advice. The official texts change; verify them again at collection time.
+
+- **GitHub:** Sections D.8 and H of the [current Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) describe public-repository access and lawful use, while API use remains subject to API terms and rate limits. Section D.9's access-reciprocity clause for Commercial AI Systems expressly excludes access solely for academic research. This supports considering a private, noncommercial academic metadata recheck without a blanket permission email; it is not blanket permission for individual repository fields, redistribution, or training. The original 5 December snapshot is absent. A distinct 6 December candidate recheck exists locally; all 579 records remain pending human relevance and use review and count as zero approved cards. See [recheck evidence](github-pilot-recheck-20261206.json).
+- **Hacker News:** The [official API](https://github.com/HackerNews/API) exposes Show HN item title/text/time and does not state a rate limit; its MIT license covers the API repository's software/documentation, not authors' submissions. YC's current [Terms of Use](https://www.ycombinator.com/legal/) prohibit data mining/robots/similar extraction absent authorization and restrict copying/distribution/exploitation. They do not clearly explain how this applies to the official Firebase API or this academic corpus. Obtain written clarification from `yclegal@ycombinator.com` before collecting/retaining submission text.
+- **Product Hunt:** The [API docs](https://api.producthunt.com/v2/docs) define a public read scope and say API use must not be commercial by default; a token is required. The [site terms](https://www.producthunt.com/legal) grant other users access to public submissions as enabled by Product Hunt functionality, but do not clearly grant this project's corpus redistribution or model-training rights. Ask `hello@producthunt.com` whether this noncommercial academic project and each proposed use are permitted. The account owner must create the token in the Product Hunt dashboard and place it in the approved secret store.
+
+The Gmail sender is not connected in this workspace. Drafts below are prepared locally; no permission request has been sent and no provider has approved a use.
+
 ## Decision record
 
 | Source | Contact / approver | Date | API access approved | Retain fields internally | Redistribute corpus | Use for model training | Restrictions / expiry | Evidence file |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| GitHub | Pending | Pending | Public REST API; recheck terms and rate limits at collection time | Pending item-level review | Pending item-level review | Pending item-level review | Repository license and contributor rights must be checked per record | Pending |
+| GitHub | Pending item-level reviewer | 6 December 2026 terms review and metadata recheck | Public metadata queried under API terms/rate limits; narrow noncommercial academic basis only | 579 candidates held locally; item review pending | Pending per-record license/field review | Pending per-record license/field review | Zero approved cards; current reported MIT identifier is not a substitute for review | github-pilot-recheck-20261206.json |
 | Hacker News | Pending | Pending | Public Firebase API; API access does not establish reuse rights | Pending written confirmation | Pending written confirmation | Pending written confirmation | Show HN title/text requested; exclude deleted/dead items; confirm any attribution, retention, removal, and training conditions | Pending |
 | Product Hunt | Pending | Pending | Public read token required | Pending written confirmation | Pending written confirmation | Pending written confirmation | Post name, tagline, description, URL, and date requested; confirm commercial-use status and any attribution, retention, removal, and training conditions | Pending |
 
@@ -14,13 +24,13 @@ Do not mark a use approved unless the response identifies the covered fields, pu
 
 ## Request to Hacker News / Y Combinator
 
-Send to the appropriate YC contact (the official API documentation lists `api@ycombinator.com`; the YC Terms of Use list `yclegal@ycombinator.com` for terms questions).
+Send this terms question to `yclegal@ycombinator.com`. The API documentation lists `api@ycombinator.com` for API bugs; that address is not presented as the legal-approval channel.
 
 > Subject: Permission to retain and evaluate public Show HN submission metadata and text
 >
 > We are working on VerdictAI, a course project that evaluates startup ideas using cited public evidence. We would like to use the official Hacker News Firebase API to collect public Show HN submissions. The requested fields are item title, text, timestamp, HN item URL, and the linked origin URL. We will exclude deleted and dead items and identify HN as the source.
 >
-> Please confirm whether we may (1) retain those fields in a private evaluation corpus, (2) redistribute the fields in a public course repository and report, and (3) use the retained text as input to train or fine-tune a model. Please state any attribution, retention/deletion, rate, or other conditions. If any of these uses is not permitted, please identify the permitted fields and uses. A public API response alone will not be treated as permission for these uses.
+> YC's current Terms of Use restrict data mining, robots, and similar data gathering absent authorization. Please confirm whether our proposed collection through the official Firebase API is permitted for this noncommercial academic project. If permitted, may we (1) retain Show HN title/text, timestamp, HN item URL and linked origin URL in a private evaluation corpus, (2) redistribute those fields in a public course repository/report, and (3) use the text as model-training input? Please state attribution, retention/deletion, rate, and other conditions, or the permitted fields/uses if only some are allowed.
 
 ## Request to Product Hunt
 
@@ -34,7 +44,7 @@ Send to `hello@producthunt.com` or the contact channel named in the current API 
 
 ## GitHub item review
 
-The public GitHub pilot is not available in this checkout (`var/` is gitignored and absent). Restore the original pilot snapshot and review the 579 records before counting them. For each record, confirm public visibility, relevance to the chosen course niche, the repository's current license and license evidence, requested metadata fields, and whether redistribution and training are covered. Exclude records with missing, ambiguous, or incompatible rights. A GitHub API token must not be used to exceed rate limits.
+The original public GitHub pilot is not available in this checkout. A separate 6 December candidate snapshot is present under the gitignored `var/github-corpus-pilot-recheck-20261206/`; its digests and query counts are recorded in [the recheck evidence](github-pilot-recheck-20261206.json). Review all 579 candidate records before counting any. For each record, confirm public visibility, relevance to the chosen course niche, current license and license evidence, requested metadata fields, and whether redistribution and training are covered. Exclude records with missing, ambiguous, or incompatible rights. A GitHub API token must not be used to exceed rate limits.
 
 ## Activation checklist
 
