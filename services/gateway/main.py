@@ -1,5 +1,6 @@
 import asyncio
 import json
+import mimetypes
 import os
 import re
 from collections import OrderedDict, deque
@@ -47,6 +48,7 @@ from services.profile.identity import Identity
 from services.profile.repository import Database
 
 WEB = Path(__file__).with_name("web")
+mimetypes.add_type("application/javascript", ".mjs")
 UI_API_REVISION = "verdictai-ui-v2"
 
 

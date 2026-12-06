@@ -112,7 +112,7 @@ def knowledge_client(service_url: str | None) -> Callable[[str], list[Evidence]]
             data=SearchQuery(query=query[:3500]).model_dump_json().encode(),
             headers={"Content-Type": "application/json"}, method="POST",
         )
-        with urlopen(request, timeout=4) as response:
+        with urlopen(request, timeout=12) as response:
             return [SearchHit.model_validate(item).evidence for item in json.loads(response.read(256_000))]
 
     return search
