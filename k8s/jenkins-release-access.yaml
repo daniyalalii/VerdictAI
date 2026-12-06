@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: verdictai-jenkins
+  namespace: idea-validator
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: verdictai-jenkins-release
+  namespace: idea-validator
+rules:
+  - apiGroups: [""]
+    resources: [services, configmaps, persistentvolumeclaims, pods]
+    verbs: [get, list, watch, create, update, patch]
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [verdictai-postgres]
+    verbs: [get]
+  - apiGroups: [""]
+    resources: [pods/log, events]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [pods/exec]
+    verbs: [create]
+  - apiGroups: [apps]
+    resources: [deployments, deployments/rollback, statefulsets, replicasets]
+    verbs: [get, list, watch, create, update, patch]
+  - apiGroups: [autoscaling]
+    resources: [horizontalpodautoscalers]
+    verbs: [get, list, watch, create, update, patch]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses, networkpolicies]
+    verbs: [get, list, watch, create, update, patch]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list, watch, create, update, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: verdictai-jenkins-release
+  namespace: idea-validator
+subjects:
+  - kind: ServiceAccount
+    name: verdictai-jenkins
+    namespace: idea-validator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: verdictai-jenkins-release
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: verdictai-jenkins-namespace-metadata
+rules:
+  - apiGroups: [""]
+    resources: [namespaces]
+    resourceNames: [idea-validator]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: verdictai-jenkins-namespace-metadata
+subjects:
+  - kind: ServiceAccount
+    name: verdictai-jenkins
+    namespace: idea-validator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: verdictai-jenkins-namespace-metadata

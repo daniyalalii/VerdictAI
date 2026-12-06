@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-06",
+  "namespace": "idea-validator",
+  "job": "hackernews-algolia-dates-20261206",
+  "source": "Hacker News Show HN via Algolia HN Search API",
+  "niche": "developer-tools",
+  "query": "developer tools",
+  "query_partition": "calendar year; pages persisted in the ingestion cursor",
+  "tool_image": "verdictai/tools:local-hn-yearcursor-20261206",
+  "tool_image_id": "sha256:806095eaab85d839763451de6534f7783a15d50ea3eb8999d60e66dca086ba0a",
+  "pages": 143,
+  "records_returned": 1417,
+  "cards_added": 405,
+  "duplicates": 18,
+  "blocked": 8,
+  "coverage_after_job": 1501,
+  "source_coverage": {
+    "hackernews": 1501
+  },
+  "first_cursor": null,
+  "ending_cursor": "2025:76",
+  "status": "complete",
+  "criteria": {
+    "card_count_at_least_1500": true,
+    "source_count_at_least_3": false
+  },
+  "limitations": [
+    "Private academic/prototype collection only under user-provided team attestation.",
+    "One source only; this does not meet the three-source course snapshot requirement.",
+    "Product Hunt returned HTTP 401 and contributed no records.",
+    "No labels, public redistribution approval, or training permission is represented by this import."
+  ]
+}

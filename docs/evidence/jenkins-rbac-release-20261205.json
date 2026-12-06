@@ -1,0 +1,48 @@
+{
+  "run_id": "jenkins-rbac-release-20261205-local-01",
+  "captured_at_utc": "2026-12-05T18:51:28Z",
+  "cluster": "verdictai-test",
+  "namespace": "idea-validator",
+  "reviewed_sha": "2b788219dad0166059b3ce609f1e0ac0ccf34e63",
+  "dev_merge_sha": "626d8d2aeb9ea74e65b69889734e817a5bf51702",
+  "identity": {
+    "subject": "system:serviceaccount:idea-validator:verdictai-jenkins",
+    "method": "kubectl impersonation using the local administrator kubeconfig",
+    "token_created": false,
+    "role_manifest_sha256": "0549dd63f0a1d7585320bc6b862ab8ad4a3180daf4c266f8e38df74b23d93250"
+  },
+  "release": {
+    "command": "sh scripts/deploy-test.sh",
+    "registry": "localhost:59191/verdictai",
+    "images": "16 locally built images already loaded into Minikube; no registry push",
+    "server_side_validation": "passed for the rendered namespace application resources and evaluation Job",
+    "rollout": "passed for PostgreSQL, Redis and all 13 application Deployments",
+    "authenticated_smoke": "passed",
+    "validate_run_id": "4c67d588725b4965b9afd5b585f0841c",
+    "discover_run_id": "91cb965811664a8c9f4dbf72fe387bfd",
+    "evaluation_job": "evaluation-20261205185051-1866",
+    "evaluation_passed": true,
+    "synthetic_checks_passed": 11,
+    "public_corpus_cronjob_suspended": true
+  },
+  "authorization_checks": {
+    "can_read_only_verdictai_postgres_secret": true,
+    "cannot_list_secrets": true,
+    "cannot_read_other_namespace_secrets": true,
+    "cannot_patch_other_namespace_deployments": true
+  },
+  "metrics_sample": {
+    "node_cpu_millicores": 546,
+    "node_cpu_percent": 6,
+    "node_memory_mib": 2417,
+    "node_memory_percent": 30,
+    "gateway_hpa_cpu": "4%/70%",
+    "scope": "Point-in-time sample after a synthetic deployment check; not representative of corpus or scorer traffic."
+  },
+  "limitations": [
+    "The automatic review blocked creation of the requested token-bearing temporary kubeconfig; the release was verified by impersonating the same scoped ServiceAccount instead.",
+    "No Jenkins controller or Jenkins credential was created.",
+    "No registry publication or external push occurred.",
+    "No public corpus or trained scorer was used."
+  ]
+}

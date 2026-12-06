@@ -1,0 +1,55 @@
+{
+  "run_id": "calico-egress-20261206-local-02",
+  "captured_utc": "2026-12-05T19:06:47Z",
+  "cluster": {
+    "profile": "verdictai-test",
+    "kubernetes": "v1.34.1",
+    "node_ready": true,
+    "cni": "Calico v3.32.2",
+    "metrics_server_ready": true
+  },
+  "policy_file": "k8s/network.yaml",
+  "policy_file_sha256": "f301d9b1f73e726023ee2d05f270b75e20b36eba9cb32cc43c2c8d062a9179c7",
+  "probe_script": "scripts/verify-egress.sh",
+  "probe_script_sha256": "65353dc2fa3caaf3c523365ae89db3e41abd93638c3494410af4c1081131ad4a",
+  "probe_target": "https://hacker-news.firebaseio.com/robots.txt",
+  "results": {
+    "tools_deployment": "Reached HTTP 200",
+    "gateway_deployment": "Blocked with URLError"
+  },
+  "post_probe_metrics": {
+    "node": {
+      "cpu": "402m",
+      "cpu_percent": "5%",
+      "memory": "2420Mi",
+      "memory_percent": "30%"
+    },
+    "gateway": {
+      "cpu": "9m",
+      "memory": "65Mi"
+    },
+    "orchestrator": {
+      "cpu": "15m",
+      "memory": "69Mi"
+    },
+    "postgres": {
+      "cpu": "29m",
+      "memory": "36Mi"
+    },
+    "hpa": {
+      "gateway_replicas": 1,
+      "current_cpu_utilization_percent": 9,
+      "target_cpu_utilization_percent": 70
+    }
+  },
+  "source_collection": {
+    "public_corpus_cronjob_suspended": true,
+    "verdict_tool_policy_configmap_present": false,
+    "representative_corpus_or_scorer_traffic_exercised": false
+  },
+  "limitations": [
+    "The probe validates the namespace NetworkPolicy path using the deployed tools and gateway pods but only requests the robots endpoint.",
+    "These idle/synthetic metrics do not characterize representative corpus or scorer load; no resource changes are justified from this sample."
+  ],
+  "cleanup": "The script execs in existing pods and creates no probe pods."
+}

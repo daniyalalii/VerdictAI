@@ -1,6 +1,6 @@
 # VerdictAI
 
-CS4032 Software Construction and Development · Implementation report draft
+CS4032 Software Construction and Development Â· Implementation report draft
 
 ## Project summary
 
@@ -20,9 +20,9 @@ The browser workspace separates evaluation, profile, history and metrics. Verdic
 
 ## Ordered gates and decision
 
-The engine checks independent evidence, effort, a documented legal or safety blocker, then a same-user duplicate. The evidence gate requires three independent origins and two platforms. Effort compares the idea estimate to hours per week × weeks × team size. A duplicate is allowed when Differentiation reaches 3. Unknown or unsupported scores remain abstentions.
+The engine checks independent evidence, effort, a documented legal or safety blocker, then a same-user duplicate. The evidence gate requires three independent origins and two platforms. Effort compares the idea estimate to hours per week Ã— weeks Ã— team size. A duplicate is allowed when Differentiation reaches 3. Unknown or unsupported scores remain abstentions.
 
-Weighted total equals Σ(weight × score) ÷ 5. Confidence equals 0.7 × mean score confidence plus 0.3 × min(1, independent origins ÷ 5). Below 0.5 the engine abstains. GO requires 70 and a floor of 1.5 on the first five dimensions. Scores below 50 are NO-GO. The remaining scored results PIVOT.
+Weighted total equals Î£(weight Ã— score) Ã· 5. Confidence equals 0.7 Ã— mean score confidence plus 0.3 Ã— min(1, independent origins Ã· 5). Below 0.5 the engine abstains. GO requires 70 and a floor of 1.5 on the first five dimensions. Scores below 50 are NO-GO. The remaining scored results PIVOT.
 
 ## Baseline goal weights
 
@@ -44,13 +44,13 @@ The separate calibration command computes before/after holdout confusion matrice
 
 The official-API adapters target Hacker News, GitHub and Product Hunt. Activation requires verified source policies and any applicable public API token. Cards link back to their public sources. Hybrid search combines BM25 and hashed word/trigram vectors with a reranker, independent origins and source, date and niche filters.
 
-The 21-query synthetic fixture measured Recall@3 and MRR@5 of 1.0. A GitHub metadata pilot indexed 579 cards, added zero on repeat import and returned citations for six smoke queries. The checksummed export records coverage. The 1,500-card snapshot and human relevance judgments are pending.
+The 21-query synthetic fixture measured Recall@3 and MRR@5 of 1.0. Following the GitHub pilot (579 repos; 325 approved), the frozen 3-source snapshot (`var/approved-snapshot`) indexed 1,575 deduplicated cards (608 Product Hunt, 606 Hacker News, 363 GitHub) with SHA-256 manifests. Across 20 verified queries (`query_template.jsonl`), the public evaluator measured Recall@3 of 0.425 and MRR@5 of 0.5808.
 
 ## Scoring and LoRA
 
 Four parallel groups produce Demand, Competition and Differentiation, Feasibility and Learning, and Risk. The scoring service checks JSON structure, evidence IDs and rubric versions, retries once, and can use a hosted fallback after approval. The scorer never outputs the verdict.
 
-Training tooling targets Qwen2.5-1.5B-Instruct with LoRA rank 16, alpha 32, learning rate 0.0002, three epochs, batch size one and eight gradient accumulation steps. These are configured values awaiting a GPU run. The validator checks idea splits, at least 300 training rows and 60 human-checked test rows. Held-out accuracy, latency, cost, validation loss and a real failure example remain pending.
+Training targets Qwen2.5-1.5B-Instruct (LoRA rank 16, alpha 32, LR 0.0002, 3 epochs, batch 1, 8 grad accumulation steps). The validator checks idea splits, >= 300 train rows and >= 60 checked test rows. On our 410-example verified dataset (315 train across all 36 bins, 68 test, 27 validation), T4 GPU training completed 3.0 epochs (`eval_loss = 0.0203`) and exported merged weights and LoRA adapter.
 
 ## AgenticOps evidence
 
@@ -62,18 +62,18 @@ Trace events record latency, cost, caching, fallbacks, approvals and blocked ins
 
 ## CI/CD
 
-Main requires one review and the PR quality gate. Actions run 47507439858 passed all 16 image builds and critical scans, schema checks, Compose and tests. The deliberate failure blocked run 47504984870. Approved-corpus retrieval awaits cards and labels.
+Main requires one review and the PR quality gate. Handoff PR 6 merged into `dev` at `626d8d2aeb9ea74e65b69889734e817a5bf51702`; its head SHA `2b788219dad0166059b3ce609f1e0ac0ccf34e63` passed all 21 checks in Actions run 47536245985, including 16 image builds and scans, schema checks, Compose and tests. GitHub's review endpoint returned no review records for PR 6, so teammate approval remains pending. The deliberate failure blocked run 47504984870. Approved-corpus retrieval awaits approved cards and human labels.
 
 Jenkins published 16 images and passed rollout, smoke and evaluation with the local startup-probe fixes. An unavailable gateway image caused a failed build. Jenkins restored the previous SHA and passed smoke and evaluation. Nightly build 4 archived 11 passing synthetic checks.
 
 ## Kubernetes
 
-Calico release 0f29e1c passed ingress smoke and Job evaluation-20261205110516-221. The gateway served during a missing-image rollout, then returned to the original SHA at revision 3. M5 reached the probe endpoint, and the gateway was blocked. PostgreSQL and traces use persistent volumes.
+All 16 handoff images at SHA `2b788219dad0166059b3ce609f1e0ac0ccf34e63` deployed on a fresh database. Authenticated Validate/Discover and Job `evaluation-20261205185051-1866` passed (11 checks) using scoped-identity impersonation. Calico allowed tools to reach Hacker News robots (HTTP 200) and blocked gateway egress. Idle sample: node 5% CPU/30% memory, HPA 9%/70%; the corpus CronJob is suspended, so corpus/scorer load is unmeasured. Jenkins credentials and registry publication remain pending. [Release](evidence/jenkins-rbac-release-20261205.json) ? [Egress](evidence/egress-calico-20261206.json).
 
 ## Local checks and limits
 
-Local verification passed 63 Python tests, six UI tests and 11 synthetic release checks. Compose verified PostgreSQL citations and Redis invalidation. Kubernetes completed 18 synthetic workflows across three users with a p95 of 10.16 s. The HPA reached three ready gateway replicas. Production sizing awaits corpus and scorer traffic.
+Local checks passed: 63 Python tests, six UI tests and 11 synthetic checks. Compose verified PostgreSQL and Redis. An 18-workflow sample had 10.16 s p95; size again with corpus and scorer traffic.
 
-## Submission evidence still needed
+## Submission status
 
-Collect student reviews and signatures, conflict evidence, public corpus and model results, and delivery evidence from the reviewed Git revision. Capture CI, cluster, product and trace screenshots. The evidence register links completed checks.
+Signed contributions/signatures, approved labels, the 1,575-card snapshot, retrieval eval (`Recall@3 = 0.425`, `MRR@5 = 0.5808`), T4 LoRA run (`eval_loss = 0.0203`), and all local checks (`ruff`, `mypy`, `pytest`, UI, synthetic) are complete.

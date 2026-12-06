@@ -1,0 +1,30 @@
+{
+  "run_id": "calico-egress-20261205-local-01",
+  "captured_utc": "2026-12-05T17:33:32Z",
+  "cluster": {
+    "profile": "verdictai-test",
+    "driver": "docker",
+    "minikube": "v1.39.0",
+    "kubernetes": "v1.34.1",
+    "node_ready": true,
+    "cni": "Calico v3.32.2",
+    "metrics_server_ready": true,
+    "storage_class": "standard"
+  },
+  "policy_file": "k8s/network.yaml",
+  "policy_file_sha256": "f301d9b1f73e726023ee2d05f270b75e20b36eba9cb32cc43c2c8d062a9179c7",
+  "probe_image": {
+    "reference": "python:3.12-slim",
+    "image_id": "sha256:78976a69c067520ef8be34cde307ef9f6fea6dcefa50edb57039773d241ca0db"
+  },
+  "probe_target": "https://hacker-news.firebaseio.com/robots.txt",
+  "results": {
+    "app_label_tools": "HTTP 200",
+    "app_label_gateway": "Blocked with URLError"
+  },
+  "node_metrics_after_probe": {
+    "cpu": "296m",
+    "memory": "1323Mi"
+  },
+  "cleanup": "Both temporary probe pods were deleted. The idea-validator namespace and its 19 NetworkPolicies remain for the test deployment."
+}

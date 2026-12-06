@@ -2,6 +2,8 @@
 
 Use approved public snapshots and maintain stable idea IDs throughout candidate generation, annotation, training and final evaluation. Keep credentials and local artifacts outside Git.
 
+The Git-ignored files `var/scorer-dataset.jsonl` and `var/verdict-labels.json` currently contain AI-generated draft rows from a private sample. They are not training-ready or human-approved. `labels_for_review.csv` is the spot-check queue; see [label review files](label-review-files.md) for counts, evidence paths and required corrections.
+
 ## Dataset and checks
 
 The separately labelled verdict set is a JSON array of objects with idea_id, labelled_by, partition, expected and case fields. The case uses the VerdictInput schema. Use the same canonical idea ID across scorer and verdict labelling so the scorer can exclude every verdict-tuning idea. The candidate builder hashes the canonical origin URL with SHA-256. Use a shared student-maintained identity when several URLs describe one concept.
@@ -28,6 +30,10 @@ python -m jobs.finetune.compare scorer-dataset.jsonl --verdict-labels verdict-la
   --tool-url http://127.0.0.1:8005
 python -m eval.tuning verdict-labels.json
 ```
+
+### Google Colab GPU alternative
+
+If no local CUDA host is available, open [the Colab notebook](../colab/verdictai_scorer_training.ipynb), choose a CUDA GPU runtime, and follow [the Colab instructions](../colab/README.md). The notebook pins the reviewed training-code SHA and Qwen model revision, validates the private input files, runs this same trainer, and downloads merged weights plus metrics and a checksum manifest. Use `colab/requirements.txt`; do not upload `.env` or data that is not cleared for hosted processing. The notebook does not publish the model artifact.
 
 CI builds the offline finetune tooling image. To use the CUDA trainer image, build jobs/finetune/Dockerfile with target gpu-trainer and provide a CUDA-capable host. Publish the merged weights to an authorised release or registry, then load them in the internal OpenAI-compatible model runtime. Point M10 at that endpoint through VERDICT_MODEL_ENDPOINT and set VERDICT_MODEL_ID to its pinned artifact version. The tools service holds hosted credentials and applies its spending envelope.
 

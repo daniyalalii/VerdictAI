@@ -1,0 +1,83 @@
+{
+  "captured_at_utc": "2026-12-05T18:30:22Z",
+  "deployed_sha": "2b788219dad0166059b3ce609f1e0ac0ccf34e63",
+  "cluster_release_run": "local-release-20261205-01",
+  "browser": "Microsoft Edge 158 headless",
+  "access": "Local port-forward to the isolated verdictai-test cluster",
+  "test_data": "Synthetic replay only; replay was temporarily enabled in the gateway Deployment for the capture, and the database contains only disposable test accounts.",
+  "screenshots": [
+    {
+      "file": "../screenshots/local-profile-20261205.png",
+      "caption": "Disposable profile saved as Portfolio with 10 hours/week, 10 weeks and two people; profile version 1 (local release smoke local-release-20261205-01).",
+      "release_run_id": "local-release-20261205-01",
+      "bytes": 33489,
+      "sha256": "9d374143789e14dd0a2756632fd67ca8494c790553c9b784eba22ff259b50c6c"
+    },
+    {
+      "file": "../screenshots/local-verdict-20261205.png",
+      "caption": "Synthetic replay run 9efeb7cf524942798fd9dab816bcafd0; GO, Borderline, score 70.5, six dimensions and mock fixture citations.",
+      "run_id": "9efeb7cf524942798fd9dab816bcafd0",
+      "bytes": 135373,
+      "sha256": "b582cbadbcb47136f296533a72dda3ad652717b60dd10b22be72355ecd8ec130"
+    },
+    {
+      "file": "../screenshots/local-whatif-20261205.png",
+      "caption": "What-if run e5a16ab2646047319578b902dc30b444 created version 2 for idea bd73b7ad780447c298b4a6f6550e65c1. With no public corpus, it abstained for insufficient evidence.",
+      "run_id": "e5a16ab2646047319578b902dc30b444",
+      "idea_id": "bd73b7ad780447c298b4a6f6550e65c1",
+      "bytes": 108034,
+      "sha256": "376979316e9b514bfe5f42f799dffee55f20040773ffea3cb4e3e3bba1def167"
+    },
+    {
+      "file": "../screenshots/local-challenge-remove-unsupported-20261205.png",
+      "caption": "Challenge of the synthetic Demand and pain claim on run be574b80c8f649f89f36a35e75043c55 removed the unsupported claim; correction run fa5ca940842448239c3f376a292a01f4 produced version 2.",
+      "run_id": "be574b80c8f649f89f36a35e75043c55",
+      "revision_run_id": "fa5ca940842448239c3f376a292a01f4",
+      "bytes": 122379,
+      "sha256": "008f5cf7acc2970eee1b71ada625b7802884b9fe27fc41791869504a01e3a38a"
+    },
+    {
+      "file": "../screenshots/local-history-20261205.png",
+      "caption": "History for idea bd73b7ad780447c298b4a6f6550e65c1 lists version 1 run 9efeb7cf524942798fd9dab816bcafd0 and What-if version 2 run e5a16ab2646047319578b902dc30b444, with the challenged revision also present.",
+      "idea_id": "bd73b7ad780447c298b4a6f6550e65c1",
+      "version_1_run_id": "9efeb7cf524942798fd9dab816bcafd0",
+      "version_2_run_id": "e5a16ab2646047319578b902dc30b444",
+      "bytes": 38017,
+      "sha256": "f511e17915e9d4365a30eb12c2fe68ac1800451ecad2ea583f8d9bfba142cf06"
+    },
+    {
+      "file": "../screenshots/local-history-compare-20261205.png",
+      "caption": "Compare view for idea bd73b7ad780447c298b4a6f6550e65c1: version 1 GO versus version 2 insufficient evidence across all six dimensions.",
+      "idea_id": "bd73b7ad780447c298b4a6f6550e65c1",
+      "version_1_run_id": "9efeb7cf524942798fd9dab816bcafd0",
+      "version_2_run_id": "e5a16ab2646047319578b902dc30b444",
+      "bytes": 70033,
+      "sha256": "26275b248606f4ee36092e970180156303189d52caf489dfd60191e5c197cc92"
+    },
+    {
+      "file": "../screenshots/local-metrics-20261205.png",
+      "caption": "Synthetic-only account metrics: $0 hosted spend, 0 hosted fallbacks, 33% cache hits and 15 recorded steps across replay run 9efeb7cf524942798fd9dab816bcafd0, What-if run e5a16ab2646047319578b902dc30b444 and Challenge run be574b80c8f649f89f36a35e75043c55.",
+      "run_ids": [
+        "9efeb7cf524942798fd9dab816bcafd0",
+        "e5a16ab2646047319578b902dc30b444",
+        "be574b80c8f649f89f36a35e75043c55"
+      ],
+      "bytes": 37583,
+      "sha256": "d5f48d4e99ad7e6b444907f3faed63e636c9ea71bbbc961b5653d3be9eadbb3d"
+    }
+  ],
+  "not_demonstrated": [
+    "Discover results with approved real-source citations and an independently rejected candidate; the approved corpus is not available.",
+    "A Challenge that defends a supported claim; the synthetic fixture claims are intentionally not extractive matches to their mock quotes.",
+    "Public deep-search approval, hosted-scoring approval, and outcome-changing clarification in the deployed browser.",
+    "Human-authored retrieval labels and real-source evidence."
+  ],
+  "restoration_check": {
+    "replay_enabled_after_capture": false,
+    "restoration_verified": "The gateway Deployment no longer contains VERDICT_REPLAY_ENABLED.",
+    "authenticated_smoke_validate_run": "1303f862525047798d2d54d241943628",
+    "authenticated_smoke_discover_run": "0aa6b53c6d2d4a1d9d263efdacba9c74",
+    "evaluation_job": "evaluation-20261205182915-1068",
+    "evaluation_checks_passed": 11
+  }
+}

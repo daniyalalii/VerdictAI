@@ -1,5 +1,6 @@
 """Render the authored submission report to a four-page PDF."""
 
+import json
 from importlib import import_module
 from pathlib import Path
 from textwrap import wrap
@@ -35,7 +36,8 @@ def main() -> None:
     pdf_pages = import_module("matplotlib.backends.backend_pdf").PdfPages
     plt.rcParams["pdf.fonttype"] = 42
     pages = (BASE / "report.md").read_text(encoding="utf-8").split("<!-- page -->")
-    with pdf_pages(BASE / "VerdictAI_Report.pdf", metadata={"Title": "VerdictAI — CS4032 report draft"}) as document:
+    output = BASE / "VerdictAI_Report.pdf"
+    with pdf_pages(output, metadata={"Title": "VerdictAI — CS4032 report draft and evidence"}) as document:
         for number, page in enumerate(pages, start=1):
             figure = plt.figure(figsize=(8.27, 11.69), facecolor="white")
             position = 0.91
@@ -63,6 +65,25 @@ def main() -> None:
             figure.text(0.915, 0.057, f"{number:02d} / {len(pages):02d}", ha="right", fontsize=9, color="#497666")
             document.savefig(figure)
             plt.close(figure)
+
+        evidence_path = BASE / "evidence" / "ui-local-20261205.json"
+        if evidence_path.exists():
+            evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+            for item in evidence["screenshots"]:
+                image_path = (evidence_path.parent / item["file"]).resolve()
+                figure = plt.figure(figsize=(8.27, 11.69), facecolor="white")
+                figure.text(0.085, 0.95, "VERDICTAI  /  DEPLOYED UI EVIDENCE", color="#12382e",
+                            fontsize=13, fontweight="bold", va="top")
+                axis = figure.add_axes((0.10, 0.20, 0.80, 0.70))
+                axis.imshow(plt.imread(image_path))
+                axis.axis("off")
+                caption = f"SHA {evidence['deployed_sha']} · {item['caption']}"
+                figure.text(0.085, 0.15, "\n".join(wrap(caption, width=112)), color="#20302b",
+                            fontsize=8.5, va="top", linespacing=1.3)
+                figure.text(0.085, 0.055, "Screenshot appendix — excluded from the report body page count.",
+                            fontsize=8, color="#497666")
+                document.savefig(figure)
+                plt.close(figure)
 
 
 if __name__ == "__main__":

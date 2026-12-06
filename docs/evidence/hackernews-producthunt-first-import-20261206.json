@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-06",
+  "cluster": "verdictai-test / idea-validator",
+  "active_sources": ["hackernews"],
+  "team_authorization": "User-attested noncommercial academic/prototype private collection",
+  "job": "corpus-permission-check-20261206",
+  "status": "partial",
+  "hackernews": {
+    "api": "official Firebase API via approved tools service",
+    "cards_received": 10,
+    "cards_added": 10,
+    "blocked": 0
+  },
+  "producthunt": {
+    "cards_received": 0,
+    "authentication_status": 401,
+    "token_value_recorded": false,
+    "cluster_secret_removed": true
+  },
+  "github": {
+    "enabled": false,
+    "reason": "Not in active source policy"
+  },
+  "coverage_after_import": {
+    "cards": 10,
+    "sources": {"hackernews": 10},
+    "niches": {"devtools": 10}
+  },
+  "limitations": [
+    "The user's fair-use/academic authorization is recorded as a team attestation, not an independent legal finding or provider reply.",
+    "Public redistribution and model training remain unapproved by this record.",
+    "This is one controlled page and does not meet the 1,500-card, three-source acceptance target."
+  ]
+}
